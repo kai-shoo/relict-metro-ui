@@ -92,10 +92,9 @@ jobs:
             exit 1
           fi
 
-          # The verify job checked that the tag matches package.json. Ignore SemVer build metadata.
-          version="${GITHUB_REF_NAME%%+*}"
+          # The verify job checked that the tag matches package.json.
           tag=latest
-          if [[ "$version" == *-* ]]; then
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             tag=next
           fi
           npm stage publish "${files[0]}" --ignore-scripts --tag "$tag" --registry https://registry.npmjs.org/

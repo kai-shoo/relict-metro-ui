@@ -26,7 +26,7 @@ for (const [tag, version] of [
   ['v1.2.3', '1.2.3'],
   ['1.2.3', '1.2.3'],
   ['v1.2.3-rc.1', '1.2.3-rc.1'],
-  ['v1.2.3-rc.001a+build.01', '1.2.3-rc.001a+build.01'],
+  ['v1.2.3-rc.001a', '1.2.3-rc.001a'],
 ]) {
   test(`accepts ${tag} for package version ${version}`, () => {
     const result = verifyTag(`refs/tags/${tag}`, version);
@@ -38,12 +38,19 @@ for (const [tag, version] of [
   ['v1.2.4', '1.2.3'],
   ['v1.2.3', '1.2.3-rc.1'],
   ['v1.2.3-rc.2', '1.2.3-rc.1'],
-  ['v1.2.3+build.2', '1.2.3+build.1'],
 ]) {
   test(`rejects ${tag} for package version ${version}`, () => {
     const result = verifyTag(`refs/tags/${tag}`, version);
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /does not match package\.json version/);
+  });
+}
+
+for (const version of ['1.2.3+build.2', '1.2.3-rc.1+build.01']) {
+  test(`rejects npm release tags with build metadata for ${version}`, () => {
+    const result = verifyTag(`refs/tags/v${version}`, version);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /npm removes build metadata/);
   });
 }
 
