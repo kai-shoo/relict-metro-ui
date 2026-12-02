@@ -10,6 +10,8 @@ on:
       - 'examples/**/README.md'
       - 'package*.json'
       - 'scripts/verify-docs.mjs'
+      - 'scripts/verify-doc-catalogs.mjs'
+      - '.github/actions/setup-chromium/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -39,7 +41,7 @@ jobs:
       - run: npm ci
       - run: npm --prefix website ci
       - run: npm run docs:check
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/setup-chromium
       - run: npm run test:docs
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:

@@ -43,32 +43,9 @@ jobs:
         if: matrix.script == 'test:docs'
       - run: npm run docs:check
         if: matrix.script == 'test:docs'
-      - run: npx playwright install --with-deps --no-shell chromium
-      - name: Use full Chromium in headless mode
-        run: |
-          chromium_path="$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
-          test -x "$chromium_path"
-          echo "METRO_CHROMIUM_PATH=$chromium_path" >> "$GITHUB_ENV"
-          "$chromium_path" --version
-      - name: Match the visual test fonts
-        if: matrix.script == 'test'
-        run: |
-          archive="$RUNNER_TEMP/JetBrainsMono.tar.xz"
-          curl --fail --silent --show-error --location --retry 3 \
-            https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz \
-            --output "$archive"
-          echo "04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf  $archive" | sha256sum --check
-          font_dir="$HOME/.local/share/fonts"
-          mkdir -p "$font_dir"
-          # The screenshot baselines use four faces. Extra weights change
-          # Chromium's fallback for 300 and 600 even with the same font family.
-          tar -xJf "$archive" -C "$font_dir" JetBrainsMonoNerdFont-{Regular,Italic,Bold,BoldItalic}.ttf
-          export FONTCONFIG_FILE="$GITHUB_WORKSPACE/.github/ci-fonts.conf"
-          fc-cache "$font_dir"
-          test "$(fc-match -f '%{family}' system-ui)" = 'Liberation Sans'
-          test "$(fc-match -f '%{family}' monospace | cut -d, -f1)" = 'JetBrainsMono Nerd Font'
-          test "$(fc-match -f '%{file}' monospace:weight=demibold)" = "$font_dir/JetBrainsMonoNerdFont-Bold.ttf"
-          echo "FONTCONFIG_FILE=$FONTCONFIG_FILE" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup-chromium
+        with:
+          screenshot-fonts: ${{ matrix.script == 'test' }}
       - run: npm run ${{ matrix.script }}
       - name: Upload visual test diffs
         if: failure() && matrix.script == 'test'
