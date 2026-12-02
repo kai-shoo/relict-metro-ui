@@ -5,6 +5,7 @@ on:
     tags:
       - 'v[0-9]*'
       - '[0-9]*'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,35 +27,24 @@ jobs:
           cache: npm
 
       - run: node scripts/verify-release-tag.mjs
+        if: github.ref_type == 'tag'
       - run: npm ci
       - run: npm run typecheck
-      - run: npx playwright install --with-deps --no-shell chromium
-      - name: Use full Chromium in headless mode
-        run: |
-          chromium_path="$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
-          test -x "$chromium_path"
-          echo "METRO_CHROMIUM_PATH=$chromium_path" >> "$GITHUB_ENV"
-          "$chromium_path" --version
-      - name: Match the visual test fonts
-        run: |
-          archive="$RUNNER_TEMP/JetBrainsMono.tar.xz"
-          curl --fail --silent --show-error --location --retry 3 \
-            https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz \
-            --output "$archive"
-          echo "04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf  $archive" | sha256sum --check
-          font_dir="$HOME/.local/share/fonts"
-          mkdir -p "$font_dir"
-          # The screenshot baselines use four faces. Extra weights change
-          # Chromium's fallback for 300 and 600 even with the same font family.
-          tar -xJf "$archive" -C "$font_dir" JetBrainsMonoNerdFont-{Regular,Italic,Bold,BoldItalic}.ttf
-          export FONTCONFIG_FILE="$GITHUB_WORKSPACE/.github/ci-fonts.conf"
-          fc-cache "$font_dir"
-          test "$(fc-match -f '%{family}' system-ui)" = 'Liberation Sans'
-          test "$(fc-match -f '%{family}' monospace | cut -d, -f1)" = 'JetBrainsMono Nerd Font'
-          test "$(fc-match -f '%{file}' monospace:weight=demibold)" = "$font_dir/JetBrainsMonoNerdFont-Bold.ttf"
-          echo "FONTCONFIG_FILE=$FONTCONFIG_FILE" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup-browser
+        with:
+          test-fonts: 'true'
       - name: Run browser tests
+        id: browser-tests
         run: npm test
+      - name: Upload visual test diffs
+        if: failure() && steps.browser-tests.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: visual-test-diffs
+          path: .vitest/attachments
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Pack and verify the candidate archive
         id: candidate
         shell: bash
@@ -74,7 +64,7 @@ jobs:
   stage:
     name: Stage verified archive on npm
     needs: verify
-    if: ${{ github.repository == 'kai-shoo/relict-metro-ui' && vars.NPM_STAGE_RELEASE == 'true' }}
+    if: ${{ github.event_name == 'push' && github.repository == 'kai-shoo/relict-metro-ui' && vars.NPM_STAGE_RELEASE == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -102,10 +92,9 @@ jobs:
             exit 1
           fi
 
-          # The verify job checked that the tag matches package.json. Ignore SemVer build metadata.
-          version="${GITHUB_REF_NAME%%+*}"
+          # The verify job checked that the tag matches package.json.
           tag=latest
-          if [[ "$version" == *-* ]]; then
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             tag=next
           fi
           npm stage publish "${files[0]}" --ignore-scripts --tag "$tag" --registry https://registry.npmjs.org/

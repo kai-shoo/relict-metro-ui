@@ -13,6 +13,15 @@ const root = fileURLToPath(new URL('dist/', website));
 const { dev, preview } = await import(createRequire(website).resolve('astro'));
 const options = { root: fileURLToPath(website), server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' };
 
+async function verifyComponentFilter(page, query) {
+  const components = page.locator('[data-component]');
+  await components.first().waitFor({ state: 'attached' });
+  const tags = await components.evaluateAll(links => links.map(link => link.dataset.component));
+  await page.locator('#component-filter input').fill(query);
+  const visible = await components.filter({ visible: true }).evaluateAll(links => links.map(link => link.dataset.component));
+  assert.deepEqual(visible, tags.filter(tag => tag.includes(query)), `Incorrect component filter results for "${query}"`);
+}
+
 async function verifyExamples(browser, mode, origin) {
   const base = origin + basePath;
   const page = await browser.newPage();
@@ -136,10 +145,8 @@ try {
   await page.waitForURL('**/components/');
   assert.equal(await page.evaluate(() => window.__docsSession), 'preserved', 'Tile caused a full reload');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  assert.equal(await page.locator('[data-component]').count(), 119);
-  await page.locator('#component-filter input').fill('button');
-  assert.equal(await page.locator('[data-component]:visible').count(), 8);
-  await page.locator('#component-filter input').fill('not-a-component');
+  await verifyComponentFilter(page, 'button');
+  await verifyComponentFilter(page, 'not-a-component');
   assert(await page.locator('#component-empty').isVisible());
 
   await page.locator(`.sidebar a[href="${basePath}/getting-started/"]`).click();
@@ -149,8 +156,7 @@ try {
   assert.equal(await page.evaluate(() => window.__docsSession), 'preserved');
   await page.goBack();
   await page.waitForURL('**/components/');
-  await page.locator('#component-filter input').fill('pivot');
-  assert.equal(await page.locator('[data-component]:visible').count(), 3);
+  await verifyComponentFilter(page, 'pivot');
   await page.goBack();
   await page.waitForURL(base + '/');
   await page.locator('#hello-button').getByRole('button').click();
@@ -223,8 +229,7 @@ try {
   assert(await page.locator(`.sidebar a[href="${basePath}/components/"]`).isVisible());
   await page.locator(`.sidebar a[href="${basePath}/components/"]`).click();
   await page.waitForURL('**/components/');
-  await page.locator('#component-filter input').fill('tile');
-  assert.equal(await page.locator('[data-component]:visible').count(), 4);
+  await verifyComponentFilter(page, 'tile');
   await verifyComponentMenu(page, base, true);
 
   const noScript = await browser.newContext({ javaScriptEnabled: false });

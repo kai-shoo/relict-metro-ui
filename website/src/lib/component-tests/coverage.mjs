@@ -1,17 +1,29 @@
-// Run after docs:build, against a running docs preview. Compare the routes
-// with actual source registrations, independently of the site’s type index.
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { basePath } from '../../../site.config.mjs';
 
+async function readRegisteredTags(page, base) {
+  // Use an empty document so the browser bundle makes the first registrations.
+  const probe = `${base}/__component-registry-check.html`;
+  await page.route(probe, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), { times: 1 });
+  await page.goto(probe);
+  return page.evaluate(async (bundle) => {
+    const tags = [];
+    const define = customElements.define;
+    customElements.define = function (name, ...args) {
+      define.call(this, name, ...args);
+      if (name.startsWith('metro-')) tags.push(name);
+    };
+    try {
+      await import(bundle);
+      return tags;
+    } finally {
+      customElements.define = define;
+    }
+  }, `${base}/dist/metro-ui.js`);
+}
+
 export async function verifyComponentCoverage(browser, base) {
-  const src = new URL('../../../../src/', import.meta.url);
-  const files = (await readdir(src)).filter(name => name.endsWith('.ts'));
-  const tags = new Set((await Promise.all(files.map(async name =>
-    Array.from((await readFile(new URL(name, src), 'utf8')).matchAll(/defineElement\('(metro-[\w-]+)'/g), m => m[1]),
-  ))).flat());
-  assert(tags.size);
   const search = await (await fetch(`${base}/search.json`)).json();
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 }, reducedMotion: 'reduce',
@@ -21,9 +33,11 @@ export async function verifyComponentCoverage(browser, base) {
   const errors = [];
   page.on('pageerror', error => errors.push(`${page.url()}: ${error.message}`));
   page.on('response', res => { if (res.status() >= 400) errors.push(`${res.status()}: ${res.url()}`); });
+  const tags = await readRegisteredTags(page, base);
+  assert(tags.length > 0, 'The documentation bundle did not register any Metro components');
   await page.goto(`${base}/components/`);
   const links = await page.locator('main [data-component]').evaluateAll(nodes => nodes.map(node => [node.dataset.component, node.href]));
-  assert.deepEqual(new Set(links.map(([tag]) => tag)), tags, 'Index does not cover registered elements');
+  assert.deepEqual(links.map(([tag]) => tag).sort(), tags.sort(), 'Index does not cover the elements registered by the documentation bundle');
   const guideTexts = new Set();
   const referencePages = new Map();
   for (const [tag, url] of links) {
@@ -50,7 +64,7 @@ export async function verifyComponentCoverage(browser, base) {
     }));
     assert(rendered.height > 0 && !rendered.undefined.length, `Empty or unregistered demo: ${tag}`);
   }
-  console.log(`${tags.size}/${tags.size} registered components: index, routes, search, unique API, reference anchors, copyable imports, upgraded live demos, mobile width.`);
+  console.log(`${tags.length}/${tags.length} registered components: index, routes, search, unique API, reference anchors, copyable imports, upgraded live demos, mobile width.`);
 
   await page.goto(`${base}/components/`);
   await page.locator('#component-filter input').fill('dialog');

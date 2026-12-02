@@ -186,7 +186,7 @@ try {
   }
   await checkElementImports(baseUrl, browser, elementImports, allTags);
   const probes = [
-    ['catalog', () => document.querySelector('#tag-list')?.groups?.flatMap(group => group.items).length === 119 &&
+    ['catalog', () => document.querySelector('#tag-list')?.groups?.length > 0 &&
       document.querySelector('#code')?.textContent.includes('<metro-pivot'), 'loaded the catalog and markup for Pivot'],
     ['appearance', () => !!document.querySelector('#preview')?.naturalWidth, 'loaded the image used by the brightness control'],
     ['phone-hub', () => !!document.querySelector('metro-hub')?.firstVisible, 'resolved the visible section for the command bar'],
@@ -212,6 +212,11 @@ try {
       const response = await demo.goto(`${baseUrl}/examples/${name}/`);
       assert(response?.ok(), `The packaged ${name} example did not load`);
       await demo.waitForFunction(ready, undefined, { timeout: 6500 });
+      if (name === 'catalog') {
+        const catalogTags = await demo.locator('#tag-list').evaluate(list =>
+          list.groups.flatMap(group => group.items.map(item => item.value)).sort());
+        assert.deepEqual(catalogTags, [...allTags].sort(), 'The packaged catalog must list each exported element once');
+      }
       console.log(`${name} example: ${description}`);
     } finally {
       await demo.close();
