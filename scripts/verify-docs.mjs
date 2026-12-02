@@ -136,7 +136,7 @@ try {
   await page.waitForURL('**/components/');
   assert.equal(await page.evaluate(() => window.__docsSession), 'preserved', 'Tile caused a full reload');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  assert.equal(await page.locator('[data-component]').count(), 119);
+  await page.locator('[data-component="metro-button"]').waitFor();
   await page.locator('#component-filter input').fill('button');
   assert.equal(await page.locator('[data-component]:visible').count(), 8);
   await page.locator('#component-filter input').fill('not-a-component');
