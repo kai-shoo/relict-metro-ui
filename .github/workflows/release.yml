@@ -5,6 +5,7 @@ on:
     tags:
       - 'v[0-9]*'
       - '[0-9]*'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,6 +27,7 @@ jobs:
           cache: npm
 
       - run: node scripts/verify-release-tag.mjs
+        if: github.ref_type == 'tag'
       - run: npm ci
       - run: npm run typecheck
       - uses: ./.github/actions/setup-chromium
@@ -62,7 +64,7 @@ jobs:
   stage:
     name: Stage verified archive on npm
     needs: verify
-    if: ${{ github.repository == 'kai-shoo/relict-metro-ui' && vars.NPM_STAGE_RELEASE == 'true' }}
+    if: ${{ github.event_name == 'push' && github.repository == 'kai-shoo/relict-metro-ui' && vars.NPM_STAGE_RELEASE == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

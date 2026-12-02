@@ -21,7 +21,7 @@ npm run docs:build
 npm run docs:preview
 ```
 
-The output is `website/dist/`. GitHub Pages deploys it automatically when changes to the website reach `main`. A manual run is also available in the **Deploy documentation** workflow.
+The output is `website/dist/`. GitHub Pages deploys it automatically when changes to the website reach `main`. Use a manual run of **Deploy documentation** to verify a branch. Run it on `main` to deploy the site.
 
 The default base path is `/relict-metro-ui`. To host at the root of a domain, build with `DOCS_BASE=/ npm run docs:build` and update `site` in `site.config.mjs`. Use directory index serving and `404.html`; do not rewrite every URL to the home page.
 

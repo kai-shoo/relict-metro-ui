@@ -47,6 +47,8 @@ Push a version tag that matches `package.json`, for example `v0.2.0`. The `v` pr
 
 Open the **Release** run for the tag in GitHub Actions. After the browser and package installation checks pass, download **release-candidate** from the run's **Artifacts** section. It contains the one `.tgz` that the workflow installed and tested. Verification does not require npm credentials. Unless `NPM_STAGE_RELEASE` is set to `true`, the workflow stops after verification.
 
+To verify a branch, select **Actions → Release → Run workflow** and choose the branch. A manual run finishes after archive verification.
+
 ### Stage and approve a release
 
 **Maintainer setup (outstanding):** In the npm settings for `relict-metro-ui`, add a [GitHub Actions Trusted Publisher](https://docs.npmjs.com/trusted-publishers/). Set the owner to `kai-shoo`, the repository to `relict-metro-ui`, and the workflow filename to `release.yml`. Leave the environment name blank. Keep `npm stage publish` allowed. Disable both direct `npm publish` and `npm dist-tag` access. Confirm that the maintainer has package write access and 2FA enabled.
