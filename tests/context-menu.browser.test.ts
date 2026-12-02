@@ -148,14 +148,16 @@ async function checkOpening(frame: HTMLElement, panel: HTMLElement, landscape: b
     [150, 0.5, 0, '0'],
     [300, 1, 0, '0'],
     [360, 1, 0.5, '0'],
-    [410, 1, 110 / 120, '1'],
+    // Sample on each side of the step. Engines round the endpoint differently.
+    [409, 1, 109 / 120, '0'],
+    [411, 1, 111 / 120, '1'],
     [420, 1, 1, '1'],
   ] as const) {
     seek(time);
     expect(scale(frame, !landscape)).toBeCloseTo(first);
     expect(scale(panel, landscape)).toBeCloseTo(second);
     expect(getComputedStyle(frame, leading).opacity).toBe('1');
-    expect(getComputedStyle(frame, trailing).opacity).toBe(opacity);
+    expect(getComputedStyle(frame, trailing).opacity, `Trailing stripe at ${time} ms`).toBe(opacity);
   }
   const origin = getComputedStyle(panel).transformOrigin.split(' ').map(parseFloat);
   expect(landscape ? origin[0] : origin[1]).toBe(reversed ? (landscape ? panel.offsetWidth : panel.offsetHeight) : 0);
