@@ -30,9 +30,9 @@ jobs:
         if: github.ref_type == 'tag'
       - run: npm ci
       - run: npm run typecheck
-      - uses: ./.github/actions/setup-chromium
+      - uses: ./.github/actions/setup-browser
         with:
-          screenshot-fonts: 'true'
+          test-fonts: 'true'
       - name: Run browser tests
         id: browser-tests
         run: npm test

@@ -52,15 +52,10 @@ jobs:
         if: matrix.script == 'test:docs'
       - run: npm run docs:check
         if: matrix.script == 'test:docs'
-      - uses: ./.github/actions/setup-chromium
-        if: matrix.browser == 'chromium'
+      - uses: ./.github/actions/setup-browser
         with:
-          screenshot-fonts: ${{ matrix.script == 'test' }}
-      - name: Install Playwright ${{ matrix.browser }}
-        if: matrix.browser != 'chromium'
-        env:
-          PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
-        run: npx playwright install --with-deps "$PLAYWRIGHT_BROWSER"
+          browser: ${{ matrix.browser }}
+          test-fonts: ${{ matrix.script == 'test' }}
       - run: npm run ${{ matrix.script }}
         env:
           METRO_BROWSER: ${{ matrix.browser }}

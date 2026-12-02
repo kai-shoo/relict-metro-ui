@@ -1,17 +1,28 @@
-name: Set up Chromium
-description: Install the Playwright Chromium build and, when needed, the screenshot fonts.
+name: Set up a Playwright browser
+description: Install the browser and, when needed, the browser test fonts.
 inputs:
-  screenshot-fonts:
-    description: Install and verify the fonts for the Linux screenshot baselines.
+  browser:
+    description: Playwright browser to install.
+    default: chromium
+  test-fonts:
+    description: Install and verify the fonts for layout and screenshot checks.
     default: 'false'
 runs:
   using: composite
   steps:
-    - name: Install Chromium and its system dependencies
+    - name: Install the browser and its system dependencies
       shell: bash
-      run: npx playwright install --with-deps --no-shell chromium
+      env:
+        PLAYWRIGHT_BROWSER: ${{ inputs.browser }}
+      run: |
+        if [[ "$PLAYWRIGHT_BROWSER" == 'chromium' ]]; then
+          npx playwright install --with-deps --no-shell chromium
+        else
+          npx playwright install --with-deps "$PLAYWRIGHT_BROWSER"
+        fi
 
     - name: Use full Chromium in headless mode
+      if: inputs.browser == 'chromium'
       shell: bash
       run: |
         chromium_path="$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')"
@@ -19,8 +30,8 @@ runs:
         echo "METRO_CHROMIUM_PATH=$chromium_path" >> "$GITHUB_ENV"
         "$chromium_path" --version
 
-    - name: Match the visual test fonts
-      if: inputs.screenshot-fonts == 'true'
+    - name: Use the browser test fonts
+      if: inputs.test-fonts == 'true'
       shell: bash
       run: |
         archive="$RUNNER_TEMP/JetBrainsMono.tar.xz"
