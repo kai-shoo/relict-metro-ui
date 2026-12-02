@@ -231,6 +231,8 @@ Copy the example directory with its HTML, CSS, and JavaScript. Replace the path 
 
 Vitest Browser Mode supports Chromium, Firefox, and WebKit through Playwright. Tests use Chromium CDP for touch gestures and IME composition. Run tests that require CDP or Chromium reference screenshots in Chromium. To use a different engine, set `METRO_BROWSER=firefox` or `METRO_BROWSER=webkit`.
 
+CI runs the browser suite in all three engines. Open a failed run to download its browser test attachments.
+
 ```sh
 npx playwright install firefox
 METRO_BROWSER=firefox npm run test:browser

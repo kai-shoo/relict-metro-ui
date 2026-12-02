@@ -24,10 +24,19 @@ jobs:
         include:
           - name: Browser tests
             script: test
+            browser: chromium
+          - name: Firefox tests
+            script: test
+            browser: firefox
+          - name: WebKit tests
+            script: test
+            browser: webkit
           - name: Package tests
             script: test:package
+            browser: chromium
           - name: Documentation
             script: test:docs
+            browser: chromium
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -44,14 +53,22 @@ jobs:
       - run: npm run docs:check
         if: matrix.script == 'test:docs'
       - uses: ./.github/actions/setup-chromium
+        if: matrix.browser == 'chromium'
         with:
           screenshot-fonts: ${{ matrix.script == 'test' }}
+      - name: Install Playwright ${{ matrix.browser }}
+        if: matrix.browser != 'chromium'
+        env:
+          PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+        run: npx playwright install --with-deps "$PLAYWRIGHT_BROWSER"
       - run: npm run ${{ matrix.script }}
-      - name: Upload visual test diffs
+        env:
+          METRO_BROWSER: ${{ matrix.browser }}
+      - name: Upload browser test attachments
         if: failure() && matrix.script == 'test'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: visual-test-diffs
+          name: ${{ matrix.browser == 'chromium' && 'visual-test-diffs' || format('{0}-test-attachments', matrix.browser) }}
           path: .vitest/attachments
           include-hidden-files: true
           if-no-files-found: ignore
