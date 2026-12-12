@@ -288,6 +288,7 @@
   #search-dialog::backdrop { background: #080d1980; }
   .search-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
   .search-heading h2 { font-size: clamp(1.25rem, 5vw, 1.875rem); margin: 0; font-weight: 400; }
+  .search-heading metro-button { flex: none; white-space: nowrap; }
   .search-heading metro-button::part(button) { font-size: .9375rem; font-weight: 400; min-height: 2.5rem; border: 1px solid var(--line); }
   #docs-search { width: 100%; }
   #search-status { font-size: .9375rem; color: var(--muted); margin: 1rem 0 0; }
