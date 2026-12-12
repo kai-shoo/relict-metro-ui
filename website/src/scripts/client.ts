@@ -88,7 +88,10 @@ async function find(query: string): Promise<SearchResult[]> {
     pagefind = undefined;
     throw error;
   });
-  const response = await (await pagefind!).search(query);
+  // Pagefind matches a dashed tag as a whole. Expand only known short names.
+  const shortTag = query.includes('-') && [...document.querySelectorAll('.component-links a')]
+    .some((link) => link.textContent?.trim() === name);
+  const response = await (await pagefind!).search(shortTag ? `metro-${name}` : query);
   // Pagefind exposes titles only after loading a result. Keep the same request limit.
   const results = await Promise.all(response.results.slice(0, 12).map(async (result) => {
     const data = await result.data();
