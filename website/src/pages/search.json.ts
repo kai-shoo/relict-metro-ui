@@ -12,11 +12,15 @@ const directories: Record<string, { title?: string; text: string }> = {
   '/reference/': { title: 'Reference library', text: 'Find guides, API details and specifications.' },
 };
 
+const directoryPages = navigation.flatMap((group) => group.links)
+  .filter(({ href }) => directories[href])
+  .map(({ href, label }) => ({ url: withBase(href), title: label, ...directories[href] }));
+
+export const pageTitles = [...new Set([...directoryPages, ...documents].map((page) => page.title))];
+
 export function GET() {
   return Response.json([
-    ...navigation.flatMap((group) => group.links)
-      .filter(({ href }) => directories[href])
-      .map(({ href, label }) => ({ url: withBase(href), title: label, ...directories[href] })),
+    ...directoryPages,
     ...tags.map((tag) => {
       const [usage, api] = componentGuide(tag);
       return { url: withBase(componentPath(tag)), title: tag, text: `${usage} ${api}` };
