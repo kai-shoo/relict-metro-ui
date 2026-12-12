@@ -22,8 +22,13 @@ const { tag, title, code, srcdoc } = Astro.props;
     if (!frame) return;
 
     // Measure the content, independent of the frame height, so a closed control can shrink again.
+    let pendingResize = 0;
     const resize = new ResizeObserver(([entry]) => {
-      frame.style.height = `${Math.ceil(entry.borderBoxSize[0].blockSize)}px`;
+      // Let the page finish its own resize observations before changing its layout.
+      cancelAnimationFrame(pendingResize);
+      pendingResize = requestAnimationFrame(() => {
+        frame.style.height = `${Math.ceil(entry.borderBoxSize[0].blockSize)}px`;
+      });
     });
     // Sync an existing preview without resetting its form fields or active tab.
     const syncTheme = () => {
@@ -38,6 +43,7 @@ const { tag, title, code, srcdoc } = Astro.props;
     });
     const fit = () => {
       resize.disconnect();
+      cancelAnimationFrame(pendingResize);
       picker.disconnect();
       frame.removeAttribute('data-picker-open');
       syncTheme();
@@ -52,6 +58,7 @@ const { tag, title, code, srcdoc } = Astro.props;
     frame.addEventListener('load', fit);
     document.addEventListener('astro:before-swap', () => {
       resize.disconnect();
+      cancelAnimationFrame(pendingResize);
       theme.disconnect();
       picker.disconnect();
       frame.removeEventListener('load', fit);
