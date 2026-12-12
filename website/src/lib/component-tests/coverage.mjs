@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { basePath } from '../../../site.config.mjs';
+import { verifyGuide, verifyRecipes } from './reference.mjs';
 
 export async function verifyComponentCoverage(browser, base) {
   const src = new URL('../../../../src/', import.meta.url);
@@ -36,6 +37,7 @@ export async function verifyComponentCoverage(browser, base) {
     const api = await main.locator('[aria-labelledby="api"] p').first().textContent();
     assert(api.length > 60 && !guideTexts.has(api), `Missing specific API: ${tag}`);
     guideTexts.add(api);
+    await verifyGuide(page, tag);
     const ref = new URL(await main.getByRole('link', { name: /full API contract/ }).getAttribute('href'), base);
     if (!referencePages.has(ref.pathname)) referencePages.set(ref.pathname, await (await fetch(ref.origin + ref.pathname)).text());
     assert(referencePages.get(ref.pathname).includes(`id="${ref.hash.slice(1)}"`), `Invalid API section: ${ref}`);
@@ -50,7 +52,7 @@ export async function verifyComponentCoverage(browser, base) {
     }));
     assert(rendered.height > 0 && !rendered.undefined.length, `Empty or unregistered demo: ${tag}`);
   }
-  console.log(`${tags.size}/${tags.size} registered components: index, routes, search, unique API, reference anchors, copyable imports, upgraded live demos, mobile width.`);
+  console.log(`${tags.size}/${tags.size} registered components: index, routes, search, unique API, structured entries, open basic examples, reference anchors, copyable imports, upgraded live demos, mobile width.`);
 
   await page.goto(`${base}/components/`);
   await page.locator('#component-filter input').fill('dialog');
@@ -101,6 +103,7 @@ export async function verifyComponentCoverage(browser, base) {
   live = await demo('media-player');
   await live.getByRole('button', { name: 'Play', exact: true }).click();
   await live.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+  await verifyRecipes(page, base);
   assert.deepEqual(errors, []);
   console.log('Browser actions passed: dialog result, form submission, context command, tab selection, frame Back, collection transfer, audio playback. No page or asset errors.');
   await context.close();

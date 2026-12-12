@@ -2,9 +2,12 @@
 import Docs from '../../layouts/Docs.astro';
 import Code from '../../components/Code.astro';
 import ComponentExample from '../../components/ComponentExample.astro';
+import ComponentApi from '../../components/ComponentApi.astro';
 import { tags } from '../../lib/content';
 import { componentGuide } from '../../lib/component-guides';
-import { componentExample } from '../../lib/component-catalog';
+import { componentApi } from '../../lib/component-api';
+import { recipeFor } from '../../lib/recipes';
+import { basicExample, componentExample } from '../../lib/component-catalog';
 import { withBase } from '../../lib/paths';
 
 export function getStaticPaths() {
@@ -13,7 +16,14 @@ export function getStaticPaths() {
 const { tag } = Astro.props;
 const [usage, api, section] = componentGuide(tag);
 const [lead, tip] = usage.split(/(?<=\.) (.*)/);
-const headings = [{ slug: 'example', text: 'Example' }, { slug: 'api', text: 'Usage' }];
+const { html, script, groups } = componentApi(tag);
+const recipe = recipeFor(tag);
+const headings = [
+  { slug: 'example', text: 'Example' },
+  { slug: 'basic-example', text: 'Basic example' },
+  { slug: 'api', text: 'API' },
+  ...groups,
+];
 const reference = section === 'public-api' ? 'readme' : 'api';
 const { title, code, srcdoc, app } = componentExample(tag, Astro.site!);
 ---
@@ -21,20 +31,21 @@ const { title, code, srcdoc, app } = componentExample(tag, Astro.site!);
   <h1>{tag}</h1>
   <p class="lead" data-pagefind-meta="description">{lead}</p>
   <ComponentExample {tag} {title} {code} {srcdoc} />
-  <section class="prose" aria-labelledby="api">
-    <h2 id="api">Usage</h2>
-    <p>{api.split('`').map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
-    {tip && <p>{tip}</p>}
-    <Code lang="js" label="Import" code={`import 'relict-metro-ui/${tag.slice(6)}';`} />
+  <section aria-labelledby="basic-example">
+    <h2 id="basic-example">Basic example</h2>
+    <Code code={basicExample(tag, html, script)} label="HTML and JavaScript" collapseAfter={Infinity} />
+  </section>
+  <ComponentApi {groups} guidance={[api, tip]}>
     <div class="links">
       <a href={withBase(`/reference/${reference}/#${section}`)}>Read the full API contract</a>
+      {recipe && <a href={withBase(recipe.href)}>{recipe.title}</a>}
       {app
         ? <a href={app} data-astro-reload>Open the example app</a>
         : <a href={withBase(`/examples/catalog/?tag=${tag}`)} data-astro-reload>Open in the catalog</a>}
       {(tag === 'metro-icon' || tag === 'metro-animated-icon') && <a href={withBase('/icons/')}>Browse icons</a>}
       <a href={withBase('/getting-started/#install')}>Installation</a>
     </div>
-  </section>
+  </ComponentApi>
 </Docs>
 
 <style>

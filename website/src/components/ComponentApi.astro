@@ -1,0 +1,63 @@
+---
+import type { componentApi } from '../lib/component-api';
+
+interface Props {
+  groups: ReturnType<typeof componentApi>['groups'];
+  guidance: string[];
+}
+const { groups, guidance } = Astro.props;
+---
+<section aria-labelledby="api">
+  <h2 id="api">API</h2>
+  <div class="prose">
+    {guidance.filter(Boolean).map(line => (
+      <p>{line.split('`').map((part, i) => i % 2 ? <code>{part}</code> : part)}</p>
+    ))}
+    <slot />
+  </div>
+  {groups.map(({ slug, text, rows }) => (
+    <Fragment>
+      <h3 id={slug}>{text}</h3>
+      {slug === 'parts' ? (
+        <ul role="list">
+          {rows.map(({ description }) => <li><code>{description}</code></li>)}
+        </ul>
+      ) : (
+        <dl>
+          {rows.map(({ name, type, property, description }) => (
+            <div class="entry">
+              <dt>
+                <code>{name}</code>
+                {property === null && <span>Attribute only</span>}
+                {property && property !== name && <span>JS property <code>{property}</code></span>}
+                {type && <span>{type}</span>}
+              </dt>
+              <dd>{description.split('`').map((part, i) => i % 2 ? <code>{part}</code> : part)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </Fragment>
+  ))}
+</section>
+
+<style>
+  section { container-type: inline-size; overflow-wrap: anywhere; margin-top: 2.5rem; }
+  h3 { margin: 2rem 0 .75rem; }
+  dl, dd, ul { margin: 0; }
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: .375rem 1.5rem;
+    padding: .875rem 0;
+    border-top: 1px solid var(--line);
+  }
+  dt > code, li code { font-size: .9375rem; color: var(--accent-text); }
+  dt span { display: block; color: var(--muted); font-size: .875rem; line-height: 1.5; margin-top: .125rem; }
+  dt span code { font-size: 1em; color: var(--fg); }
+  dd code { background: var(--soft); padding: .0625em .2em; }
+  ul { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; list-style: none; padding: .875rem 0 0; border-top: 1px solid var(--line); }
+  @container (width < 36rem) {
+    .entry { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

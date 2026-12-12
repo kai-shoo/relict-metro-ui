@@ -14,6 +14,20 @@ const { samples }: { samples: Sample[] } = require(resolve(catalog, 'samples.js'
 const { applications }: { applications: Record<string, string[]> } = require(resolve(catalog, 'applications.js'));
 const tagNames = (html: string) => [...new Set(Array.from(html.matchAll(/<(metro-[\w-]+)\b/g), match => match[1]))];
 
+function packageImports(html: string) {
+  return tagNames(html).map(name => `import 'relict-metro-ui/${name.slice(6)}';`).join('\n');
+}
+
+function moduleExample(html: string, imports: string, script?: string) {
+  const body = (script ? `${imports}\n\n${script}` : imports).replace(/^./gm, '  $&');
+  return `${html}\n\n<script type="module">\n${body}\n</script>`;
+}
+
+export function basicExample(tag: string, html: string, script?: string) {
+  if (!tagNames(html).includes(tag)) throw new Error(`Missing basic example for ${tag}`);
+  return moduleExample(html, packageImports(html), script);
+}
+
 const byTag = new Map<string, ComponentExample>();
 for (const sample of samples) {
   // The preview styles its native buttons. Keep the snippet focused on the component.
@@ -36,12 +50,10 @@ export function componentExample(tag: string, site: URL) {
       return quote + (published ? url.href : url.pathname) + quote;
     });
   }
-  const imports = tagNames(html).map(name => `import 'relict-metro-ui/${name.slice(6)}';`).join('\n');
   function snippet(published: boolean) {
-    const js = published ? imports : `import '${withBase('/dist/metro-ui.js')}';`;
     const body = assetUrls(html, published).replace(/^./gm, '  $&');
-    const module = (script ? `${js}\n\n${assetUrls(script, published)}` : js).replace(/^./gm, '  $&');
-    return `<div id="demo">\n${body}\n</div>\n\n<script type="module">\n${module}\n</script>`;
+    const imports = published ? packageImports(html) : `import '${withBase('/dist/metro-ui.js')}';`;
+    return moduleExample(`<div id="demo">\n${body}\n</div>`, imports, script && assetUrls(script, published));
   }
   const app = Object.entries(applications).find(([, names]) => names.includes(tag))?.[0];
   const srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">
