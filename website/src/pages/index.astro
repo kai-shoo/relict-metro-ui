@@ -1,53 +1,227 @@
 ---
 import Docs from '../layouts/Docs.astro';
-import Code from '../components/Code.astro';
-import { tags } from '../lib/content';
+import { componentPath } from '../lib/content';
 import { withBase } from '../lib/paths';
+
+const install = 'npm install relict-metro-ui';
+const guide = (tag: string) => withBase(componentPath(tag));
+const shortcuts = [
+  { label: 'Calendar view', tag: 'metro-calendar-view', icon: 'calendar' },
+  { label: 'Camera capture', tag: 'metro-camera-capture', icon: 'camera' },
+  { label: 'Person picture', tag: 'metro-person-picture', icon: 'person' },
+  { label: 'Media player', tag: 'metro-media-player', icon: 'play' },
+];
 ---
 <Docs title="Documentation" wide>
-  <section class="hero">
-    <div>
-      <div class="eyebrow">Developer guide / Overview</div>
-      <h1>Relict<br /><span class="accent">Metro UI</span></h1>
-      <p class="lead">Build Windows Phone–inspired interfaces with Web Components. Start with a single control or explore a complete app.</p>
-      <div class="hero-actions">
-        <a class="primary-link" href={withBase('/getting-started/')}>Get started <span aria-hidden="true">→</span></a>
+  <div class="overview">
+    <section class="intro">
+      <div>
+        <h1>Relict <span>Metro UI</span></h1>
+        <p class="lead">Use Web Components to give your app the look and feel of Windows&nbsp;Phone&nbsp;8.</p>
+        <div class="paths">
+          <a class="primary-link" href={withBase('/getting-started/')}>Get started <metro-icon name="next"></metro-icon></a>
+          <a class="text-link" href={withBase('/components/')}>Components <metro-icon name="next"></metro-icon></a>
+        </div>
+        <div class="hero-install">
+          <code>{install}</code>
+          <metro-button data-copy={install} label="Copy install command">Copy</metro-button>
+          <span class="copy-status sr-only" role="status"></span>
+        </div>
       </div>
-      <div class="hero-install"><code>npm install relict-metro-ui</code><metro-button data-copy="npm install relict-metro-ui" label="Copy install command">Copy</metro-button><span class="copy-status sr-only" role="status"></span></div>
-    </div>
-    <nav class="tile-composition" aria-label="Explore the library">
-      <metro-tile label="Component catalog" href={withBase('/components/')} class="count-tile"><span class="tile-number">{tags.length}</span></metro-tile>
-      <metro-tile label="Icon catalog" href={withBase('/icons/')} class="type-tile"><metro-icon name="favorite"></metro-icon></metro-tile>
-      <metro-tile label="Example apps" href={withBase('/examples/')} size="wide" class="wide-tile"><span class="tile-word">apps →</span></metro-tile>
-    </nav>
-  </section>
-  <section class="home-section">
-    <div class="section-heading"><div><div class="eyebrow">01 / Playground</div><h2>Try the controls</h2></div><a href={withBase('/components/')} class="text-link">All components →</a></div>
-    <div class="showcase-grid">
-      <section class="showcase-card">
-        <a class="card-caption" href={withBase('/components/button/')}><span>Actions</span><code>metro-button →</code></a>
-        <div class="showcase-controls"><metro-button id="hello-button">Hello, Metro</metro-button><output id="hello-output" aria-live="polite">Give it a click</output></div>
-      </section>
-      <section class="showcase-card">
-        <a class="card-caption" href={withBase('/components/toggle-switch/')}><span>State</span><code>metro-toggle-switch →</code></a>
-        <div class="showcase-controls"><metro-toggle-switch checked on-label="On" off-label="Off">Notifications</metro-toggle-switch></div>
-      </section>
-      <section class="showcase-card">
-        <a class="card-caption" href={withBase('/components/slider/')}><span>Input</span><code>metro-slider →</code></a>
-        <div class="showcase-controls"><metro-slider label="Volume" min="0" max="100" value="65" show-bounds></metro-slider></div>
-      </section>
-    </div>
-  </section>
-  <section class="home-section start-section">
-    <div><div class="eyebrow">02 / First steps</div><h2>Add a button</h2><p class="muted">Import the button module in a browser script. Then add its tag to your page.</p><a class="text-link" href={withBase('/getting-started/')}>Read the installation guide →</a></div>
-    <Code code={`<script>\n  import 'relict-metro-ui/button';\n</script>\n\n<metro-button>\n  Hello, Metro\n</metro-button>`} label="Inside an Astro component" />
-  </section>
-  <section class="home-section">
-    <div class="section-heading"><div><div class="eyebrow">03 / Guides</div><h2>Build your interface</h2></div></div>
-    <div class="guide-grid">
-      <a href={withBase('/reference/foundations/')}><h3>Themes →</h3><p>Set colors, type, and spacing with CSS custom properties.</p></a>
-      <a href={withBase('/reference/api/')}><h3>Component API →</h3><p>Look up attributes, properties, slots, and events.</p></a>
-      <a href={withBase('/examples/')}><h3>Example apps →</h3><p>See how the components work together in complete interfaces.</p></a>
-    </div>
-  </section>
+      <nav class="start-tiles" aria-label="Explore the library">
+        <metro-tile class="count-tile" label="Components" href={withBase('/components/')}>
+          <span class="panes" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </metro-tile>
+        <div class="shortcuts">
+          {shortcuts.map(({ label, tag, icon }) => (
+            <metro-tile size="small" label={label} title={label} href={guide(tag)}>
+              <metro-icon name={icon}></metro-icon>
+            </metro-tile>
+          ))}
+        </div>
+        <metro-tile class="type-sample" label="Themes" href={withBase('/reference/foundations/')}>
+          <span aria-hidden="true">Aa</span>
+        </metro-tile>
+        <metro-tile class="apps" size="wide" label="Example apps" href={withBase('/examples/')}>
+          <span class="app-strip" aria-hidden="true">
+            <metro-icon name="mail"></metro-icon>
+            <metro-icon name="settings"></metro-icon>
+            <metro-icon name="folder"></metro-icon>
+          </span>
+        </metro-tile>
+        <metro-tile class="symbols" label="Icons" href={withBase('/icons/')}>
+          <metro-icon name="favorite"></metro-icon>
+        </metro-tile>
+      </nav>
+    </section>
+    <section class="controls">
+      <h2>Try the controls</h2>
+      <div class="samples">
+        <div>
+          <div class="preview">
+            <metro-button id="hello-button">Hello, Metro</metro-button>
+            <output id="hello-output" aria-live="polite"></output>
+          </div>
+          <a class="text-link" href={guide('metro-button')}>Button <metro-icon name="next"></metro-icon></a>
+        </div>
+        <div>
+          <div class="preview">
+            <metro-toggle-switch checked aria-label="Notifications"></metro-toggle-switch>
+          </div>
+          <a class="text-link" href={guide('metro-toggle-switch')}>Toggle switch <metro-icon name="next"></metro-icon></a>
+        </div>
+        <div>
+          <div class="preview">
+            <metro-slider aria-label="Volume" min="0" max="100" value="65"></metro-slider>
+          </div>
+          <a class="text-link" href={guide('metro-slider')}>Slider <metro-icon name="next"></metro-icon></a>
+        </div>
+      </div>
+    </section>
+  </div>
 </Docs>
+
+<style>
+  .overview { container-type: inline-size; }
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52%;
+    align-items: center;
+    gap: 4cqi;
+    padding-bottom: 4.5cqi;
+  }
+
+  h1 {
+    font-size: clamp(4rem, 8.6cqi, 6.5rem);
+    font-weight: 300;
+    line-height: .96;
+    letter-spacing: -.04em;
+    margin-bottom: 1.5rem;
+  }
+  h1 span { display: block; color: var(--accent-text); }
+  .lead {
+    max-width: 26rem;
+    font-size: clamp(1.05rem, 1.9cqi, 1.25rem);
+    font-weight: 400;
+    line-height: 1.5;
+    text-wrap: balance;
+    margin-bottom: 1.75rem;
+  }
+
+  .paths, .hero-install {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: min(100%, 20.75rem);
+    gap: .25rem;
+  }
+  .paths { margin-bottom: 1rem; }
+  .paths a, .text-link {
+    display: flex;
+    align-items: center;
+    font-size: 1rem;
+    min-height: 2.75rem;
+    gap: .5rem;
+  }
+  .paths .primary-link { gap: 1rem; padding: .75rem 1.125rem; }
+  .text-link:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .hero-install { padding: .125rem .25rem .125rem .875rem; background: var(--soft); }
+  .hero-install code { font-size: .875rem; user-select: all; }
+  .hero-install metro-button::part(button) {
+    padding: .5rem .75rem;
+    min-height: 2.5rem;
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--accent-text);
+    border: 0;
+  }
+  .hero-install metro-button::part(button):hover { text-decoration: underline; }
+  .hero-install metro-button::part(button):active { color: white; }
+
+  .start-tiles {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --gutter: clamp(5px, .55vw, 9px);
+    gap: var(--gutter);
+    --metro-tile-width: 100%;
+    --metro-tile-fg: white;
+    --metro-tile-bg: #0050ef;
+  }
+  .start-tiles metro-tile {
+    --metro-space: 2.25cqi;
+    --metro-icon-size: 14cqi;
+    --metro-icon-stroke: 1.5;
+  }
+  .start-tiles metro-tile::part(label) { font-size: clamp(.75rem, 3cqi, 1rem); }
+  .panes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 10cqi;
+    aspect-ratio: 1;
+    gap: 8%;
+  }
+  .panes i { background: currentColor; }
+  .shortcuts {
+    display: grid;
+    gap: var(--gutter);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shortcuts metro-tile { --metro-space: 0; --metro-icon-size: 7.5cqi; }
+  .shortcuts metro-tile::part(label) { display: none; }
+  .shortcuts metro-tile:first-child, .symbols { --metro-tile-bg: #007b79; }
+  .shortcuts metro-tile:last-child { --metro-tile-bg: #6230bb; }
+  .type-sample { --metro-tile-bg: #193575; }
+  .type-sample span { font-size: 15cqi; font-weight: 300; line-height: 1; letter-spacing: -.04em; }
+  .apps { grid-column: span 2; --metro-tile-bg: #003eb9; }
+  .app-strip { display: flex; gap: 5cqi; --metro-icon-size: 12cqi; }
+
+  .controls { padding-top: 3cqi; border-top: 1px solid var(--line); }
+  h2 { margin-bottom: 1.25rem; }
+  .samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .samples .text-link { justify-content: center; margin-top: .375rem; }
+  .preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 8.5rem;
+    background: var(--soft);
+    --metro-fg: var(--fg);
+    --metro-slider-track: color-mix(in srgb, var(--muted) 45%, var(--soft));
+  }
+  .preview output {
+    position: absolute;
+    top: calc(50% + 2.2rem);
+    color: var(--muted);
+    font-size: .875rem;
+  }
+  .preview metro-toggle-switch { width: min(11.5rem, 100%); }
+  .preview metro-toggle-switch::part(control) { flex-wrap: nowrap; }
+  .preview metro-slider { width: min(16rem, 88%); }
+
+  @container (width < 53rem) {
+    .intro { grid-template-columns: minmax(0, 1fr) 48%; }
+    .paths a { font-size: .9375rem; }
+    .paths .primary-link { gap: .5rem; padding: .75rem; }
+    .hero-install { padding-inline: .5rem .125rem; }
+    .hero-install metro-button::part(button) { padding-inline: .5rem; }
+  }
+
+  @container (width < 41rem) {
+    .intro { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 2rem; }
+    h1 { font-size: clamp(2.5rem, 14cqi, 4.75rem); margin-bottom: 1rem; }
+    h1 span { display: inline; white-space: nowrap; }
+    .lead { max-width: 29rem; margin-bottom: 1.25rem; }
+    .paths { margin-bottom: .75rem; }
+    .start-tiles { --gutter: clamp(5px, 1.4vw, 8px); }
+    .controls { padding-top: 1.75rem; }
+    .samples { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  }
+
+  @container (width < 20rem) {
+    .paths a { font-size: .9rem; }
+    .hero-install code { font-size: .75rem; }
+  }
+</style>
