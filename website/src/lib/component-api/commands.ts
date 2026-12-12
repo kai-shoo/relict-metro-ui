@@ -309,9 +309,10 @@ bar.addEventListener('metro-command', ({ detail }) => {
   },
   'context-menu': {
     html: `<p id="note" tabindex="0">
-  Right-click, touch and hold, or press Shift+F10 to change the style.
+  Choose Text style, right-click here, or press Shift+F10.
 </p>
-<metro-context-menu for="note" label="Text style"></metro-context-menu>`,
+<metro-context-menu for="note" label="Text style"
+  trigger-label="Text style"></metro-context-menu>`,
     script: `const menu = document.querySelector('metro-context-menu');
 menu.commands = [
   { id: 'italic', label: 'Italic' },
