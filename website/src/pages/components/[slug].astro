@@ -19,7 +19,7 @@ const { title, code, srcdoc, app } = componentExample(tag, Astro.site!);
 ---
 <Docs title={tag} description={usage} headings={headings}>
   <h1>{tag}</h1>
-  <p class="lead">{lead}</p>
+  <p class="lead" data-pagefind-meta="description">{lead}</p>
   <ComponentExample {tag} {title} {code} {srcdoc} />
   <section class="prose" aria-labelledby="api">
     <h2 id="api">Usage</h2>

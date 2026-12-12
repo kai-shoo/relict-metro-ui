@@ -16,7 +16,12 @@ type SearchResult = { url: string; title: string; text: string };
 type Pagefind = {
   options(options: { baseUrl: string }): Promise<void>;
   search(query: string): Promise<{
-    results: { data(): Promise<{ url: string; meta: { title: string }; excerpt: string }> }[];
+    results: { data(): Promise<{
+      url: string;
+      meta: { title: string; description?: string };
+      excerpt: string;
+      sub_results: { title: string }[];
+    }> }[];
   }>;
 };
 let pagefind: Promise<Pagefind> | undefined;
@@ -46,10 +51,18 @@ function openSearch(source?: HTMLElement) {
 }
 
 async function find(query: string): Promise<SearchResult[]> {
+  function shorten(text: string) {
+    const match = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
+    if (match > 72) text = '…' + text.slice(match - 48).replace(/^\S*\s+/, '');
+    return text.length <= 110 ? text : text.slice(0, 110).replace(/\s+\S*$/, '') + '…';
+  }
   if (import.meta.env.DEV) {
     devIndex ??= fetch(withBase('/search.json')).then((response) => response.json());
     const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    return (await devIndex!).filter((item) => words.every((word) => `${item.title} ${item.text}`.toLocaleLowerCase().includes(word))).slice(0, 12);
+    return (await devIndex!)
+      .filter((item) => words.every((word) => `${item.title} ${item.text}`.toLocaleLowerCase().includes(word)))
+      .slice(0, 12)
+      .map((item) => ({ ...item, text: shorten(item.text.split(/(?<=\.) /, 1)[0]) }));
   }
   const path = withBase('/pagefind/pagefind.js');
   pagefind ??= import(/* @vite-ignore */ path).then(async (module: Pagefind) => {
@@ -62,9 +75,14 @@ async function find(query: string): Promise<SearchResult[]> {
   const response = await (await pagefind!).search(query);
   return Promise.all(response.results.slice(0, 12).map(async (result) => {
     const data = await result.data();
-    // Pagefind's excerpt contains highlighting markup. Render it as plain text.
+    const { url, meta: { title, description } } = data;
+    if (description) return { url, title, text: description };
+    // Keep source searchable. Show the matching section when the hit is in code.
     const excerpt = new DOMParser().parseFromString(data.excerpt, 'text/html').body.textContent ?? '';
-    return { url: data.url, title: data.meta.title, text: excerpt };
+    const section = data.sub_results[0]?.title;
+    const source = /<\/?[a-z]|=>|document\.|import ['"{]/i.test(excerpt);
+    const text = source ? (section && section !== title ? section : 'Code sample') : excerpt;
+    return { url, title, text: shorten(text) };
   }));
 }
 

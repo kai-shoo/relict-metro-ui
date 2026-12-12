@@ -7,9 +7,9 @@ const collapse = lines > collapseAfter;
 const Source = collapse ? 'details' : 'div';
 ---
 <figure class:list={['code-block', { single: lines === 1 }]} aria-label={label}>
-  <metro-button data-copy={code} label="Copy code">Copy</metro-button>
+  <metro-button data-pagefind-ignore data-copy={code} label="Copy code">Copy</metro-button>
   <Source>
-    {collapse ? <summary>{label}</summary> : lines > 1 && <div class="label">{label}</div>}
+    {collapse ? <summary data-pagefind-ignore>{label}</summary> : lines > 1 && <div class="label" data-pagefind-ignore>{label}</div>}
     <Code code={code} lang={lang} theme="css-variables" wrap={true} />
   </Source>
   <span class="copy-status sr-only" role="status"></span>
