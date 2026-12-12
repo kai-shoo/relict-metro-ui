@@ -59,6 +59,7 @@ export const navigation = [
   {
     title: 'Guides',
     links: [
+      { label: 'Recipes', href: '/recipes/' },
       { label: 'Themes and typography', href: '/reference/foundations/' },
       { label: 'Component patterns', href: '/reference/components/' },
       { label: 'Interaction patterns', href: '/reference/flows/' },
