@@ -44,7 +44,7 @@ CheckBox and RadioButton kept the same outer dimensions across profiles. In 7.0 
 - **Dark** used a translucent white fill (`#BFFFFFFF`) and a black mark. Pressing the control turned the fill white. A disabled control used `#66FFFFFF` for the fill and `#66000000` for the mark.
 - **Light** used a translucent black fill (`#26000000`) and a `#DE000000` mark. Pressing the control made the fill transparent and set the border to the foreground color. A disabled control used a transparent fill and a `#4D000000` mark.
 
-In 8.0, both controls use a transparent fill and a contrasting border at rest. Pressing either control applies the accent fill. [CheckBox guide](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202897(v=vs.105)) · [RadioButton guide](https://web.archive.org/web/20121105043452/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh202881(v=vs.105)
+In 8.0, both controls use a transparent fill and a contrasting border at rest. Pressing either control applies the accent fill. [CheckBox guide](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202897(v=vs.105)) · [RadioButton guide](https://web.archive.org/web/20121105043452/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh202881(v=vs.105).aspx)
 
 Tapping the label has the same effect as tapping the box or circle. Microsoft's screen templates allow up to two lines for each label. The historical button and choice templates have no separate focus state. For keyboard navigation, the library adds a visible focus indicator over the selected profile's geometry. [Phone 8 PSD and PDF templates](windows-phone-archive.md#windows-phone-8-package-contents) · [Input and feedback](foundations.md#input-and-feedback) · [Group selection](flows.md#39-group-checkbox-and-visual-states)
 
@@ -81,7 +81,7 @@ For an area of width `w` and a square of width `d`, the X coordinate starts at `
 
 These values come from static inspection of the original assembly's IL. Its SHA-256 hash is `252ca242a8f289e0720c6fd75d168a2b9de466ecda5ff4eb5f6765d6a6273c34`. [SDK 8.0 ISO](https://download.microsoft.com/download/9/3/8/938a5074-461f-4e3d-89f4-5ce2f42c1e36/wpsdkv80_enu1.iso)
 
-The Phone 8 screen template recommends a horizontal Slider by default. Use it for continuous values such as brightness. Label the endpoints. Tick marks are optional. [Slider guide](https://web.archive.org/web/20121105044708/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh202877(v=vs.105)
+The Phone 8 screen template recommends a horizontal Slider by default. Use it for continuous values such as brightness. Label the endpoints. Tick marks are optional. [Slider guide](https://web.archive.org/web/20121105044708/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh202877(v=vs.105).aspx)
 
 ProgressBar gets its state from a separate source and accepts no input. If the operation supports cancellation, put the cancel command on the parent surface. [ProgressBar guide](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202917(v=vs.105)) · [Preview and save a setting](flows.md#41-preview-and-save-a-setting-with-a-slider)
 
