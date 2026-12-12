@@ -1,0 +1,59 @@
+.flow-diagram {
+  margin: 2rem 0;
+  container-type: inline-size;
+  line-height: 1.4;
+}
+
+.flow-diagram > figcaption {
+  font-size: 1.375rem;
+  font-weight: 480;
+}
+
+.flow-chart {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .625rem .75rem;
+  padding-block: 1.25rem;
+  margin-top: 1rem;
+  text-align: center;
+  border-block: 1px solid var(--line);
+}
+
+.flow-chart > :nth-child(-n+3) { grid-column: 1 / -1; }
+.flow-chart > :nth-child(3) { background: var(--accent); color: white; }
+.flow-node {
+  align-content: center;
+  padding: .625rem .25rem;
+  background: var(--soft);
+  font-weight: 550;
+  text-wrap: balance;
+}
+
+.flow-actions {
+  display: grid;
+  align-content: center;
+  gap: .25rem;
+  color: var(--accent-text);
+  font-size: .9375rem;
+  text-wrap: balance;
+}
+
+.flow-actions b { margin-right: .25em; font-size: 1.125rem; line-height: 1; }
+
+@container (min-width: 42rem) {
+  .flow-actions { display: flex; justify-content: center; gap: 1.5rem; }
+}
+
+.flow-diagram summary {
+  width: fit-content;
+  padding-block: .75rem;
+  cursor: pointer;
+  color: var(--accent-text);
+  font-size: .9375rem;
+  font-weight: 500;
+}
+
+.flow-diagram summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.flow-diagram summary::marker { font-size: .8em; }
+.flow-diagram details[open] .code-block { margin-top: 0; }
+.flow-diagram pre code { white-space: pre; font-variant-ligatures: none; }

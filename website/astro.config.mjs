@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
+import { flowDiagram, markFlowDiagram } from './scripts/flow-diagram.mjs';
 import remarkLinks from './scripts/remark-links.mjs';
 import { basePath, site } from './site.config.mjs';
 
@@ -14,16 +15,17 @@ function referenceCode(root) {
     children: children.map(child => typeof child === 'string' ? { type: 'text', value: child } : child),
   });
   delete pre.properties.tabindex;
-  root.children = [
-    element('figure', { className: 'code-block' },
-      element('figcaption', { dataPagefindIgnore: '' },
-        language,
-        element('metro-button', { dataCopy: this.source, label: 'Copy code' }, 'Copy'),
-        element('span', { className: 'copy-status sr-only', role: 'status' }),
-      ),
-      pre,
+  const block = element('figure', { className: 'code-block' },
+    element('figcaption', { dataPagefindIgnore: '' },
+      language,
+      element('metro-button', { dataCopy: this.source, label: 'Copy code' }, 'Copy'),
+      element('span', { className: 'copy-status sr-only', role: 'status' }),
     ),
-  ];
+    pre,
+  );
+  root.children = [this.options.lang === 'mermaid' && this.options.meta?.__raw === 'navigation-flow'
+    ? flowDiagram(this.source, block, element)
+    : block];
 }
 
 export default defineConfig({
@@ -32,9 +34,17 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   markdown: {
-    processor: unified({ remarkPlugins: [[remarkLinks, { base: basePath }]] }),
+    processor: unified({ remarkPlugins: [[remarkLinks, { base: basePath }], markFlowDiagram] }),
     shikiConfig: { theme: 'css-variables', wrap: true, transformers: [{ root: referenceCode }] },
   },
+  integrations: [{
+    name: 'flow-diagram-styles',
+    hooks: {
+      'astro:config:setup'({ injectScript }) {
+        injectScript('page-ssr', 'import "/src/styles/flow-diagram.css";');
+      },
+    },
+  }],
   server: { port: 4321 },
   vite: {
     plugins: [{
