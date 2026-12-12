@@ -116,18 +116,18 @@ With the default `presentation="native"`, the browser controls the format, local
 <metro-time-picker name="time" label="Meeting time" value="13:45" step="900"></metro-time-picker>
 ```
 
-With `presentation="phone"`, the field opens a dialog with Done and Cancel buttons. The dialog orders the scrollable columns by locale and focuses the first column.
+In 0.3.0, `presentation="phone"` opens a separate picker page in portrait and landscape. The page orders the scrollable columns by locale and focuses the first column. The Application Bar contains Done and Cancel.
 
 - Done applies a valid draft and returns focus to the field. If the value changes, the control emits one `input` event and one `change` event.
-- Cancel, Escape, and `closePicker()` return to the field without changing its value.
+- Cancel, browser Back, Escape, and `closePicker()` return to the field without changing its value.
 
-Call `showPicker()` to open the dialog. Read `pickerOpen` to check its state.
+Call `showPicker()` to open the page. Read `pickerOpen` to check its state.
 
 - Set `locale` to select the column order and format. Use `pickerLabels` for the column labels, for example `{ day: 'Day', month: 'Month', year: 'Year' }`.
 - Set `dialog-label` for the title and `apply-label`, `cancel-label`, and `placeholder` for the other text.
-- Style the dialog with the `picker-surface`, `picker-heading`, `picker-actions`, `column`, `wheel`, `selected-cell`, `apply`, and `cancel` parts. Use the `trigger` part for the field button.
+- Style the page with the `picker-surface`, `picker-heading`, `picker-status`, `picker-actions`, `column`, `wheel`, `selected-cell`, `apply`, and `cancel` parts. Use the `trigger` part for the field button.
 
-Opening the dialog leaves browser history unchanged.
+The picker page adds a browser history entry with the same URL as the form. If the app handles `popstate`, keep the form in place when its route does not change.
 
 ```html
 <metro-date-picker presentation="phone" name="day" locale="en-GB" label="Meeting date"
@@ -155,17 +155,17 @@ To localize labels, set `apply-label`, `cancel-label`, `clear-label`, `previous-
 
 ## List selection and recurring days
 
-Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. A longer list opens a dialog, as does a picker with `full-screen` or `multiple`.
+Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. In 0.3.0, longer lists and pickers with `full-screen` or `multiple` open a separate page.
 
 The picker brings the first selected option into view and focuses it. Opening the picker leaves browser history unchanged.
 
 - In single-selection mode, choose an option to apply it and return to the form.
-- In `multiple` mode, select Apply to confirm the draft.
-- Select Cancel in the dialog or press Escape to discard the draft.
+- In `multiple` mode, select Done to confirm the draft or Cancel to discard it.
+- Select Back on the picker page or press Escape to return without applying the draft.
 
 Read `selectedValues` for the confirmed keys. Set `selected` on options for the initial multiple selection. Set `value` or `selectedValues` while the picker is open to replace the draft.
 
-Set `dialog-label` for the dialog heading. Use `apply-label` and `cancel-label` for the actions.
+Set `dialog-label` for the page heading. Use `apply-label`, `cancel-label`, and `back-label` for the actions.
 
 `metro-recurring-days-picker` accepts `value="mon wed fri"` or the `selectedDays` DOM property. Set `locale` and `first-day-of-week` to change the display order. Confirmed keys always follow Monday-to-Sunday order.
 
@@ -173,7 +173,7 @@ For multiple selections, `FormData` contains a separate entry for each key under
 
 Both pickers accept `name`, `required`, `disabled`, `placeholder`, `value`, and `defaultValue`. Use the `label` attribute or `label` slot. Call `showPicker()` to open the picker and `close()` to close it. When the user changes the confirmed selection, the picker emits `input` and `change`.
 
-Both pickers expose the `label`, `trigger`, `value`, `dialog`, `dialog-heading`, `list`, `option`, `mark`, `status`, `actions`, `apply`, and `cancel` parts. `metro-list-picker` also exposes the `inline` part.
+Both pickers expose the `label`, `trigger`, `value`, `list`, `option`, `mark`, `status`, `actions`, `apply`, and `cancel` parts. Use `inline`, `page`, `page-heading`, and `back` on `metro-list-picker`. Use `dialog` and `dialog-heading` on `metro-recurring-days-picker`.
 
 ```html
 <metro-list-picker name="folder" label="Folder" value="inbox">
@@ -362,7 +362,7 @@ In right-to-left layouts, horizontal anchors use `edge: "right"` to measure the 
 | `metro-grid-view` | ListView API. Set `columns` to the column count. Use `0` for automatic sizing. | ListView parts, including `row` in all modes. Style the grid with `--metro-grid-gap` and `--metro-grid-item-background`. |
 | `metro-list-item` | Unique `value`, optional `label` and `disabled` | Put row content in the default slot. |
 
-Version 0.2.0 leaves the `empty` slot unassigned in ListBox, ListView, and GridView. Show the empty message outside the component.
+ListBox, ListView, and GridView leave the `empty` slot unassigned. Show the empty message outside the component.
 
 Set `selection-mode` to `none`, `single`, or `multiple`. Read `value` for the first selected key and `selectedValues` for all selected keys. To supply data in code, set the `items` property to a new array of `{ value, label, disabled? }` objects. Set it to `null` to use the child elements again.
 

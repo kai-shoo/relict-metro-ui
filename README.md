@@ -63,11 +63,11 @@ Setting `pivot.value` opens **Archive** without sending an event. Select **Inbox
 - The root import `relict-metro-ui` registers all elements. `relict-metro-ui/browser` points to the standalone browser module.
 - TypeScript provides element and event types for the standard DOM API. In a framework, get a reference to the DOM element. Set its properties and attach listeners with `addEventListener`.
 
-To test a local build before publication, run `npm pack` in the library directory. Install the resulting archive with `npm install ./relict-metro-ui-0.2.0.tgz`.
+To test a local build before publication, run `npm pack` in the library directory. Install the resulting archive with `npm install ./relict-metro-ui-0.3.0.tgz`.
 
 ## Public API
 
-Relict Metro UI uses Lit and TypeScript. Version 0.2.0 covers navigation, collections, tiles, forms, commands, adaptive panes, media, and Toolkit effects. Components from later Windows versions use Phone 8 geometry and theme resources.
+Relict Metro UI uses Lit and TypeScript. Version 0.3.0 covers navigation, collections, tiles, forms, commands, adaptive panes, media, and Toolkit effects. Components from later Windows versions use Phone 8 geometry and theme resources.
 
 [Component API reference](docs/api.md) · [Implementation coverage and host capabilities](docs/implementation.md) · [Design documentation](#design-documentation)
 
@@ -253,7 +253,7 @@ Historical guidance identifies its platform generation and source. The **Library
 
 ### Documentation website
 
-The Astro site uses `relict-metro-ui@0.2.0` from npm. It includes live components, search, and client-side navigation. From the repository root, run these commands.
+The Astro site uses the npm release pinned in [website/package.json](website/package.json). It includes live components, search, and client-side navigation. From the repository root, run these commands.
 
 ```sh
 npm --prefix website ci
@@ -293,11 +293,11 @@ METRO_BROWSER=firefox npm run test:browser
 
 `npm run test:package` builds a temporary npm archive and installs it in a separate project. The tests cover plain HTML, React 19 with TypeScript, and Vue 3. They also build all 119 individual imports and load each one in a separate Custom Elements registry. The test project needs access to the npm registry to install dependencies.
 
-`npm pack` creates `relict-metro-ui-0.2.0.tgz`. The archive contains the browser module, ESM modules with TypeScript declarations, the API reference, the design documentation, and the example source files. The library uses a system font stack.
+`npm pack` creates `relict-metro-ui-0.3.0.tgz`. The archive contains the browser module, ESM modules with TypeScript declarations, the API reference, the design documentation, and the example source files. The library uses a system font stack.
 
 ### Release candidate
 
-Push a version tag that matches `package.json`, such as `v0.2.0`. The `v` prefix is optional. For a prerelease tag such as `v0.3.0-rc.1`, use the same prerelease version in `package.json`.
+Push a version tag that matches `package.json`, such as `v0.3.0`. The `v` prefix is optional. For a prerelease tag such as `v0.4.0-rc.1`, use the same prerelease version in `package.json`.
 
 Open the **Release** run for the tag in GitHub Actions. Wait for the browser and package installation checks to pass. Download **release-candidate** from the run's **Artifacts** section. It contains the single `.tgz` archive that the workflow installed and tested.
 
@@ -319,10 +319,10 @@ For verification only, remove the variable or set it to `false` before you push 
 
 Use an npm CLI that supports `npm stage`, such as npm 11.19.1 bundled with Node.js 24.22.3. For the first run, use a prerelease and follow the live `next` check below. Start that check before you push the tag.
 
-1. Choose an unused version. Run `npm version 0.3.0-rc.1 --no-git-tag-version` with that version.
+1. Choose an unused version. Run `npm version 0.4.0-rc.1 --no-git-tag-version` with that version.
 2. Commit the changes to `package.json` and `package-lock.json`. Land the commit on `main`.
-3. Tag that commit. For the example version, run `git tag v0.3.0-rc.1 <commit>`.
-4. Push the tag with `git push origin v0.3.0-rc.1`.
+3. Tag that commit. For the example version, run `git tag v0.4.0-rc.1 <commit>`.
+4. Push the tag with `git push origin v0.4.0-rc.1`.
 5. Open the **Release** run. Confirm that verification and staging passed. The staging job uses the verified archive from that run. It requests `next` for prereleases or `latest` for stable releases. Staging alone does not change either dist-tag.
 
 **Review and approve**
@@ -334,8 +334,8 @@ Use an npm CLI that supports `npm stage`, such as npm 11.19.1 bundled with Node.
 
 **Live `next` check (outstanding)**
 
-Use the prerelease version from the first run in place of `0.3.0-rc.1`.
+Use the prerelease version from the first run in place of `0.4.0-rc.1`.
 
 1. **Before you push the tag**, record the current dist-tags with `npm view relict-metro-ui dist-tags --prefer-online`.
-2. **After staging and before approval**, run `npm view relict-metro-ui@0.3.0-rc.1 version --prefer-online` as a public registry reader. Expect a version-not-found error. Check that the dist-tags have not changed.
+2. **After staging and before approval**, run `npm view relict-metro-ui@0.4.0-rc.1 version --prefer-online` as a public registry reader. Expect a version-not-found error. Check that the dist-tags have not changed.
 3. **After 2FA approval**, repeat both commands. Confirm that the version is public, `next` points to it, and `latest` still has the recorded value.

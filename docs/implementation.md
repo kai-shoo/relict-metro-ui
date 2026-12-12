@@ -2,7 +2,7 @@
 
 Use the [Component API reference](api.md) to find the tags in the current build. [Components and contracts](components.md) and [User flows and behavior](flows.md) also describe complete screens, app behavior, and integration with the system shell.
 
-| Area | Available in the web library (0.2.0) | What to check on a device or with a host |
+| Area | Available in the web library (0.3.0) | What to check on a device or with a host |
 | --- | --- | --- |
 | Pages and navigation | Frame, Page, Pivot, LockablePivot, SelectorBar, NavigationView with top or side navigation, BreadcrumbBar, Panorama, Phone Hub, Desktop Hub, TabView, and ListDetails. Dropping a tab outside the row asks the host to open a window. Dropping it into another window’s tab row transfers the session. | On a physical desktop, drag a tab outside the page. Check how the system handles the drop. |
 | Commands and overlays | AppBarButton, AppBarToggleButton, AppBarSeparator, CommandBar, CommandBarFlyout, Dialog, Flyout, MenuFlyout, ContextMenu, Popup, TeachingTip, SplitButton, DropDownButton, Tooltip, MetroBackScope, MetroKeyboardScope, and MetroFormViewport. | Test the system Back gesture and the on-screen keyboard on a physical mobile device. |
@@ -39,7 +39,9 @@ The full Vitest Browser Mode suite runs in Chromium. It includes touch emulation
 - In [Import](../examples/imports/), the Share Target service worker parsed a real multipart request in Chromium. The preview and destination picker use IndexedDB. The test provides a `launchQueue` implementation and calls the app’s file handler. Installation and activation from the system menu still need a shell integration test.
 - The [Selection across groups](../examples/collections/selection.html) example checks record availability over HTTP before adding records to the queue. It lists the names of skipped records. Each addition gets a unique key, even if the record is already in the queue. Back returns focus to the selection button.
 
-## Flows and verified limits in 0.2.0
+<a id="flows-and-verified-limits-in-020"></a>
+
+## Flows and verified limits in 0.3.0
 
 | Flow | What to check in the browser |
 | --- | --- |
