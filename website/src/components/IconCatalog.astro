@@ -3,10 +3,12 @@ import { metroIconNames } from 'relict-metro-ui/icon';
 const names = [...metroIconNames].sort();
 ---
 <section aria-label="Icon catalog">
-  <div class="catalog-heading">
+  <div class="filters">
     <metro-text-box id="icon-filter" type="search" label="Find an icon" placeholder="Try volume or favorite" autocomplete="off"></metro-text-box>
+    <metro-button id="icon-clear" hidden>Clear search</metro-button>
     <p id="icon-count" role="status">{names.length} icons</p>
   </div>
+  <noscript>Enable JavaScript to preview, filter, and copy icons.</noscript>
   <ul class="icon-grid">
     {names.map(name => (
       <li data-icon-name={name}>
@@ -17,20 +19,16 @@ const names = [...metroIconNames].sort();
       </li>
     ))}
   </ul>
-  <div id="icon-empty" hidden>
-    <p>No icons match. Try part of a name or clear the search.</p>
-    <metro-button>Clear search</metro-button>
-  </div>
-  <noscript>Enable JavaScript to preview, filter, and copy icons.</noscript>
+  <p id="icon-empty" hidden>No icons found. Try part of a name.</p>
 
-  <metro-dialog id="icon-detail" label="Use this icon">
-    <metro-icon class="preview"></metro-icon>
-    <metro-text-box label="HTML markup" readonly></metro-text-box>
-    <div class="hero-install">
-      <metro-button data-copy="" label="Copy icon markup">Copy markup</metro-button>
+  <metro-dialog id="icon-detail" label="Use this icon" data-pagefind-ignore>
+    <div class="preview"><metro-icon></metro-icon></div>
+    <metro-text-box label="HTML markup" readonly multiline rows="2" spellcheck="false"></metro-text-box>
+    <div class="hero-install" slot="actions">
+      <metro-button data-copy="" label="Copy icon markup" autofocus>Copy</metro-button>
+      <button type="button" data-metro-value="close">Close</button>
       <span class="copy-status" role="status"></span>
     </div>
-    <button slot="actions" data-metro-value="close">Close</button>
   </metro-dialog>
 </section>
 
@@ -42,9 +40,11 @@ const names = [...metroIconNames].sort();
     if (!field) return;
     const items = [...document.querySelectorAll<HTMLLIElement>('.icon-grid [data-icon-name]')];
     const count = document.querySelector('#icon-count')!;
+    const clear = document.querySelector<HTMLElement>('#icon-clear')!;
     const empty = document.querySelector<HTMLElement>('#icon-empty')!;
     const dialog = document.querySelector<HTMLElementTagNameMap['metro-dialog']>('#icon-detail')!;
     const copy = dialog.querySelector('metro-button')!;
+    const code = dialog.querySelector('metro-text-box')!;
 
     const filter = () => {
       const query = field.value.trim().toLowerCase().replace(/\s+/g, '-');
@@ -55,14 +55,27 @@ const names = [...metroIconNames].sort();
       }
       count.textContent = `${matches} ${matches === 1 ? 'icon' : 'icons'}`;
       empty.hidden = matches !== 0;
+      clear.hidden = !field.value;
     };
 
-    field.addEventListener('input', filter);
-    empty.querySelector('metro-button')!.addEventListener('click', () => {
+    const reset = () => {
       field.value = '';
       filter();
       field.focus();
+    };
+    field.addEventListener('input', filter);
+    clear.addEventListener('click', reset);
+    field.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape' && field.value) {
+        event.preventDefault();
+        reset();
+      } else if (event.key === 'Enter' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        items.find(item => !item.hidden)?.querySelector('metro-button')?.focus();
+      }
     });
+    code.addEventListener('focusin', () => code.select());
     for (const item of items) {
       const button = item.querySelector('metro-button')!;
       button.addEventListener('click', () => {
@@ -70,9 +83,9 @@ const names = [...metroIconNames].sort();
         const markup = `<metro-icon name="${name}"></metro-icon>`;
         dialog.label = `Use ${name}`;
         dialog.querySelector('metro-icon')!.name = name;
-        dialog.querySelector('metro-text-box')!.value = markup;
+        code.value = markup;
         copy.dataset.copy = markup;
-        copy.textContent = 'Copy markup';
+        copy.textContent = 'Copy';
         dialog.querySelector('.copy-status')!.textContent = '';
         dialog.show(button);
       });
@@ -82,31 +95,97 @@ const names = [...metroIconNames].sort();
 </script>
 
 <style>
+  .filters {
+    display: flex;
+    align-items: end;
+    gap: .75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  metro-text-box { --metro-space: 0; width: 100%; }
+  metro-text-box::part(label) { font-size: .94rem; font-weight: 500; color: var(--fg); }
+  metro-text-box::part(control) { border: 1px solid var(--muted); background: var(--surface); color: var(--fg); }
+  metro-text-box:focus-within::part(control) { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+  #icon-filter { flex: 1; min-width: 0; max-width: 32rem; }
+  #icon-filter::part(input) { font-size: 1.06rem; padding-inline: .5rem; }
+  #icon-clear::part(button) {
+    border: 0;
+    color: var(--accent-text);
+    font-size: .95rem;
+    font-weight: 400;
+    padding: 0;
+    min-height: 2.5rem;
+  }
+  #icon-clear:hover::part(button) { text-decoration: underline; text-underline-offset: .25rem; }
+  #icon-count { color: var(--muted); margin: .5rem 0 .5rem auto; font-size: .9rem; }
   .icon-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(7.25rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
     gap: .5rem;
+    margin: 1rem 0;
     padding: 0;
     list-style: none;
   }
-  .icon-grid metro-button, .icon-grid metro-button::part(button) { width: 100%; }
+  .icon-grid metro-button, .icon-grid metro-button::part(button) { width: 100%; height: 100%; }
   .icon-grid metro-button::part(button) {
-    min-height: 6rem;
+    min-height: 6.5rem;
     align-content: center;
-    gap: .7rem;
-    padding: .5rem;
-    border: 1px solid var(--line);
-    background: var(--surface);
+    gap: .75rem;
+    padding: .5rem .125rem;
+    border: 0;
+    background: transparent;
     color: var(--fg);
-    font-size: .94rem;
     font-weight: 400;
+    scroll-margin-top: 6rem;
   }
-  .icon-grid metro-button:hover::part(button),
-  .icon-grid metro-button:focus-within::part(button) { color: var(--accent-text); border-color: currentColor; }
+  .icon-grid code { font-size: .875rem; color: var(--muted); }
+  .icon-grid metro-button:is(:hover, :focus-within)::part(button) {
+    color: var(--accent-text);
+    background: var(--soft);
+    outline-color: var(--accent-text);
+  }
+  .icon-grid metro-button:is(:hover, :focus-within) code { color: inherit; }
   .icon-grid metro-icon { --metro-icon-size: 2rem; }
-  .preview { display: grid; margin: 1.5rem auto; --metro-icon-size: 4rem; }
-  #icon-detail metro-text-box { width: 100%; --metro-space: 0; }
+  #icon-detail { --metro-chrome: var(--surface); --metro-fg: var(--fg); --metro-focus: var(--accent-text); }
   #icon-detail:not(:defined) { display: none; }
-  #icon-detail metro-text-box::part(input) { font: .9rem monospace; }
-  #icon-detail .hero-install { margin: .75rem 0; }
+  #icon-detail::part(heading) { font-weight: 350; letter-spacing: -.025em; }
+  .preview { display: grid; place-items: center; padding: 1.5rem; margin: 1rem 0; background: var(--soft); color: var(--accent-text); --metro-icon-size: 4rem; }
+  #icon-detail metro-text-box::part(input) {
+    color: var(--fg);
+    padding: .6rem;
+    font: .94rem/1.5 monospace;
+    overflow-wrap: anywhere;
+  }
+  #icon-detail .hero-install {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr auto;
+    gap: 0 .75rem;
+    margin-top: 1rem;
+    padding: 0;
+    background: transparent;
+  }
+  #icon-detail metro-button::part(button), #icon-detail button {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    font: 500 1rem var(--metro-font);
+    cursor: pointer;
+  }
+  #icon-detail metro-button::part(button) { background: var(--accent); color: white; border: 1px solid var(--accent); }
+  #icon-detail button { background: transparent; color: var(--fg); border: 1px solid currentColor; }
+  #icon-detail button:hover { background: var(--soft); }
+  #icon-detail button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  .copy-status { grid-column: 1 / -1; color: var(--muted); font-size: .94rem; }
+  .copy-status:not(:empty) { margin-top: .75rem; }
+  @media (max-width: 650px) {
+    .filters { flex-wrap: wrap; gap: .25rem; padding-bottom: .25rem; }
+    #icon-filter { flex: none; max-width: none; }
+    .icon-grid { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .25rem; }
+    .icon-grid code { font-size: .8125rem; }
+    #icon-detail metro-text-box::part(input) { min-height: 5.75rem; }
+  }
+  @media (scripting: none) {
+    .filters { display: none; }
+  }
 </style>

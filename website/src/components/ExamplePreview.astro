@@ -1,0 +1,130 @@
+---
+interface Props {
+  app: 'mail' | 'start' | 'controls' | 'workspace' | 'media' | 'collections' | 'catalog';
+}
+const { app } = Astro.props;
+---
+<div class:list={['preview', app]} inert aria-hidden="true" data-pagefind-ignore>
+  {app === 'mail' && (
+    <metro-pivot value="inbox">
+      <metro-pivot-item label="Inbox" value="inbox">
+        <div class="message">
+          <span class="accent">Iris Calder</span><small>Apr 18</small>
+          <small>Radio check at 08:30</small>
+        </div>
+        <div class="message">
+          <span>Cedar Workshop</span><small>Apr 17</small>
+          <small>West lane access</small>
+        </div>
+      </metro-pivot-item>
+      <metro-pivot-item label="Flagged" value="flagged"></metro-pivot-item>
+    </metro-pivot>
+  )}
+  {app === 'start' && (
+    <div class="tiles">
+      <metro-tile size="wide" label="Mail"><metro-icon name="mail"></metro-icon></metro-tile>
+      <metro-tile label="Flagged mail"><metro-icon name="flag"></metro-icon></metro-tile>
+      <metro-tile label="April"><span class="day">18</span></metro-tile>
+    </div>
+  )}
+  {app === 'controls' && (
+    <div class="settings">
+      <metro-toggle-switch label="Background sync" checked></metro-toggle-switch>
+      <metro-checkbox label="Message previews" checked></metro-checkbox>
+      <metro-button>Save</metro-button>
+    </div>
+  )}
+  {app === 'workspace' && (
+    <div class="projects">
+      <div class="tabs"><span>Projects</span> Notepad</div>
+      <div class="title">City garden</div>
+      <div class="date"><metro-icon name="calendar"></metro-icon> Choose a date</div>
+    </div>
+  )}
+  {app === 'media' && (
+    <div class="player">
+      <div class="title">At dawn</div>
+      <metro-progress-bar value="3" max="8"></metro-progress-bar>
+      <div class="playback">
+        <metro-icon name="play"></metro-icon>
+        <span>0:03 / 0:08</span>
+        <metro-icon name="volume"></metro-icon>
+      </div>
+    </div>
+  )}
+  {app === 'collections' && (
+    <div class="library">
+      <div class="title">Library</div>
+      <metro-checkbox checked>Field notes</metro-checkbox>
+      <metro-checkbox>Radio archive</metro-checkbox>
+      <metro-checkbox checked>Evening report</metro-checkbox>
+    </div>
+  )}
+  {app === 'catalog' && (
+    <div class="sample">
+      <code>&lt;metro-repeat-button&gt;</code>
+      <div><metro-repeat-button>Increment</metro-repeat-button> 0</div>
+    </div>
+  )}
+</div>
+
+<script>
+  import 'relict-metro-ui/progress-bar';
+  import 'relict-metro-ui/repeat-button';
+</script>
+
+<style>
+  .preview {
+    display: grid;
+    place-items: center;
+    height: 11.5rem;
+    background: var(--soft);
+    color: var(--fg);
+    pointer-events: none;
+    overflow: clip;
+    container-type: inline-size;
+    --metro-fg: var(--fg);
+    --metro-muted: var(--muted);
+    --metro-motion: 0ms;
+  }
+  .preview > :is(metro-pivot, .projects, .player, .sample) { width: min(80%, 16rem); }
+  .title, .day { font-size: 2rem; font-weight: 300; line-height: 1.15; letter-spacing: -.035em; }
+  metro-pivot { --metro-bg: transparent; --metro-space: 0; }
+  metro-pivot::part(tab) { font-size: min(2rem, 11cqi); padding-left: 0; }
+  .message { display: grid; grid-template-columns: 1fr auto; margin: .5rem 0; align-items: baseline; }
+  small { color: var(--muted); }
+  .message small:last-child { grid-column: 1 / -1; }
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .3rem;
+    width: 10rem;
+    --metro-tile-width: 100%;
+    --metro-icon-size: 2rem;
+    --metro-space: .35rem;
+  }
+  metro-tile[size="wide"] { grid-column: 1 / -1; --metro-icon-size: 2.5rem; }
+  metro-tile:last-child { --metro-tile-bg: var(--fg); --metro-tile-fg: var(--bg); }
+  metro-tile::part(label) { font-size: .66rem; }
+  .settings, .library { display: grid; zoom: .72; width: min(85%, 21rem); --metro-space: .75rem; }
+  metro-toggle-switch::part(control), metro-checkbox::part(control) { padding: .5rem 0; min-height: 3rem; }
+  metro-button { justify-self: start; margin-top: .75rem; }
+  metro-button::part(button), metro-repeat-button::part(button) { padding-inline: 1.5rem; }
+  .projects, .player, .sample { display: grid; gap: 1rem; }
+  .tabs { display: flex; gap: 1.25rem; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .tabs span { color: var(--fg); padding-bottom: .4rem; border-bottom: 3px solid var(--accent); }
+  .date, .playback { display: flex; align-items: center; gap: .75rem; }
+  .date { color: var(--muted); font-size: .94rem; }
+  .date metro-icon { color: var(--accent-text); }
+  .media { background: var(--accent); color: white; }
+  metro-progress-bar { --metro-accent: white; --metro-progress-thickness: .25rem; }
+  metro-progress-bar::part(track) { background: #ffffff55; }
+  .playback { font-size: .875rem; --metro-icon-size: 1.5rem; }
+  .playback metro-icon:first-child { padding: .4rem; border: 2px solid currentColor; border-radius: 50%; box-sizing: content-box; }
+  .playback metro-icon:last-child { margin-left: auto; }
+  .library .title { margin-bottom: .5rem; font-size: 2.5rem; }
+  .sample { justify-items: center; }
+  .sample code { color: var(--accent-text); }
+  metro-repeat-button { zoom: .8; margin-right: .75rem; }
+  @media (scripting: none) { .preview { display: none; } }
+</style>

@@ -1,33 +1,63 @@
 ---
+import ExamplePreview from '../components/ExamplePreview.astro';
 import Docs from '../layouts/Docs.astro';
 import { withBase } from '../lib/paths';
+
 const examples = [
-  { name: 'Mail', path: 'mail/', icon: 'mail', text: 'Switch folders and open a message.', color: '#0050ef' },
-  { name: 'Start screen', path: 'start/', icon: 'pin', text: 'Open the inbox or flagged mail from a pinned tile.', color: '#a20025' },
-  { name: 'Settings', path: 'controls/', icon: 'settings', text: 'Set a delivery preference and save the form.', color: '#008272' },
-  { name: 'Workspace', path: 'workspace/', icon: 'edit', text: 'Edit project notes and move a notebook to another window.', color: '#6a00ff' },
-  { name: 'Media library', path: 'media/', icon: 'play', text: 'Play a recording and create a notification.', color: '#b61861' },
-  { name: 'Collections', path: 'collections/', icon: 'folder', text: 'Select recordings and transfer them to a queue.', color: '#a65300' },
-  { name: 'Component catalog', path: 'catalog/?tag=metro-repeat-button', icon: 'search', text: 'Try a repeat button, inspect its source, or choose another component.', color: '#34495e' },
-];
+  { app: 'mail', name: 'Mail', text: 'Switch folders and read a message.' },
+  { app: 'start', name: 'Start screen', text: 'Open flagged mail from a pinned tile.' },
+  { app: 'controls', name: 'Settings', text: 'Set up mail sync and message previews.' },
+  { app: 'workspace', name: 'Workspace', text: 'Edit notes in a separate window.' },
+  { app: 'media', name: 'Media library', text: 'Play a recording and create a notification.' },
+  { app: 'collections', name: 'Collections', text: 'Drag selected recordings to the queue.' },
+  { app: 'catalog', name: 'Component catalog', text: 'Hold the repeat button to count up. Inspect the code or try another component.' },
+] as const;
 ---
 <Docs title="Example apps" wide>
-  <div class="eyebrow">DOCUMENTATION / IN PRACTICE</div>
-  <h1>example apps<span class="accent">.</span></h1>
-  <p class="lead">Open a standalone app to see how Metro components work together. Use the component catalog to explore individual controls.</p>
+  <h1>Example apps</h1>
+  <p class="lead">Try Metro components together in an app.</p>
   <div class="examples-grid">
-    {examples.map((example) => <a class="example-card" href={withBase(`/examples/${example.path}`)} data-astro-reload>
-      <metro-tile size="wide" aria-hidden="true" style={`--metro-tile-bg: ${example.color}`}>
-        <metro-icon name={example.icon}></metro-icon>
-      </metro-tile>
-      <h2>{example.name}</h2>
-      <p>{example.text}</p>
-    </a>)}
+    {examples.map(({ app, name, text }) => (
+      <article>
+        <ExamplePreview {app} />
+        <div class="caption">
+          <h2>
+            <a href={withBase(`/examples/${app}/${app === 'catalog' ? '?tag=metro-repeat-button' : ''}`)} data-astro-reload>
+              {name} <metro-icon name="next"></metro-icon>
+            </a>
+          </h2>
+          <p>{text}</p>
+        </div>
+      </article>
+    ))}
   </div>
 </Docs>
 
 <style>
-  .example-card metro-tile { --metro-tile-width: 100%; --metro-tile-fg: white; }
-  .example-card metro-icon { font-size: 2.5rem; }
-  .example-card h2 { font-size: 1.4rem; margin: .75rem 0 0; }
+  h1 { margin-bottom: .75rem; }
+  .lead { margin-bottom: 1.75rem; }
+  .examples-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));
+    gap: 2rem 1.5rem;
+    container-type: inline-size;
+  }
+  article { position: relative; min-width: 0; }
+  h2 { font-size: 1.5rem; margin: .75rem 0 .4rem; }
+  a { display: inline-flex; gap: .55rem; align-items: center; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  a:is(:hover, :focus-visible) { color: var(--accent-text); text-decoration: underline; text-underline-offset: .22em; }
+  a metro-icon { color: var(--accent-text); --metro-icon-size: 1.25rem; }
+  article p { color: var(--muted); line-height: 1.5; margin: 0; max-width: 45ch; }
+  article:last-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    row-gap: 0;
+  }
+  @container (width >= 36.5rem) {
+    article:last-child .caption { grid-column: 2 / -1; }
+  }
+  @media (scripting: none) { article:last-child { display: block; } }
 </style>
