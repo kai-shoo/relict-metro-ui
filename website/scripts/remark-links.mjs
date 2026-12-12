@@ -1,10 +1,14 @@
+const publishedDocs = 'https://kai-shoo.github.io/relict-metro-ui/';
+
 // Keep Markdown usable on GitHub and under the website's deployment path.
 export default function remarkLinks({ base = '' } = {}) {
   return (tree) => {
     function visit(node) {
       if ((node.type === 'link' || node.type === 'definition') && node.url) {
         const url = node.url;
-        if (/^(?:\.\.\/)?examples\//.test(url)) {
+        if (url.startsWith(publishedDocs)) {
+          node.url = url.replace(publishedDocs, '/');
+        } else if (/^(?:\.\.\/)?examples\//.test(url)) {
           node.url = url.replace(/^(?:\.\.\/)?examples\//, '/examples/');
         } else if (/^(?:\.\.\/)?README\.md(?:#.*)?$/.test(url)) {
           node.url = url.replace(/^(?:\.\.\/)?README\.md/, '/reference/readme/');
