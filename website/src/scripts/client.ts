@@ -88,14 +88,12 @@ async function find(query: string): Promise<SearchResult[]> {
     pagefind = undefined;
     throw error;
   });
-  // Pagefind treats dashed identifiers as single terms. Only expand known names.
-  let terms = query;
-  if (query.includes('-')) {
-    const shortTag = [...document.querySelectorAll('.component-links a')]
-      .some((link) => link.textContent?.trim() === name);
-    const titles: string[] = JSON.parse(document.querySelector('#search-dialog')?.getAttribute('data-page-titles') ?? '[]');
-    terms = shortTag ? `metro-${name}` : titles.find((title) => normalizeName(title) === name) ?? query;
-  }
+  // Use the canonical spelling for known tags and page titles. Keep other queries literal.
+  const slug = name.replace(/^metro-/, '');
+  const isComponent = [...document.querySelectorAll('.component-links a')]
+    .some((link) => link.textContent?.trim() === slug);
+  const titles: string[] = JSON.parse(document.querySelector('#search-dialog')?.getAttribute('data-page-titles') ?? '[]');
+  const terms = isComponent ? `metro-${slug}` : titles.find((title) => normalizeName(title) === name) ?? query;
   const response = await (await pagefind!).search(terms);
   // Pagefind exposes titles only after loading a result. Keep the same request limit.
   const results = await Promise.all(response.results.slice(0, 12).map(async (result) => {
