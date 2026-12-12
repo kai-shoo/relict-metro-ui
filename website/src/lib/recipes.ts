@@ -41,15 +41,20 @@ const examples: Recipe[] = [
 <metro-button>Discard draft</metro-button>
 <metro-dialog label="Discard this draft?">
   <p>This clears the text in the draft.</p>
-  <button slot="actions" type="button" data-metro-value="cancel" autofocus>Cancel</button>
+  <button slot="actions" type="button" data-metro-value="cancel">Cancel</button>
   <button slot="actions" type="button" data-metro-value="discard">Discard</button>
 </metro-dialog>`,
     setup: (root) => {
       const draft = root.querySelector('metro-text-box')!;
       const trigger = root.querySelector('metro-button')!;
       const dialog = root.querySelector('metro-dialog')!;
-      trigger.addEventListener('click', () => dialog.show(trigger));
+      const cancel = dialog.querySelector<HTMLButtonElement>('[data-metro-value="cancel"]')!;
+      trigger.addEventListener('click', () => {
+        cancel.autofocus = true;
+        dialog.show(trigger);
+      });
       dialog.addEventListener('metro-close', () => {
+        cancel.autofocus = false;
         if (dialog.returnValue === 'discard') draft.value = '';
       });
     },
