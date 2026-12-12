@@ -95,6 +95,7 @@ const dateLimits = {
   min: ['YYYY-MM-DD', 'Earliest date the user can choose.'],
   max: ['YYYY-MM-DD', 'Latest date the user can choose.'],
 } as const;
+const timeFormat = 'HH:mm | HH:mm:ss | HH:mm:ss.SSS';
 const dateValue = ['YYYY-MM-DD', 'Initial date. Read or set `value` for the current date. An empty string clears it.'] as const;
 const weekAttributes = {
   locale: ['string', 'Locale for date labels and week order, such as `en-GB`.'],
@@ -350,7 +351,7 @@ search.addEventListener('metro-query', ({ detail: { query, queryId } }) => {
 </metro-list-picker>`,
     attributes: {
       label,
-      value: ['string', 'Initial key of a direct `metro-option` child. The current `value` returns the first selected key or an empty string.'],
+      value: ['string', 'Initial key of a direct `metro-option` child. With `multiple`, options marked `selected` take priority. Read `value` for the first selected key or an empty string.'],
       multiple: ['boolean', 'When present, lets the user confirm several choices. The form sends one entry per key.'],
       'full-screen': ['boolean', 'When present, forces a dialog. A list of up to five options expands inline by default.', 'fullScreen'],
       placeholder: ['string', 'Prompt before selection. Defaults to `Choose an option`.'],
@@ -361,6 +362,7 @@ search.addEventListener('metro-query', ({ detail: { query, queryId } }) => {
     properties: {
       selectedValues: ['readonly string[]', 'Read all confirmed keys in option order. Set the keys to replace both the selection and any open draft.'],
       ...pickerProperties,
+      defaultValue: ['string', 'Read or set the `value` attribute. On form reset, a `multiple` picker uses options marked `selected` first. Otherwise, a nonempty `defaultValue` takes priority.'],
     },
     methods: pickerMethods,
     events: {
@@ -405,10 +407,10 @@ search.addEventListener('metro-query', ({ detail: { query, queryId } }) => {
     html: `<metro-time-picker name="pickup" label="Pickup time"
   min="10:00" max="17:00" step="1800" value="12:30"></metro-time-picker>`,
     attributes: {
-      value: ['HH:mm | HH:mm:ss', 'Initial time. Read or set `value` for the current time. An empty string clears it.'],
-      min: ['HH:mm | HH:mm:ss', 'Start of the allowed time range.'],
-      max: ['HH:mm | HH:mm:ss', 'End of the allowed time range.'],
-      step: ['positive number | any', 'Interval in seconds. Defaults to 60. Use `any` to skip step validation.'],
+      value: [timeFormat, 'Initial time. Fractional seconds accept one to three digits. Read or set `value` for the current time. An empty string clears it.'],
+      min: [timeFormat, 'Start of the allowed time range.'],
+      max: [timeFormat, 'End of the allowed time range.'],
+      step: ['positive number | any', 'Interval in seconds. Defaults to 60. Use `0.001` for milliseconds or `any` to skip step validation.'],
       placeholder: ['string', 'Prompt in an empty phone field. Defaults to `Choose a time`.'],
       ...dateTimeAttributes,
     },
