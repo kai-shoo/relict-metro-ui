@@ -1,4 +1,4 @@
-import 'relict-metro-ui/button';
+import { MetroButton } from 'relict-metro-ui/button';
 import 'relict-metro-ui/expander';
 import 'relict-metro-ui/icon';
 import 'relict-metro-ui/tile';
@@ -8,7 +8,6 @@ import 'relict-metro-ui/toggle-switch';
 import 'relict-metro-ui/slider';
 import 'relict-metro-ui/pivot';
 import { navigate } from 'astro:transitions/client';
-import type { MetroButton } from 'relict-metro-ui/button';
 import type { MetroTextBox } from 'relict-metro-ui/text-box';
 import { withBase } from '../lib/paths';
 
@@ -47,10 +46,26 @@ function openSearch(source?: HTMLElement) {
   if (!dialog || dialog.open) return;
   searchSource = source ?? (document.activeElement instanceof HTMLElement ? document.activeElement : undefined);
   dialog.showModal();
-  document.querySelector('metro-text-box#docs-search')?.shadowRoot?.querySelector('input')?.focus();
+  const search = dialog.querySelector<MetroTextBox>('#docs-search');
+  search?.focus();
+  if (search?.value) scheduleSearch(search.value);
+}
+
+function normalizeName(name: string) {
+  return name.trim().toLowerCase().replace(/[\s-]+/g, '-');
 }
 
 async function find(query: string): Promise<SearchResult[]> {
+  const name = normalizeName(query);
+  function exactMatch(item: SearchResult) {
+    const title = normalizeName(item.title);
+    return title === name || title === `metro-${name}`;
+  }
+  function prioritize(results: SearchResult[]) {
+    const index = results.findIndex(exactMatch);
+    if (index > 0) results.unshift(...results.splice(index, 1));
+    return results;
+  }
   function shorten(text: string) {
     const match = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
     if (match > 72) text = '…' + text.slice(match - 48).replace(/^\S*\s+/, '');
@@ -59,8 +74,9 @@ async function find(query: string): Promise<SearchResult[]> {
   if (import.meta.env.DEV) {
     devIndex ??= fetch(withBase('/search.json')).then((response) => response.json());
     const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    return (await devIndex!)
-      .filter((item) => words.every((word) => `${item.title} ${item.text}`.toLocaleLowerCase().includes(word)))
+    const matches = (await devIndex!).filter((item) =>
+      exactMatch(item) || words.every((word) => `${item.title} ${item.text}`.toLocaleLowerCase().includes(word)));
+    return prioritize(matches)
       .slice(0, 12)
       .map((item) => ({ ...item, text: shorten(item.text.split(/(?<=\.) /, 1)[0]) }));
   }
@@ -73,7 +89,8 @@ async function find(query: string): Promise<SearchResult[]> {
     throw error;
   });
   const response = await (await pagefind!).search(query);
-  return Promise.all(response.results.slice(0, 12).map(async (result) => {
+  // Pagefind exposes titles only after loading a result. Keep the same request limit.
+  const results = await Promise.all(response.results.slice(0, 12).map(async (result) => {
     const data = await result.data();
     const { url, meta: { title, description } } = data;
     if (description) return { url, title, text: description };
@@ -84,21 +101,28 @@ async function find(query: string): Promise<SearchResult[]> {
     const text = source ? (section && section !== title ? section : 'Code sample') : excerpt;
     return { url, title, text: shorten(text) };
   }));
+  return prioritize(results);
 }
 
-async function runSearch(query: string) {
+function scheduleSearch(value: string) {
+  clearTimeout(searchTimer);
   const current = ++searchGeneration;
+  const query = value.trim();
   const status = document.querySelector('#search-status');
   const list = document.querySelector('#search-results');
   if (!status || !list) return;
   list.replaceChildren();
-  if (!query.trim()) {
+  if (!query) {
     status.textContent = 'Try “pivot”, “themes” or “events”.';
     return;
   }
   status.textContent = 'Searching…';
+  searchTimer = setTimeout(() => void runSearch(query, current, status, list), 120);
+}
+
+async function runSearch(query: string, current: number, status: Element, list: Element) {
   try {
-    const results = await find(query.trim());
+    const results = await find(query);
     if (current !== searchGeneration) return;
     status.textContent = results.length ? `Results: ${results.length}` : 'No results. Try another search.';
     for (const result of results) {
@@ -119,6 +143,24 @@ async function runSearch(query: string) {
   }
 }
 
+async function copyCode(button: MetroButton, code: string) {
+  const status = button.closest('.code-block, .hero-install')?.querySelector('.copy-status');
+  if (status) status.textContent = '';
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(code);
+    copied = true;
+  } catch {
+    // The browser may block clipboard access.
+  }
+  if (button.dataset.copy !== code) return;
+  const feedback = copied ? 'Copied' : 'Select code';
+  button.textContent = feedback;
+  // The label property updates the shadow button. The attribute keeps the original action.
+  button.label = `${feedback}. ${button.getAttribute('label')}`;
+  if (status) status.textContent = copied ? 'Code copied' : 'Clipboard unavailable. Select and copy the code manually.';
+}
+
 // One delegated listener survives page swaps. composedPath also finds links
 // rendered inside our Web Components' shadow roots.
 document.addEventListener('click', async (event) => {
@@ -130,17 +172,7 @@ document.addEventListener('click', async (event) => {
       case 'close-search': document.querySelector<HTMLDialogElement>('#search-dialog')?.close(); break;
       case 'theme': setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); break;
     }
-    if (button.dataset.copy !== undefined) {
-      const status = button.closest('.code-block, .hero-install')?.querySelector('.copy-status');
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy);
-        button.textContent = 'Copied';
-        if (status) status.textContent = 'Code copied';
-      } catch {
-        button.textContent = 'Select code';
-        if (status) status.textContent = 'Clipboard unavailable. Select and copy the code manually.';
-      }
-    }
+    if (button instanceof MetroButton && button.dataset.copy !== undefined) await copyCode(button, button.dataset.copy);
   }
 
   const anchor = path.find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
@@ -249,6 +281,13 @@ document.addEventListener('astro:page-load', () => {
   pageController = new AbortController();
   const { signal } = pageController;
   updateThemeLabel();
+  const iconDialog = document.querySelector('#icon-detail');
+  iconDialog?.addEventListener('metro-close', () => {
+    const copy = iconDialog.querySelector<MetroButton>('[data-copy]')!;
+    copy.label = copy.getAttribute('label')!;
+    copy.textContent = 'Copy';
+    copy.dataset.copy = '';
+  }, { signal });
   const hint = document.querySelector('.search-control kbd');
   if (hint && /Mac|iPhone|iPad/.test(navigator.platform)) hint.textContent = '⌘ K';
   const mobileNavigation = document.querySelector<HTMLDetailsElement>('.mobile-navigation');
@@ -270,6 +309,7 @@ document.addEventListener('astro:page-load', () => {
   }
   const dialog = document.querySelector<HTMLDialogElement>('#search-dialog');
   dialog?.addEventListener('close', () => {
+    if (dialog.open) return;
     ++searchGeneration;
     clearTimeout(searchTimer);
     if (searchSource?.isConnected) searchSource.shadowRoot?.querySelector<HTMLElement>('button')?.focus();
@@ -281,11 +321,7 @@ document.addEventListener('astro:page-load', () => {
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   }, { signal });
   const search = document.querySelector<MetroTextBox>('metro-text-box#docs-search');
-  search?.addEventListener('input', () => {
-    ++searchGeneration;
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => void runSearch(search.value), 120);
-  }, { signal });
+  search?.addEventListener('input', () => scheduleSearch(search.value), { signal });
   search?.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown' || event.key === 'Enter') {
       const first = document.querySelector<HTMLAnchorElement>('#search-results a');
@@ -304,7 +340,7 @@ document.addEventListener('astro:page-load', () => {
   const filter = document.querySelector<MetroTextBox>('metro-text-box#component-filter');
   const filterComponents = () => {
     if (!filter) return;
-    const query = filter.value.trim().toLowerCase().replace(/[\s-]+/g, '-');
+    const query = normalizeName(filter.value);
     let count = 0;
     for (const item of document.querySelectorAll<HTMLElement>('[data-component]')) {
       item.hidden = !item.dataset.component!.includes(query);
