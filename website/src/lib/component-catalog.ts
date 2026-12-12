@@ -16,9 +16,9 @@ const tagNames = (html: string) => [...new Set(Array.from(html.matchAll(/<(metro
 
 const byTag = new Map<string, ComponentExample>();
 for (const sample of samples) {
-  // The iframe uses catalog.css. Leave presentation-only button CSS out of the snippet.
+  // The preview styles its native buttons. Keep the snippet focused on the component.
   const html = sample.html.replace(/^<style>[\s\S]*?<\/style>\s*/, '').replaceAll(' class="demo-action"', '');
-  const script = sample.setup && `function ${sample.setup.toString()}\nsetup(document.querySelector('#demo'));`;
+  const script = sample.setup && `function ${sample.setup.toString().replace(/^    /gm, '')}\nsetup(document.querySelector('#demo'));`;
   for (const tag of tagNames(html)) if (!byTag.has(tag)) byTag.set(tag, { title: sample.title, html, script });
 }
 for (const [name, sample] of Object.entries(examples)) byTag.set(`metro-${name}`, sample);
@@ -39,13 +39,59 @@ export function componentExample(tag: string, site: URL) {
   const imports = tagNames(html).map(name => `import 'relict-metro-ui/${name.slice(6)}';`).join('\n');
   function snippet(published: boolean) {
     const js = published ? imports : `import '${withBase('/dist/metro-ui.js')}';`;
-    return `<div id="demo">\n${assetUrls(html, published)}\n</div>\n\n<script type="module">\n${js}${script ? '\n\n' + assetUrls(script, published) : ''}\n</script>`;
+    const body = assetUrls(html, published).replace(/^./gm, '  $&');
+    const module = (script ? `${js}\n\n${assetUrls(script, published)}` : js).replace(/^./gm, '  $&');
+    return `<div id="demo">\n${body}\n</div>\n\n<script type="module">\n${module}\n</script>`;
   }
   const app = Object.entries(applications).find(([, names]) => names.includes(tag))?.[0];
   const srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="${previewBase}catalog.css">
-<style>body{margin:0;padding:.75rem}form{display:grid;gap:.75rem}button,input{font:inherit}</style>
+<style>
+  :root { color-scheme: var(--metro-color-scheme, light dark); background: transparent; }
+  body {
+    box-sizing: border-box;
+    margin: 0;
+    padding: clamp(2rem, 6vw, 3rem) clamp(.75rem, 4vw, 2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    min-height: 9rem;
+    overflow-wrap: anywhere;
+  }
+  #demo {
+    width: min(100%, 34rem);
+    gap: 1rem;
+    /* These controls normally size themselves relative to the viewport. */
+    --metro-long-list-height: 10rem;
+    --metro-refresh-height: 9rem;
+    --metro-web-view-height: 14rem;
+    --metro-camera-height: 14rem;
+  }
+  form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  form > metro-button, form + output { margin-inline: var(--metro-space, .75rem); }
+  output:empty { display: none; }
+  p { margin: 0; line-height: 1.5; }
+  button, input { font: inherit; max-width: 100%; box-sizing: border-box; }
+  button {
+    border: 2px solid currentColor;
+    padding: .5rem .875rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+  }
+  #demo > :is(metro-tile, metro-image, metro-person-picture, p):only-child { justify-self: center; }
+  /* Keep the opener in place as its menu expands. */
+  body:has(metro-flyout, metro-dialog, metro-context-menu, metro-menu-flyout, metro-popup) {
+    min-height: 12rem;
+    align-content: start;
+  }
+  body:has(:is(metro-flyout, metro-dialog, metro-context-menu, metro-menu-flyout, metro-popup)[open]) {
+    min-height: 22rem;
+  }
+</style>
 </head><body>${snippet(false)}</body></html>`;
   return { title: sample.title, code: snippet(true), srcdoc, app: app && new URL(app, publicBase).pathname };
 }

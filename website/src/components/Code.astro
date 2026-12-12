@@ -1,10 +1,80 @@
 ---
 import { Code } from 'astro:components';
-interface Props { code: string; lang?: 'html' | 'js' | 'ts' | 'css' | 'bash'; label?: string }
-const { code, lang = 'html', label = lang } = Astro.props;
+interface Props { code: string; lang?: 'html' | 'js' | 'ts' | 'css' | 'bash'; label?: string; collapseAfter?: number }
+const { code, lang = 'html', label = lang, collapseAfter = 10 } = Astro.props;
+const lines = code.split('\n').length;
+const collapse = lines > collapseAfter;
+const Source = collapse ? 'details' : 'div';
 ---
-<figure class="code-block">
-  <figcaption class="code-header"><span>{label}</span><metro-button data-copy={code} label="Copy code">Copy</metro-button></figcaption>
-  <Code code={code} lang={lang} theme="github-dark" />
+<figure class:list={['code-block', { single: lines === 1 }]} aria-label={label}>
+  <metro-button data-copy={code} label="Copy code">Copy</metro-button>
+  <Source>
+    {collapse ? <summary>{label}</summary> : lines > 1 && <div class="label">{label}</div>}
+    <Code code={code} lang={lang} theme="css-variables" wrap={true} />
+  </Source>
   <span class="copy-status sr-only" role="status"></span>
 </figure>
+
+<style>
+  .code-block {
+    --astro-code-background: transparent;
+    --astro-code-foreground: var(--fg);
+    --astro-code-token-constant: var(--accent-text);
+    --astro-code-token-string: var(--accent-text);
+    --astro-code-token-string-expression: var(--accent-text);
+    --astro-code-token-keyword: var(--fg);
+    --astro-code-token-function: var(--fg);
+    --astro-code-token-parameter: var(--fg);
+    --astro-code-token-comment: var(--muted);
+    --astro-code-token-punctuation: var(--muted);
+    --astro-code-token-link: var(--accent-text);
+    display: flow-root;
+    min-width: 0;
+    margin: 1.25rem 0;
+    padding: .25rem;
+    background: var(--soft);
+    color: var(--fg);
+  }
+  .single {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .single metro-button { grid-column: 2; grid-row: 1; }
+  .single > div { grid-column: 1; grid-row: 1; }
+  .label, summary {
+    padding: .625rem .875rem;
+    font: 500 .9375rem / 1.5rem var(--metro-font, system-ui);
+    overflow-wrap: anywhere;
+  }
+  summary { cursor: pointer; color: var(--accent-text); }
+  summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+  summary:focus-visible { outline-offset: -2px; }
+  summary::marker { font-size: .8em; }
+  metro-button {
+    float: right;
+    margin-inline-start: .5rem;
+  }
+  metro-button:not(:defined) { display: none; }
+  metro-button::part(button) {
+    border: 0;
+    color: var(--accent-text);
+    min-height: 2.75rem;
+    padding: .5rem .875rem;
+    font-size: .9375rem;
+    font-weight: 500;
+  }
+  metro-button::part(button):hover { background: var(--surface); }
+  metro-button::part(button):active { background: var(--accent); color: white; }
+  .code-block :global(pre) {
+    margin: 0;
+    padding: .625rem .875rem;
+    font-size: .875rem;
+    line-height: 1.5rem;
+    tab-size: 2;
+    overflow-wrap: anywhere;
+  }
+  .code-block :global(pre code) { font-size: inherit; }
+  .code-block :global(pre:focus-visible) { outline-offset: -2px; }
+  summary + :global(pre), .label + :global(pre) { clear: both; }
+</style>
