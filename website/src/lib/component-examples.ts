@@ -278,8 +278,9 @@ window.addEventListener('pagehide', event => {
   },
   'title-bar': {
     title: 'Identify the active workspace',
-    html: `<metro-title-bar heading="Field notebook">
+    html: `<metro-title-bar>
   <metro-icon slot="start" name="folder"></metro-icon>
+  Field notebook
   <span slot="actions">Read only</span>
 </metro-title-bar>`,
   },

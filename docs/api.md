@@ -1,5 +1,7 @@
 # Component API reference
 
+Open a [component guide](https://kai-shoo.github.io/relict-metro-ui/components/) to find **Basic example** and **API**.
+
 Select a tag in the [catalog of 119 components](../examples/catalog/) to see its import and an example with markup.
 
 Import `relict-metro-ui/<name>` to register one component. Replace `<name>` with the tag name without the `metro-` prefix. The root module and the standalone browser module register all components.
@@ -14,14 +16,14 @@ Use HTML attributes for simple values. Use DOM properties for command arrays, no
 | `metro-toggle-button` | `checked`, `disabled`, `label`. A user toggle emits `input` and `change`. The accessible name stays the same. | Text in the default slot. Part `button`. |
 | `metro-repeat-button` | `disabled`, `label`, `delay` (400 ms), `interval` (80 ms). Hold the mouse button, Space, or Enter to repeat `metro-activate` with `detail.repeat = true`. A short activation emits one event with `repeat = false`. | Text in the default slot. Part `button`. |
 | `metro-hyperlink` | `href`, `target`, `rel`, `label`. The link supports standard browser actions, including opening in a new tab. | Link text in the default slot. Part `link`. |
-| `metro-checkbox` | `name`, `value`, `label`, `checked`, `indeterminate`, `required`, `disabled`, `form` | Label in the default slot. Parts `control`, `input`, `indicator`, `label`. |
+| `metro-checkbox` | `name`, `value`, `label`, `checked`, `indeterminate`, `required`, `disabled`, `form` | Label in the default slot. Parts `control`, `input`, `indicator`, `check`, `mixed`, `label`. |
 | `metro-toggle-switch` | `name`, `value`, `label`, `checked`, `on-label`, `off-label`, `required`, `disabled`, `form` | Label in the default slot. Parts `control`, `input`, `track`, `thumb`, `label`, `state`. |
-| `metro-radio-group` | `name`, `value`, `label`, `required`, `disabled`, `form`. The arrow keys change the selection. | Direct `metro-radio` children. Use the `label` slot for the group label. Parts `group`, `legend`, `option`, `input`, `indicator`, `label`. |
+| `metro-radio-group` | `name`, `value`, `label`, `required`, `disabled`, `form`. The arrow keys change the selection. | Direct `metro-radio` children. Use the `label` slot for the group label. Parts `group`, `legend`, `option`, `input`, `indicator`, `dot`, `label`. |
 | `metro-radio` | `value` (stable key), `label`, `disabled` | The group uses `label`, then the text content, then `value` as the label. |
 | `metro-combo-box` | `name`, `value`, `label`, `placeholder`, `empty-label`, `required`, `disabled`, `form`. The browser renders the menu. | Direct `metro-option` children and a `label` slot. Parts `label`, `control`, `select`, `indicator`. |
 | `metro-option` | `value` (stable key), `label`, `disabled` | The picker uses `label`, then the text content, then `value` as the label. |
 | `metro-text-box` | `name`, `value`, `label`, `description`, `placeholder`, `required`, `readonly`, `disabled`, `form`, `autocomplete`, `inputmode`, `minlength`, `maxlength`, `pattern`. `type` accepts `text`, `search`, `email`, `url`, or `tel`. Use `multiline` for multiple lines and `rows` for the number of visible lines. | Slots `label` and `description`. Parts `label`, `control`, `input`, `description`. |
-| `metro-password-box` | Single-line TextBox attributes. Add `reveal` to show the password while the user holds the button. Set its accessible name with `reveal-label`. If you hide the focused button, PasswordBox masks the password and returns focus to the field if available. | TextBox slots and parts, plus the `reveal` part. |
+| `metro-password-box` | Single-line TextBox attributes except `type`. Add `reveal` to show the password while the user holds the button. Set its accessible name with `reveal-label`. If you hide the focused button, PasswordBox masks the password and returns focus to the field if available. | TextBox slots and parts, plus the `reveal` part. |
 
 **Form values and reset**
 
@@ -114,18 +116,18 @@ With the default `presentation="native"`, the browser controls the format, local
 <metro-time-picker name="time" label="Meeting time" value="13:45" step="900"></metro-time-picker>
 ```
 
-With `presentation="phone"`, the field opens a separate picker page in portrait and landscape. The page orders the scrollable columns by locale and focuses the first column. The Application Bar contains Done and Cancel.
+With `presentation="phone"`, the field opens a dialog with Done and Cancel buttons. The dialog orders the scrollable columns by locale and focuses the first column.
 
 - Done applies a valid draft and returns focus to the field. If the value changes, the control emits one `input` event and one `change` event.
-- Cancel, browser Back, Escape, and `closePicker()` return to the field without changing its value.
+- Cancel, Escape, and `closePicker()` return to the field without changing its value.
 
-Call `showPicker()` to open the page. Read `pickerOpen` to check its state.
+Call `showPicker()` to open the dialog. Read `pickerOpen` to check its state.
 
 - Set `locale` to select the column order and format. Use `pickerLabels` for the column labels, for example `{ day: 'Day', month: 'Month', year: 'Year' }`.
 - Set `dialog-label` for the title and `apply-label`, `cancel-label`, and `placeholder` for the other text.
-- Style the page with the `picker-surface`, `picker-heading`, `picker-actions`, `column`, `wheel`, `selected-cell`, `apply`, and `cancel` parts. Use the `trigger` part for the field button.
+- Style the dialog with the `picker-surface`, `picker-heading`, `picker-actions`, `column`, `wheel`, `selected-cell`, `apply`, and `cancel` parts. Use the `trigger` part for the field button.
 
-The picker page uses a browser history entry with the same URL as the form. If the app handles `popstate`, keep the form in place when its route does not change.
+Opening the dialog leaves browser history unchanged.
 
 ```html
 <metro-date-picker presentation="phone" name="day" locale="en-GB" label="Meeting date"
@@ -153,17 +155,17 @@ To localize labels, set `apply-label`, `cancel-label`, `clear-label`, `previous-
 
 ## List selection and recurring days
 
-Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. A longer list opens a separate page, as does a picker with `full-screen` or `multiple`.
+Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. A longer list opens a dialog, as does a picker with `full-screen` or `multiple`.
 
-The picker page brings the first selected option into view and focuses it. Opening the page leaves browser history unchanged.
+The picker brings the first selected option into view and focuses it. Opening the picker leaves browser history unchanged.
 
 - In single-selection mode, choose an option to apply it and return to the form.
-- In `multiple` mode, select Done to apply the draft.
-- Select Cancel or Back, or press Escape, to return without applying the draft.
+- In `multiple` mode, select Apply to confirm the draft.
+- Select Cancel in the dialog or press Escape to discard the draft.
 
 Read `selectedValues` for the confirmed keys. Set `selected` on options for the initial multiple selection. Set `value` or `selectedValues` while the picker is open to replace the draft.
 
-Set `dialog-label` for the picker page heading and `apply-label`, `cancel-label`, and `back-label` for the actions. Style the `page`, `page-heading`, `back`, `actions`, `apply`, and `cancel` parts.
+Set `dialog-label` for the dialog heading. Use `apply-label` and `cancel-label` for the actions.
 
 `metro-recurring-days-picker` accepts `value="mon wed fri"` or the `selectedDays` DOM property. Set `locale` and `first-day-of-week` to change the display order. Confirmed keys always follow Monday-to-Sunday order.
 
@@ -171,7 +173,7 @@ For multiple selections, `FormData` contains a separate entry for each key under
 
 Both pickers accept `name`, `required`, `disabled`, `placeholder`, `value`, and `defaultValue`. Use the `label` attribute or `label` slot. Call `showPicker()` to open the picker and `close()` to close it. When the user changes the confirmed selection, the picker emits `input` and `change`.
 
-Both pickers expose the `label`, `trigger`, `value`, `list`, `option`, `status`, `actions`, `apply`, and `cancel` parts. `metro-recurring-days-picker` also exposes the `dialog` part.
+Both pickers expose the `label`, `trigger`, `value`, `dialog`, `dialog-heading`, `list`, `option`, `mark`, `status`, `actions`, `apply`, and `cancel` parts. `metro-list-picker` also exposes the `inline` part.
 
 ```html
 <metro-list-picker name="folder" label="Folder" value="inbox">
@@ -355,10 +357,12 @@ In right-to-left layouts, horizontal anchors use `edge: "right"` to measure the 
 
 | Tag | Attributes and properties | Slots and parts |
 | --- | --- | --- |
-| `metro-list-box` | `label`, `value`, `selectedValues`, `selection-mode`, `activatable`, `disabled`. Defaults to single selection. | Direct `metro-list-item` children and an `empty` slot. Parts `viewport`, `item`, `content`, `mark`. |
-| `metro-list-view` | ListBox API. By default, rows support reading without selection or activation. Add `activatable` to let users activate rows. | ListBox parts plus `row` when selection or activation is enabled. A row can contain a button or link. |
+| `metro-list-box` | `label`, `value`, `selectedValues`, `selection-mode`, `activatable`, `disabled`. Defaults to single selection. | Direct `metro-list-item` children. Parts `viewport`, `item`, `content`, `mark`. The `row` part is available with `selection-mode="none"` and `activatable`. |
+| `metro-list-view` | ListBox API. By default, rows support reading without selection or activation. Add `activatable` to let users activate rows. | ListBox parts. The `row` part is available when selection or activation is enabled. A row can contain a button or link. |
 | `metro-grid-view` | ListView API. Set `columns` to the column count. Use `0` for automatic sizing. | ListView parts, including `row` in all modes. Style the grid with `--metro-grid-gap` and `--metro-grid-item-background`. |
 | `metro-list-item` | Unique `value`, optional `label` and `disabled` | Put row content in the default slot. |
+
+Version 0.2.0 leaves the `empty` slot unassigned in ListBox, ListView, and GridView. Show the empty message outside the component.
 
 Set `selection-mode` to `none`, `single`, or `multiple`. Read `value` for the first selected key and `selectedValues` for all selected keys. To supply data in code, set the `items` property to a new array of `{ value, label, disabled? }` objects. Set it to `null` to use the child elements again.
 
