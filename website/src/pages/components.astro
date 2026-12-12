@@ -1,22 +1,88 @@
 ---
 import Docs from '../layouts/Docs.astro';
-import Demo from '../components/Demo.astro';
+import ComponentThumbnail from '../components/ComponentThumbnail.astro';
+import { componentGroups } from '../lib/component-groups';
 import { componentPath, tags } from '../lib/content';
 import { withBase } from '../lib/paths';
 ---
 <Docs title="Components" wide>
-  <div class="eyebrow">DOCUMENTATION / UI KIT</div>
-  <h1>components<span class="accent">.</span></h1>
-  <p class="lead">Browse {tags.length} Web Components. Choose a tag to try its example, copy the code, and read its API.</p>
-  <Demo code={`<metro-text-box label="Your name" placeholder="What should we call you?"></metro-text-box>\n<metro-checkbox checked>Keep me updated</metro-checkbox>\n<metro-button>Continue</metro-button>`} title="From components to an interface">
-    <metro-text-box label="Your name" placeholder="What should we call you?"></metro-text-box>
-    <metro-checkbox checked>Keep me updated</metro-checkbox>
-    <metro-button>Continue</metro-button>
-  </Demo>
-  <div class="catalog-heading"><metro-text-box id="component-filter" type="search" label="Find a component" placeholder="Try button, picker, tile…" autocomplete="off"></metro-text-box><p id="component-count" role="status">{tags.length} components</p></div>
-  <div class="component-grid">
-    {tags.map((tag) => <a data-component={tag} href={withBase(componentPath(tag))}><span>{tag.slice(6)}</span><code>&lt;{tag}&gt;</code><span class="component-arrow" aria-hidden="true">→</span></a>)}
+  <h1>Components</h1>
+  <p class="lead">Choose a component to try it and copy its code.</p>
+  <div class="catalog-heading">
+    <metro-text-box id="component-filter" type="search" label="Find a component" placeholder="Try button, picker or tile" autocomplete="off"></metro-text-box>
+    <p id="component-count" role="status">{tags.length} components</p>
   </div>
-  <p id="component-empty" hidden>No components found. Try another name.</p>
-  <p class="muted">Find attributes, events, and slots in the <a href={withBase('/reference/api/')}>API reference →</a>.</p>
+  <div class="directory">
+    <nav aria-label="Component groups" data-pagefind-ignore>
+      {componentGroups.map(({ label }) => <a href={`#${label.toLowerCase()}`}>{label}</a>)}
+    </nav>
+    {componentGroups.map(({ label, title, names }) => (
+      <section aria-labelledby={label.toLowerCase()}>
+        <h2 id={label.toLowerCase()}>{title}</h2>
+        <ul>
+          {names.map(name => {
+            const tag = `metro-${name}`;
+            return (
+              <li>
+                <ComponentThumbnail {name} />
+                <a data-component={tag} href={withBase(componentPath(tag))}>{name}</a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <p id="component-empty" hidden>No components found. Try part of a name or clear the search.</p>
+  <p class="muted">See the <a class="text-link" href={withBase('/reference/api/')}>API reference</a> for attributes, events, and slots.</p>
 </Docs>
+
+<style>
+  h1 { margin-bottom: .75rem; }
+  .lead { max-width: 46rem; margin-bottom: 1.5rem; }
+  .catalog-heading { margin: 0 0 1rem; justify-content: space-between; align-items: end; gap: .75rem; }
+  #component-filter { flex: 1; min-width: 0; max-width: 32rem; --metro-space: 0; }
+  #component-filter::part(label) { font-size: .94rem; font-weight: 500; color: var(--fg); }
+  #component-filter::part(input) { font-size: 1.06rem; padding-inline: .5rem; }
+  #component-filter::part(control) { border: 1px solid var(--muted); background: var(--surface); color: var(--fg); }
+  #component-filter:focus-within::part(control) { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+  #component-count { color: var(--muted); margin: .5rem 0; font-size: .9rem; }
+  nav { display: flex; flex-wrap: wrap; column-gap: clamp(1rem, 2vw, 2rem); border-bottom: 1px solid var(--line); }
+  nav a { color: var(--accent-text); padding-block: .65rem; font-size: .96rem; }
+  nav a:hover { text-decoration: underline; text-underline-offset: .25rem; }
+  .directory { margin-bottom: 3rem; container-type: inline-size; --sample-height: 7rem; }
+  .directory:has([data-component][hidden]) nav,
+  section:not(:has([data-component]:not([hidden]))),
+  li:has(> a[hidden]) { display: none; }
+  section { margin-top: 2.5rem; }
+  section:first-of-type { margin-top: 1.75rem; }
+  h2 { font-size: clamp(1.65rem, 3vw, 2rem); margin-bottom: 1rem; scroll-margin-top: 6rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+  /* The link covers the inert sample and its caption in a single tab stop. */
+  li { display: grid; grid-template-columns: minmax(0, 1fr); }
+  li a {
+    grid-area: 1 / 1;
+    z-index: 1;
+    padding-block: calc(var(--sample-height) + .55rem) .15rem;
+    overflow-wrap: anywhere;
+    scroll-margin-top: 6rem;
+  }
+  li a:hover, li a:focus-visible { color: var(--accent-text); text-decoration: underline; text-underline-offset: .25rem; }
+  @container (width < 44rem) {
+    ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @container (width < 33rem) {
+    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .75rem; }
+    nav a { font-size: .9rem; padding-block: .5rem; }
+    li { --sample-height: 6rem; }
+    li a { font-size: .94rem; }
+  }
+  @media (max-width: 650px) {
+    .catalog-heading { flex-direction: column; align-items: stretch; gap: .25rem; margin-bottom: .25rem; }
+    #component-filter { flex: none; width: 100%; max-width: none; }
+    #component-count { margin: 0; }
+  }
+  @media (scripting: none) {
+    li a { padding-block: .625rem; color: var(--accent-text); }
+  }
+</style>

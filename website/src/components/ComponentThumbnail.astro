@@ -1,0 +1,244 @@
+---
+import type { ComponentName } from '../lib/component-groups';
+import { withBase } from '../lib/paths';
+
+interface Props { name: ComponentName }
+const { name } = Astro.props;
+const photo = withBase('/examples/photos/assets/coast.svg');
+---
+<div class="sample" inert aria-hidden="true" data-pagefind-ignore>
+  {name === 'button' && <metro-button>Save</metro-button>}
+  {name === 'toggle-switch' && <metro-toggle-switch checked></metro-toggle-switch>}
+  {name === 'checkbox' && <metro-checkbox checked>Sync</metro-checkbox>}
+  {name === 'slider' && <metro-slider value="6"></metro-slider>}
+  {name === 'text-box' && <metro-text-box placeholder="Name"></metro-text-box>}
+  {name === 'combo-box' && <metro-combo-box value="en"><metro-option value="en">English</metro-option></metro-combo-box>}
+  {(name === 'radio' || name === 'radio-group') && (
+    <metro-radio-group value="one">
+      <metro-radio value="one">Daily</metro-radio>
+      {name === 'radio-group' && <metro-radio value="two">Weekly</metro-radio>}
+    </metro-radio-group>
+  )}
+  {name === 'rating' && <metro-rating value="4"></metro-rating>}
+
+  {name === 'tile' && <metro-tile size="small"><metro-icon name="phone"></metro-icon></metro-tile>}
+  {name === 'live-tile' && <metro-tile label="Inbox"><span class="large"><metro-icon name="mail"></metro-icon> 3</span></metro-tile>}
+  {name === 'pivot' && (
+    <metro-pivot value="all">
+      <metro-pivot-item label="all" value="all"></metro-pivot-item>
+      <metro-pivot-item label="new" value="new"></metro-pivot-item>
+    </metro-pivot>
+  )}
+  {name === 'panorama' && <div><span class="large">photos</span><div class="row">albums <span class="muted">people</span></div></div>}
+  {name === 'hub' && <div>music<div class="row"><span class="blue">albums</span><span class="blue">songs</span></div></div>}
+  {name === 'hub-section' && <div>artists<div class="row"><metro-icon name="person"></metro-icon> Alex</div></div>}
+  {name === 'hub-tile' && <metro-tile size="wide" label="Journal"><span>At the coast</span></metro-tile>}
+  {name === 'pivot-item' && <div><span class="large">unread</span><div>3 messages</div></div>}
+  {name === 'lockable-pivot' && <div class="large">account</div>}
+  {name === 'selector-bar' && <div class="row"><span class="selected">Day</span> Week</div>}
+  {name === 'navigation-view' && <div class="column"><span>☰</span><span class="accent">Home</span>Settings</div>}
+  {name === 'breadcrumb-bar' && <div class="row"><span class="accent">Home</span> › Mail</div>}
+  {name === 'tab-view' && <div class="row"><span class="selected">Notes</span> Map</div>}
+  {name === 'tab-view-item' && <div class="row selected">Notes <metro-icon name="close"></metro-icon></div>}
+  {name === 'frame' && <div class="row panel"><metro-icon name="back"></metro-icon> Notes</div>}
+  {name === 'page' && <div>JOURNAL<div class="large">today</div></div>}
+
+  {name === 'auto-suggest-box' && <div class="panel column"><span class="field">Par</span><span class="accent">Paris</span></div>}
+  {name === 'number-box' && <div class="row field">12 <metro-icon name="minus"></metro-icon><metro-icon name="add"></metro-icon></div>}
+  {name === 'password-box' && <div class="field">••••••••</div>}
+  {name === 'rich-edit-box' && <div class="panel column"><div class="row"><b>B</b> <i>I</i> <u>U</u></div>Field notes</div>}
+  {name === 'speech-text-box' && <div class="row field">Say it <metro-icon name="microphone"></metro-icon></div>}
+  {name === 'list-picker' && <div class="outline">Medium</div>}
+  {name === 'option' && <div class="column"><span class="muted">Small</span><span class="blue">Medium</span></div>}
+  {name === 'date-picker' && <div class="outline">12 / 06 / 25</div>}
+  {name === 'time-picker' && <div class="row"><span class="outline">09</span><span class="outline">30</span></div>}
+  {name === 'calendar-date-picker' && <div class="row outline">Jun 12 <metro-icon name="calendar"></metro-icon></div>}
+  {name === 'calendar-view' && <div>June<div class="row">10 11 <span class="blue">12</span> 13</div></div>}
+  {name === 'recurring-days-picker' && <div class="row"><span class="blue">M</span> T <span class="blue">W</span> T F</div>}
+  {name === 'color-picker' && <div class="row"><span class="swatch"></span>#0050ef</div>}
+  {name === 'file-picker' && <div class="row outline"><metro-icon name="folder"></metro-icon> Open</div>}
+
+  {name === 'toggle-button' && <div class="row blue"><metro-icon name="pin"></metro-icon> Pin</div>}
+  {name === 'repeat-button' && <div class="row outline"><metro-icon name="add"></metro-icon> 1</div>}
+  {name === 'drop-down-button' && <div class="row outline">Export ﹀</div>}
+  {name === 'split-button' && <div><span class="outline">Send</span> <span class="outline">﹀</span></div>}
+  {name === 'hyperlink' && <u class="accent">Read more</u>}
+  {name === 'share-button' && <div class="row outline"><metro-icon name="share"></metro-icon> Share</div>}
+  {name === 'command-bar' && <div class="row bar"><metro-icon class="round" name="add"></metro-icon><metro-icon class="round" name="edit"></metro-icon><metro-icon name="more"></metro-icon></div>}
+  {name === 'command-bar-flyout' && <div class="column"><div class="row panel"><metro-icon name="edit"></metro-icon><metro-icon name="share"></metro-icon><metro-icon name="more"></metro-icon></div><span class="selected">Text</span></div>}
+  {name === 'app-bar-button' && <metro-icon class="round" name="save"></metro-icon>}
+  {name === 'app-bar-toggle-button' && <metro-icon class="round blue" name="pin"></metro-icon>}
+  {name === 'app-bar-separator' && <div class="row"><metro-icon class="round" name="save"></metro-icon><span class="divider"></span><metro-icon class="round" name="pin"></metro-icon></div>}
+  {name === 'context-menu' && <div class="column panel"><span class="accent">Copy</span>Paste</div>}
+
+  {name === 'dialog' && <div class="column panel">Delete note?<div class="row"><span class="outline">Yes</span><span class="outline">No</span></div></div>}
+  {name === 'flyout' && <div class="column"><span class="panel">Saved to files</span><metro-icon name="save"></metro-icon></div>}
+  {name === 'menu-flyout' && <div class="column panel">Reply<span>Forward</span></div>}
+  {name === 'popup' && <div class="panel"><div class="large">Alex</div>Online</div>}
+  {name === 'tooltip' && <div class="column"><span class="bar">Add a note</span><metro-icon name="add"></metro-icon></div>}
+  {name === 'teaching-tip' && <div class="column panel"><b>Quick access</b><span>Pin a folder</span></div>}
+  {name === 'toast' && <div class="row blue"><metro-icon name="mail"></metro-icon> New mail</div>}
+  {name === 'reminder' && <div class="column panel"><div class="row"><metro-icon name="alarm"></metro-icon> 09:00</div><span class="accent">Snooze</span></div>}
+  {name === 'info-badge' && <div class="row">Inbox <metro-info-badge value="8"></metro-info-badge></div>}
+  {name === 'info-bar' && <div class="row panel"><metro-icon class="accent" name="check"></metro-icon> Saved</div>}
+  {name === 'progress-bar' && <metro-progress-bar value="60" max="100"></metro-progress-bar>}
+  {name === 'progress-ring' && <svg viewBox="0 0 64 64" width="56" fill="var(--accent)">{[0,60,120,180,240,300].map(angle => <circle cx="32" cy="10" r="4" transform={`rotate(${angle} 32 32)`} />)}</svg>}
+  {name === 'notification-center' && <div class="column panel"><div class="row"><metro-icon name="mail"></metro-icon> Mail</div><div class="row"><metro-icon name="alarm"></metro-icon> Alarm</div></div>}
+  {name === 'transfer-control' && <div class="column">Notes.pdf<metro-progress-bar value="35" max="100"></metro-progress-bar></div>}
+  {name === 'status-bar' && <metro-status-bar time="08:45" signal="3" battery="80"></metro-status-bar>}
+  {name === 'title-bar' && <div class="row bar">Workspace <metro-icon name="more"></metro-icon></div>}
+
+  {name === 'list-view' && <div class="column"><span class="accent">Inbox</span><span>Drafts</span>Sent</div>}
+  {name === 'list-item' && <div class="row"><metro-icon class="blue" name="mail"></metro-icon> Inbox</div>}
+  {name === 'list-box' && <div class="column outline"><span>North</span><span class="blue">South</span></div>}
+  {name === 'list-details' && <div class="row"><div class="column"><span class="accent">Alex</span>Jo</div><div class="panel"><metro-icon name="person"></metro-icon></div></div>}
+  {name === 'list-group' && <div class="column"><span class="blue">a</span>Alex</div>}
+  {name === 'long-list-selector' && <div class="column"><div class="row"><span class="blue">a</span> Alex</div><div class="row"><span class="blue">b</span> Bea</div></div>}
+  {name === 'grid-view' && <div class="blocks">{Array.from({ length: 6 }, () => <span></span>)}</div>}
+  {name === 'items-view' && <div class="row"><span class="blue">A</span><span class="outline">B</span><span class="outline">C</span></div>}
+  {name === 'items-repeater' && <div class="row">{['mail','alarm','phone'].map(icon => <metro-icon class="blue" name={icon}></metro-icon>)}</div>}
+  {name === 'tree-view' && <div class="column">⌄ Photos<span class="branch">› Trips</span><span class="branch">› Home</span></div>}
+  {name === 'tree-item' && <div class="row">› <metro-icon name="folder"></metro-icon> Trips</div>}
+  {name === 'reorder-list' && <div class="column"><span>☰ &nbsp; One</span><span class="accent">☰ &nbsp; Two</span></div>}
+  {name === 'table-view' && <div class="table"><b>Day</b><b>Trips</b><span>Mon</span>4<span>Tue</span>6</div>}
+  {name === 'chart' && <div class="chart">{[30,50,24,65,41].map(height => <svg width="12" height={height}><rect width="12" height={height} fill="currentColor"/></svg>)}</div>}
+  {name === 'collection-transfer' && <div class="row"><span class="blue">A</span><metro-icon name="next"></metro-icon><span class="outline">B</span></div>}
+  {name === 'cross-slide' && <div class="row"><metro-icon class="blue" name="check"></metro-icon> Notes</div>}
+
+  {name === 'grid' && <div class="blocks grid"><span></span><span></span><span></span></div>}
+  {name === 'stack-panel' && <div class="blocks stack"><span></span><span></span><span></span></div>}
+  {name === 'wrap-panel' && <div class="blocks wrap"><span></span><span></span><span></span><span></span></div>}
+  {name === 'canvas' && <div class="canvas"><span class="swatch"></span><span class="swatch"></span></div>}
+  {name === 'border' && <div class="outline">Notes</div>}
+  {name === 'shape' && <div class="row"><span class="swatch"></span><span class="swatch round"></span></div>}
+  {name === 'content-control' && <div class="column panel"><b>Route</b>Central</div>}
+  {name === 'content-presenter' && <div class="large">Central</div>}
+  {name === 'text-block' && <div class="large">Aa</div>}
+  {name === 'rich-text-block' && <div>Read <b>bold</b><br/>and <em>italic</em></div>}
+  {name === 'label' && <div class="column">City<span class="field">London</span></div>}
+  {name === 'expander' && <metro-expander label="Details"></metro-expander>}
+  {name === 'split-view' && <div class="row panel"><span class="blue">☰</span> Inbox</div>}
+  {name === 'two-pane-view' && <div class="blocks panes"><span></span><span></span></div>}
+  {name === 'scroll-viewer' && <div class="column scroll"><span>Monday</span>Tuesday<span>Wednesday</span></div>}
+
+  {name === 'icon' && <metro-icon name="favorite"></metro-icon>}
+  {name === 'animated-icon' && <div class="row"><metro-icon name="play"></metro-icon> → <metro-icon class="accent" name="pause"></metro-icon></div>}
+  {name === 'person-picture' && <div class="avatar">AM</div>}
+  {name === 'media-player' && <div class="row bar"><metro-icon name="rewind"></metro-icon><metro-icon class="round" name="play"></metro-icon><metro-icon name="fast-forward"></metro-icon></div>}
+  {['image', 'image-brush', 'multi-scale-image', 'web-view', 'flip-view'].includes(name) && (
+    <div class="photo">
+      {name === 'web-view' && <span class="bar">coast.svg</span>}
+      <img src={photo} alt="" width="112" height="70" loading="lazy" />
+      {name === 'image-brush' && <span>Coast</span>}
+      {name === 'multi-scale-image' && <metro-icon name="add"></metro-icon>}
+      {name === 'flip-view' && <metro-icon name="next"></metro-icon>}
+    </div>
+  )}
+  {name === 'camera-capture' && <div class="row outline"><metro-icon name="camera"></metro-icon> Take photo</div>}
+  {name === 'ink-canvas' && <svg width="112" height="60" viewBox="0 0 112 60"><path fill="none" stroke="var(--accent-text)" stroke-width="3" d="M5 46 Q63 -20 36 25 T30 42 T49 41 Q70 10 60 33 T76 34 L107 34" /></svg>}
+  {name === 'map-view' && <div class="map"><metro-icon class="accent" name="pin"></metro-icon></div>}
+
+  {name === 'pips-pager' && <div class="row large">• <span class="accent">●</span> • •</div>}
+  {name === 'semantic-zoom' && <div class="blocks">{['a','b','c','d','e','f'].map(letter => <span>{letter}</span>)}</div>}
+  {name === 'annotated-scroll-bar' && <div class="column scroll"><span>January</span>April<span>July</span></div>}
+  {name === 'refresh-container' && <div class="column"><metro-icon class="accent" name="refresh"></metro-icon>Pull to refresh</div>}
+  {name === 'swipe-control' && <div class="row panel">Mail <metro-icon class="blue" name="delete"></metro-icon></div>}
+  {name === 'navigation-transition' && <div class="row"><span class="outline">1</span> → <span class="blue">2</span></div>}
+  {name === 'slide-in-effect' && <div class="row large">→ <span class="accent">hello</span></div>}
+  {name === 'turnstile-feather-effect' && <div class="blocks stack turn"><span></span><span></span><span></span></div>}
+  {name === 'tilt-effect' && <div class="tilt"><metro-button>Open</metro-button></div>}
+</div>
+
+<script>
+  import 'relict-metro-ui/combo-box';
+  import 'relict-metro-ui/radio-group';
+  import 'relict-metro-ui/rating';
+  import 'relict-metro-ui/progress-bar';
+  import 'relict-metro-ui/info-badge';
+  import 'relict-metro-ui/status-bar';
+</script>
+
+<style>
+  .sample {
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+    grid-area: 1 / 1;
+    height: var(--sample-height);
+    pointer-events: none;
+    font-size: 1rem;
+    line-height: 1.3;
+    padding-inline: .5rem;
+    overflow: clip;
+    container-type: inline-size;
+    --metro-fg: var(--fg);
+    --metro-chrome: var(--line);
+    --metro-space: .5rem;
+    --metro-motion: 0ms;
+  }
+  metro-icon { box-sizing: content-box; flex: none; }
+  metro-icon.blue { padding: .4rem; }
+  metro-status-bar { width: min(100%, 10rem); --metro-status-background: var(--surface); }
+  .sample > metro-icon, metro-tile { --metro-icon-size: 2rem; }
+  .sample > metro-icon.round { --metro-icon-size: 1.5rem; }
+  metro-slider, metro-text-box, metro-combo-box, metro-rating, metro-pivot, metro-progress-bar { width: min(100%, 10rem); }
+  metro-button::part(button) { padding-inline: 1.25rem; }
+  metro-toggle-switch::part(label) { display: none; }
+  metro-radio-group::part(option) { min-height: 0; padding-block: .2rem; }
+  metro-rating { --metro-rating-item-size: 2rem; --metro-rating-icon-size: 1.5rem; }
+  metro-tile { --metro-tile-width: 5rem; }
+  metro-tile[size="wide"] { --metro-tile-width: 9.5rem; }
+  metro-pivot { --metro-bg: transparent; }
+  metro-pivot::part(tab) { font-size: 2.2rem; }
+  metro-progress-bar { --metro-progress-thickness: .5rem; }
+  .column { display: grid; justify-items: start; gap: .25rem; }
+  .row { display: flex; align-items: center; gap: .5rem; }
+  .avatar { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--line); font-size: 1.375rem; }
+  .large { font-size: 2rem; font-weight: 300; }
+  .blue, .bar, .field, .outline, .panel { padding: .3rem .55rem; }
+  .blue, .blocks span, .swatch { background: var(--accent); color: white; }
+  .bar { background: var(--fg); color: var(--bg); }
+  .panel { background: var(--surface); border: 1px solid var(--line); }
+  .field { min-width: 6rem; background: var(--line); }
+  .outline { border: 2px solid currentColor; }
+  .selected { border-bottom: 3px solid var(--accent); }
+  .swatch { display: block; width: 2rem; height: 2rem; }
+  .round { padding: .3rem; border: 2px solid currentColor; border-radius: 50%; }
+  .divider { height: 2rem; border-left: 2px solid currentColor; }
+  .branch { margin-left: 1rem; }
+  .table { display: grid; grid-template-columns: repeat(2, 1fr); gap: .2rem .75rem; font-size: .92rem; }
+  .chart { display: flex; align-items: end; gap: .4rem; color: var(--accent); }
+  .blocks { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; width: 6rem; height: 4rem; }
+  .blocks span { display: grid; place-items: center; }
+  .grid, .panes { grid-template-columns: 2fr 3fr; }
+  .grid span:first-child { grid-row: span 2; }
+  .grid span:last-child, .wrap span:nth-child(2), .panes span:last-child { background: var(--muted); }
+  .wrap { grid-template-columns: repeat(5, 1fr); }
+  .wrap span:first-child { grid-column: span 4; }
+  .wrap span:last-child { grid-column: span 2; }
+  .stack { grid-template-columns: 1fr; }
+  .canvas, .map { width: 6.5rem; height: 4rem; border: 1px solid var(--muted); }
+  .canvas span:first-child { translate: 1rem .5rem; }
+  .canvas span:last-child { translate: 2.5rem -.5rem; background: var(--fg); }
+  .scroll { padding-right: 1rem; border-right: 3px solid var(--accent); }
+  .photo { display: grid; position: relative; }
+  .photo span:not(.bar), .photo metro-icon { position: absolute; bottom: .25rem; left: .25rem; color: white; }
+  .map { display: grid; place-items: center; }
+  .map::before, .map::after { content: ''; grid-area: 1 / 1; background: var(--line); width: 100%; height: 1px; }
+  .map::after { height: 100%; width: 1px; }
+  .map metro-icon { grid-area: 1 / 1; --metro-icon-size: 1.5rem; z-index: 1; }
+  .turn span { transform: perspective(6rem) rotateY(30deg); }
+  .turn span:nth-child(2) { transform: perspective(6rem) rotateY(50deg); }
+  .turn span:nth-child(3) { transform: perspective(6rem) rotateY(65deg); }
+  .tilt { transform: perspective(12rem) rotateY(20deg); }
+  @container (width < 10rem) {
+    .sample > * { zoom: .8; }
+    .large { font-size: 1.8rem; }
+  }
+  @container (width < 8rem) {
+    .sample > * { zoom: .73; }
+  }
+  @media (scripting: none) {
+    .sample { display: none; }
+  }
+</style>
