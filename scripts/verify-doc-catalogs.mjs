@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { waitForDocs } from './verify-doc-navigation.mjs';
 
 const require = createRequire(new URL('../website/package.json', import.meta.url));
 const manifest = 'relict-metro-ui/package.json';
@@ -17,6 +18,14 @@ export async function verifyComponentMenu(page, base, mobile) {
   }
   const menu = nav.locator('metro-expander');
   const toggle = menu.locator('summary');
+  const link = nav.getByRole('link', { name: /^Components \d+$/ });
+  await toggle.waitFor();
+  const row = await link.boundingBox();
+  const arrow = await toggle.boundingBox();
+  assert(arrow.x >= row.x + row.width - 1 && Math.abs(row.y - arrow.y) <= 1,
+    'Components and the expansion arrow must share one row');
+  const label = menu.locator('[slot="label"]');
+  assert(await label.evaluate(node => node.offsetWidth <= 1), 'The arrow label must stay visually hidden');
   const links = menu.locator('li a');
   const index = await page.locator('main [data-component]').evaluateAll(items =>
     items.map(item => [item.dataset.component.slice(6), item.href]).sort());
@@ -47,6 +56,35 @@ export async function verifyComponentMenu(page, base, mobile) {
   await current.waitFor();
   assert.equal(await current.textContent(), 'wrap-panel');
   console.log(`${mobile ? 'Mobile' : 'Desktop'} component submenu: ${index.length} guide links, keyboard controls and active guide passed.`);
+}
+
+export async function verifyLiveExample(page, base) {
+  const url = `${base}/components/button/`;
+  await page.goto(url);
+  await waitForDocs(page, url);
+  const demo = page.getByRole('region', { name: 'Save preferences' });
+  const live = demo.frameLocator('iframe');
+  const name = live.getByRole('textbox', { name: 'Display name' });
+  await name.fill('Sam');
+  await live.getByRole('button', { name: 'Save preferences' }).click();
+  const saved = live.getByText('Sam: weekly digest on');
+  await saved.waitFor();
+  const scheme = () => live.locator('html').evaluate(root => getComputedStyle(root).colorScheme);
+  const next = await scheme() === 'dark' ? 'light' : 'dark';
+  await page.getByRole('button', { name: `Switch to ${next} theme` }).click();
+  assert.equal(await scheme(), next, 'The live preview must follow the page theme');
+  assert.equal(await name.inputValue(), 'Sam');
+  assert(await saved.isVisible(), 'Changing the theme reset the preview');
+
+  const source = demo.getByRole('figure', { name: 'Example code' });
+  const code = source.locator('pre');
+  assert(await code.isHidden());
+  await source.getByText('Example code', { exact: true }).press('Enter');
+  await code.waitFor();
+  await source.getByRole('button', { name: 'Copy code' }).press('Enter');
+  await source.getByText('Code copied', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await code.textContent());
+  console.log('Live form, theme change, keyboard source disclosure and clipboard passed.');
 }
 
 export async function verifyIconCatalog(page, base) {

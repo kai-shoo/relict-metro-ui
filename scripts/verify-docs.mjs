@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { basePath } from '../website/site.config.mjs';
 import { verifyComponentCoverage } from '../website/src/lib/component-tests/coverage.mjs';
-import { verifyComponentMenu, verifyIconCatalog } from './verify-doc-catalogs.mjs';
+import { verifyReflow, waitForDocs } from './verify-doc-navigation.mjs';
+import { verifyComponentMenu, verifyIconCatalog, verifyLiveExample } from './verify-doc-catalogs.mjs';
 
 const website = new URL('../website/', import.meta.url);
 const root = fileURLToPath(new URL('dist/', website));
@@ -28,8 +29,8 @@ async function verifyExamples(browser, mode, origin) {
     return route.abort();
   });
 
-  async function open(app) {
-    await page.goto(`${base}/examples/`);
+  async function open(app, options) {
+    await page.goto(`${base}/examples/`, options);
     const link = page.locator(`.examples-grid a[href^="${basePath}/examples/${app}/"]`);
     const href = await link.getAttribute('href');
     await Promise.all([page.waitForURL(origin + href), link.click()]);
@@ -41,7 +42,8 @@ async function verifyExamples(browser, mode, origin) {
   }
 
   try {
-    await open('mail');
+    // The first request compiles the dev route and its dependencies on a cold machine.
+    await open('mail', mode === 'Astro dev' ? { timeout: 30000 } : undefined);
     await page.locator('[data-message-id="radio-check"]:visible').click();
     assert.equal(await page.locator('#message-title').innerText(), 'Radio check at 08:30');
 
@@ -133,14 +135,23 @@ try {
 
   // Tile links live in Shadow DOM and must still use the Astro router.
   await page.locator('.count-tile').getByRole('link').click();
-  await page.waitForURL('**/components/');
+  await waitForDocs(page, base + '/components/');
   assert.equal(await page.evaluate(() => window.__docsSession), 'preserved', 'Tile caused a full reload');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   assert.equal(await page.locator('[data-component]').count(), 119);
-  await page.locator('#component-filter input').fill('button');
+  const filter = page.getByRole('searchbox', { name: 'Find a component' });
+  const groups = page.getByRole('navigation', { name: 'Component groups' });
+  await filter.fill('button');
+  assert(await groups.isHidden());
   assert.equal(await page.locator('[data-component]:visible').count(), 8);
-  await page.locator('#component-filter input').fill('not-a-component');
-  assert(await page.locator('#component-empty').isVisible());
+  await filter.fill('not-a-component');
+  const empty = page.getByText(/No components found/);
+  assert(await empty.isVisible());
+  assert.equal(await page.locator('[data-component]:visible').count(), 0);
+  await filter.clear();
+  assert(await empty.isHidden());
+  assert(await groups.isVisible());
+  assert.equal(await page.locator('[data-component]:visible').count(), 119);
 
   await page.locator(`.sidebar a[href="${basePath}/getting-started/"]`).click();
   await page.waitForURL('**/getting-started/');
@@ -148,16 +159,27 @@ try {
   await page.waitForFunction(() => document.querySelector('.demo metro-pivot')?.value === 'archive');
   assert.equal(await page.evaluate(() => window.__docsSession), 'preserved');
   await page.goBack();
-  await page.waitForURL('**/components/');
-  await page.locator('#component-filter input').fill('pivot');
+  await waitForDocs(page, base + '/components/');
+  await filter.fill('pivot');
   assert.equal(await page.locator('[data-component]:visible').count(), 3);
   await page.goBack();
-  await page.waitForURL(base + '/');
+  await waitForDocs(page, base + '/');
   await page.locator('#hello-button').getByRole('button').click();
   assert.equal(await page.locator('#hello-output').textContent(), 'Hello! Clicks: 1', 'Listener duplicated on return');
 
   await page.keyboard.press('Control+k');
-  await page.locator('#docs-search input').fill('FormData');
+  const query = page.getByRole('searchbox', { name: 'Search query' });
+  const results = page.locator('#search-results');
+  for (const term of ['button', 'toggle-switch', 'metro-button']) {
+    const slug = term.replace(/^metro-/, '');
+    await query.fill(term);
+    const first = results.getByRole('link').first();
+    await first.waitFor();
+    assert.equal(await first.evaluate(link => link.href), `${base}/components/${slug}/`, `First result for ${term}`);
+    assert(await first.getByText(`metro-${slug}`, { exact: true }).isVisible());
+    assert.doesNotMatch(await results.innerText(), /<\/?[a-z]|Copy\s*Example code/i);
+  }
+  await query.fill('FormData');
   await page.locator('#search-results a').first().waitFor();
   assert.match(await page.locator('#search-results').textContent(), /FormData/i, 'Full-text search must search article text');
   await page.keyboard.press('Escape');
@@ -222,10 +244,12 @@ try {
   await page.locator('.mobile-navigation summary').click();
   assert(await page.locator(`.sidebar a[href="${basePath}/components/"]`).isVisible());
   await page.locator(`.sidebar a[href="${basePath}/components/"]`).click();
-  await page.waitForURL('**/components/');
-  await page.locator('#component-filter input').fill('tile');
+  await waitForDocs(page, base + '/components/');
+  await filter.fill('tile');
   assert.equal(await page.locator('[data-component]:visible').count(), 4);
   await verifyComponentMenu(page, base, true);
+  await verifyReflow(page, base);
+  await verifyLiveExample(page, base);
 
   const noScript = await browser.newContext({ javaScriptEnabled: false });
   const staticPage = await noScript.newPage();
