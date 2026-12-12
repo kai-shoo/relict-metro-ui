@@ -161,9 +161,47 @@
   .nav-group a span { color: var(--muted); font-size: .875rem; font-weight: 400; }
   .nav-group a:focus-visible, .component-menu::part(header):focus-visible, #page-sections a:focus-visible { outline-offset: -2px; }
 
-  /* Share the first row between the catalog link and its disclosure. */
-  .component-index { display: grid; grid-template-columns: minmax(0, 1fr) var(--row); }
+  /* The catalog link, alphabet and disclosure share one row. */
+  .component-index { display: grid; grid-template-columns: minmax(0, 1fr) var(--row) var(--row); }
   .component-index > a { grid-area: 1 / 1; align-self: start; z-index: 1; }
+  .component-jump {
+    grid-area: 1 / 2;
+    align-self: start;
+    z-index: 1;
+    --metro-fg: var(--fg);
+    --metro-disabled: var(--muted);
+    --metro-dialog-backdrop: rgb(8 14 28 / .46);
+  }
+  .component-jump::part(viewport) { display: none; }
+  .component-jump::part(overview) {
+    inline-size: 100%;
+    max-inline-size: none;
+    min-block-size: var(--row);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--accent-text);
+    font: 550 .875rem var(--metro-font);
+  }
+  .component-jump::part(overview):hover { background: var(--soft); }
+  .component-jump::part(jump-dialog) {
+    width: min(27rem, calc(100vw - 1rem), max(19rem, 100dvh - 8rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: clamp(.5rem, 3vw, 1.25rem);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .component-jump::part(jump-heading) { font: 360 1.625rem/1.2 var(--metro-font); }
+  .component-jump::part(jump-grid) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 0; }
+  .component-jump::part(jump-tile) {
+    padding: 0 0 .1875rem .375rem;
+    font: 420 clamp(1.375rem, 7vi, 1.875rem)/1.1 var(--metro-font);
+  }
+  .component-jump::part(jump-tile):disabled { background: var(--soft); }
+  .component-jump::part(jump-tile):enabled:hover { background: #003eac; }
+  .component-jump::part(jump-tile):focus-visible { outline: 2px solid white; outline-offset: -4px; }
   .component-menu { grid-column: 1 / -1; grid-row: 1; }
   .component-menu::part(header) {
     color: var(--muted);
@@ -176,16 +214,29 @@
   .component-menu::part(content) { margin: 0; padding: 0; border: 0; }
   .component-links {
     position: relative;
-    list-style: none;
     --item-height: 2.125rem;
     max-height: min(19.125rem, 38dvh);
     max-height: round(down, min(19.125rem, 38dvh), var(--item-height));
     overflow-y: auto;
-    margin: .25rem 0 .5rem 1rem;
-    padding: 0;
-    border-left: 1px solid var(--line);
+    margin: .25rem 0 .5rem;
   }
-  .component-links a { min-height: var(--item-height); font-size: .90625rem; }
+  .component-group { display: grid; grid-template-columns: var(--item-height) minmax(0, 1fr); align-items: start; }
+  .component-group > button {
+    position: sticky;
+    top: 0;
+    height: var(--item-height);
+    padding: 0;
+    border: .3125rem solid transparent;
+    border-radius: 0;
+    background: var(--soft) padding-box;
+    color: var(--accent-text);
+    font: 500 1.0625rem/1 var(--metro-font);
+    cursor: pointer;
+    outline-offset: -2px;
+  }
+  .component-group:has(a[aria-current]) > button, .component-group > button:hover { background-color: var(--accent); color: white; }
+  .component-group ul { list-style: none; margin: 0; padding: 0; }
+  .component-links a { min-height: var(--item-height); padding-left: .625rem; font-size: .90625rem; }
 
   /* Article outline */
   .toc { grid-area: 1 / 3; display: flex; flex-direction: column; padding: var(--gutter) 0 2rem; }
@@ -265,6 +316,16 @@
     .page-outline { grid-area: 3 / 1 / 4 / -1; }
     #page-sections { grid-row: 4; }
     .toc + main { grid-row: 5; }
+    .nav-group p { margin-left: 0; letter-spacing: normal; overflow-wrap: anywhere; }
+    .mobile-resources { flex-wrap: wrap; }
+    .component-index { grid-template-columns: minmax(0, 1fr) var(--row); }
+    .component-index > a { grid-column: 1 / -1; }
+    .component-jump { grid-area: 2 / 1; }
+    .component-jump::part(overview) { text-align: left; padding-left: 1rem; }
+    .component-jump::part(jump-grid) { grid-template-columns: repeat(auto-fit, minmax(1.875rem, 1fr)); }
+    .component-menu { grid-row: 2; }
+    .component-links { --item-height: 2rem; }
+    .component-links a { padding-inline: .25rem; }
   }
 }
 

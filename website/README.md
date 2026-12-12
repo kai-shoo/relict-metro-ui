@@ -29,7 +29,7 @@ The default base path is `/relict-metro-ui`. To host at the root of a domain, bu
 
 - Open [Components](https://kai-shoo.github.io/relict-metro-ui/components/). Select a group or enter part of a name in **Find a component**. Clear the field to see all groups.
 - Open a guide such as [button](https://kai-shoo.github.io/relict-metro-ui/components/button/). Try the live example. Switch themes to see the same state in both themes. Expand **Example code** with Enter. Select **Copy** to copy the code.
-- Select the arrow next to **Components** for an alphabetical list. On a phone, open **Browse** first. Press Tab to reach a link. Press Escape to close the list.
+- On a phone, open **Browse** first. Select **A–Z** next to **Components**. Select a letter or type it to jump to its group. Select the arrow to browse all components. You can also type a letter when a link in the list has focus. Press Escape to close the list.
 - On a narrow screen, open **On this page**. Select a heading to jump to that section. Press Escape to close the list without jumping.
 - Press Ctrl+K or Cmd+K to search. Try `button`, `metro-button`, or `toggle-switch`. The matching guide appears first.
 - Open the [icon catalog](https://kai-shoo.github.io/relict-metro-ui/icons/) and type part of a name, such as `volume`. Select an SVG to preview it. Select **Copy**. Import `relict-metro-ui/icon` in your app.

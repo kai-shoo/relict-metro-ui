@@ -29,6 +29,18 @@ export async function verifyComponentMenu(page, base, mobile) {
   const links = menu.locator('li a');
   const index = await page.locator('main [data-component]').evaluateAll(items =>
     items.map(item => [item.dataset.component.slice(6), item.href]).sort());
+  const alphabet = nav.getByRole('button', { name: 'A–Z', exact: true });
+  const jump = nav.locator('metro-long-list-selector');
+  await alphabet.press('Enter');
+  const letters = jump.locator('[part="jump-tile"]');
+  await letters.first().waitFor();
+  assert.equal(await letters.count(), 26);
+  assert.deepEqual(await letters.evaluateAll(items => items.filter(item => !item.disabled).map(item => item.textContent)),
+    [...new Set(index.map(([name]) => name[0]))]);
+  await page.keyboard.press('Escape');
+  await letters.first().waitFor({ state: 'hidden' });
+  assert(await alphabet.evaluate(el => el.matches(':focus')) && await links.first().isHidden(),
+    'Cancel must return to the alphabet without opening the submenu');
   await toggle.press('Enter');
   // The native details opens before its queued toggle event updates the Metro host.
   await nav.locator('metro-expander[open]').waitFor();
@@ -48,6 +60,18 @@ export async function verifyComponentMenu(page, base, mobile) {
     await drawer.press('Enter');
   }
   await toggle.press('Space');
+  await menu.getByRole('button', { name: 'Jump to another letter from A' }).click();
+  await jump.getByRole('button', { name: 't', exact: true }).click();
+  const firstT = menu.getByRole('link', { name: index.find(([name]) => name.startsWith('t'))[0], exact: true });
+  assert(await firstT.evaluate(a => a.matches(':focus')), 'The alphabet must focus the first matching link');
+  await alphabet.press('Enter');
+  await letters.first().waitFor();
+  await page.keyboard.press('b');
+  await letters.first().waitFor({ state: 'hidden' });
+  assert(await menu.locator('a:focus').evaluate(a => a.textContent.startsWith('b')),
+    'Typing in Quick Jump must select a group and focus its first link');
+  await page.keyboard.press('w');
+  assert(await menu.locator('a:focus').evaluate(a => a.textContent.startsWith('w')));
   await menu.getByRole('link', { name: 'wrap-panel', exact: true }).click();
   await page.waitForURL(`${base}/components/wrap-panel/`);
   await page.getByRole('heading', { level: 1, name: 'metro-wrap-panel' }).waitFor();

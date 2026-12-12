@@ -20,6 +20,7 @@ const {
 const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const current = (href: string) => pathname === href ? 'page' : undefined;
 const components = tags.map((tag) => ({ name: tag.slice(6), href: withBase(componentPath(tag)) }));
+const initials = Map.groupBy(components, ({ name }) => name[0]);
 const inComponent = components.some(({ href }) => pathname === href);
 const resources = [
   { label: 'GitHub', href: 'https://github.com/kai-shoo/relict-metro-ui' },
@@ -94,14 +95,23 @@ const resources = [
                 const href = withBase(link.href);
                 return link.href === '/components/' ? (
                   <div class="component-index">
-                    <a href={href} aria-current={current(href)}>{link.label} <span>{tags.length}</span></a>
+                    <a href={href} aria-current={current(href)}>{link.label} <span class="sr-only">{tags.length}</span></a>
+                    <metro-long-list-selector class="component-jump" jump-label="A–Z" title="Jump to a letter" />
                     <metro-expander class="component-menu" label="Components by name" title="Components by name" open={inComponent ? '' : undefined}>
                       <span slot="label" class="sr-only">Components by name</span>
-                      <ul class="component-links" aria-label="Components by name">
-                        {components.map((component) => (
-                          <li><a href={component.href} aria-current={current(component.href)}>{component.name}</a></li>
+                      <div class="component-links">
+                        {Array.from(initials, ([letter, entries]) => (
+                          <div class="component-group">
+                            <button type="button" aria-haspopup="dialog" tabindex="-1"
+                              aria-label={`Jump to another letter from ${letter.toUpperCase()}`}>{letter}</button>
+                            <ul aria-label={letter.toUpperCase()} role="list">
+                              {entries.map(({ name, href }) => (
+                                <li><a href={href} aria-current={current(href)}>{name}</a></li>
+                              ))}
+                            </ul>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
                     </metro-expander>
                   </div>
                 ) : <a href={href} aria-current={current(href)}>{link.label}</a>;

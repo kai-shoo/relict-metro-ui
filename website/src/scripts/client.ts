@@ -1,5 +1,6 @@
 import { MetroButton } from 'relict-metro-ui/button';
 import 'relict-metro-ui/expander';
+import 'relict-metro-ui/long-list-selector';
 import 'relict-metro-ui/icon';
 import 'relict-metro-ui/tile';
 import 'relict-metro-ui/text-box';
@@ -203,6 +204,8 @@ document.addEventListener('keydown', (event) => {
       dialog.close();
       return;
     }
+    // The native Quick Jump dialog owns Escape, even inside the mobile drawer.
+    if (event.composedPath().some(node => node instanceof HTMLDialogElement && node.open)) return;
     const menu = document.querySelector<HTMLElementTagNameMap['metro-expander']>('.component-menu:focus-within');
     // The native disclosure changes before metro-expander reflects its open attribute.
     if (menu?.shadowRoot?.querySelector('details')?.open) {
@@ -219,6 +222,56 @@ document.addEventListener('keydown', (event) => {
     }
   }
 });
+
+function setupComponentJump(list: HTMLElement, signal: AbortSignal) {
+  const jump = document.querySelector<HTMLElementTagNameMap['metro-long-list-selector']>('.component-jump')!;
+  const menu = list.closest('metro-expander')!;
+  const targets = new Map(Array.from(list.querySelectorAll<HTMLAnchorElement>('li:first-child a'),
+    link => [link.textContent.trim()[0], link]));
+
+  // Quick Jump needs only the target for each initial. Keep the actual rows as native links.
+  jump.groups = Array.from('abcdefghijklmnopqrstuvwxyz', value => {
+    const target = targets.get(value);
+    return { value, label: value, items: target ? [{ value: target.pathname, label: target.textContent.trim() }] : [] };
+  });
+
+  async function goToLetter(letter: string) {
+    const link = targets.get(letter);
+    if (!link) return;
+    menu.open = true;
+    await menu.updateComplete;
+    if (signal.aborted) return;
+    list.scrollTop = link.offsetTop;
+    link.focus({ preventScroll: true });
+    link.scrollIntoView({ block: 'nearest' });
+  }
+  // The A–Z control is the single tab stop for all the letter shortcuts.
+  list.addEventListener('click', event => {
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    const invoker = event.target;
+    // The selector exposes Quick Jump through its overview button.
+    jump.shadowRoot?.querySelector<HTMLButtonElement>('[part~="overview"]')?.click();
+    jump.addEventListener('metro-close', () => invoker.focus({ preventScroll: true }), { once: true, signal });
+  }, { signal });
+  jump.addEventListener('metro-group-jump', event => void goToLetter(event.detail.value), { signal });
+  // Use the selector's own choice handler so the dialog closes before focus moves.
+  function onLetter(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    const letter = event.key.toLowerCase();
+    if (!targets.has(letter)) return;
+    if (event.currentTarget === jump) {
+      const tiles = jump.shadowRoot?.querySelectorAll<HTMLButtonElement>('[part~="jump-tile"]:enabled');
+      const tile = Array.from(tiles ?? []).find(button => button.textContent === letter);
+      if (!tile) return;
+      tile.click();
+    } else {
+      void goToLetter(letter);
+    }
+    event.preventDefault();
+  }
+  jump.addEventListener('keydown', onLetter, { signal });
+  list.addEventListener('keydown', onLetter, { signal });
+}
 
 function setupOutline(outline: HTMLDetailsElement, drawer: HTMLDetailsElement | null, signal: AbortSignal) {
   const panel = document.querySelector<HTMLElement>('#page-sections')!;
@@ -299,7 +352,8 @@ document.addEventListener('astro:page-load', () => {
   const mobileNavigation = document.querySelector<HTMLDetailsElement>('.mobile-navigation');
   const outline = document.querySelector<HTMLDetailsElement>('.page-outline');
   if (outline) setupOutline(outline, mobileNavigation, signal);
-  const componentList = document.querySelector<HTMLUListElement>('.component-links');
+  const componentList = document.querySelector<HTMLElement>('.component-links');
+  if (componentList) setupComponentJump(componentList, signal);
   const currentComponent = componentList?.querySelector<HTMLElement>('[aria-current="page"]');
   if (componentList && currentComponent) {
     // Scroll only the list. Keep the document and the reader's focus in place.
