@@ -1,14 +1,128 @@
 ---
 import Docs from '../../layouts/Docs.astro';
-import { documents } from '../../lib/content';
+import { componentPath, documents } from '../../lib/content';
 import { withBase } from '../../lib/paths';
+
 export function getStaticPaths() {
   return documents.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
 }
+
 const { entry } = Astro.props;
 const { Content } = entry.document;
+const sections = entry.headings.filter(heading => heading.depth === 2).length;
+const examples: Record<string, [string, string]> = {
+  api: ['Browse component examples', '/components/'],
+  'component-audit': ['Browse component examples', '/components/'],
+  components: ['Browse component examples', '/components/'],
+  implementation: ['Explore example apps', '/examples/'],
+  readme: ['Try a tile', componentPath('metro-tile')],
+  flows: ['Try page navigation', componentPath('metro-frame')],
+  foundations: ['Try a text block', componentPath('metro-text-block')],
+  'metro-icons': ['Try an icon', componentPath('metro-icon')],
+  'silverlight-controls': ['Try a button', componentPath('metro-button')],
+  'toolkit-visual-specs': ['Try a toggle switch', componentPath('metro-toggle-switch')],
+  'store-81-visual-specs': ['Try a pivot', componentPath('metro-pivot')],
+};
+const example = examples[entry.slug];
 ---
 <Docs title={entry.title} headings={entry.headings}>
-  <div class="eyebrow"><a href={withBase('/reference/')}>Sources &amp; guides</a> / Reference</div>
+  <div class="reference-links" data-pagefind-ignore>
+    <a class="text-link" href={withBase('/reference/')}><metro-icon name="back"></metro-icon> All references</a>
+    {sections > 1 && <span class="muted">{sections} sections</span>}
+    {example && <a class="text-link example" href={withBase(example[1])}>{example[0]}</a>}
+  </div>
   <article class="prose markdown-document"><Content /></article>
+  <a class="text-link" href="#main" data-pagefind-ignore>Back to top</a>
 </Docs>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const article = document.querySelector('.markdown-document');
+    if (!article) return;
+
+    // Link each tag once. Prefer the defining table row to a passing mention.
+    const guides = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('.component-links a'),
+      link => [`metro-${link.textContent.trim()}`, link.href]));
+    for (const selector of ['td:first-child > code', 'p > code, li > code']) {
+      for (const code of article.querySelectorAll(selector)) {
+        const tag = code.textContent;
+        const href = guides.get(tag);
+        if (!href) continue;
+        const link = document.createElement('a');
+        link.href = href;
+        code.replaceWith(link);
+        link.append(code);
+        guides.delete(tag);
+      }
+    }
+
+    const observer = new ResizeObserver(entries => {
+      for (const { target } of entries) {
+        if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+        else target.removeAttribute('tabindex');
+      }
+    });
+    article.querySelectorAll('table').forEach(table => observer.observe(table));
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+  });
+</script>
+
+<style>
+  .reference-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+    margin-bottom: 1.25rem;
+    font-size: .9375rem;
+    line-height: 1.6;
+  }
+  .reference-links a { display: inline-flex; align-items: center; gap: .5rem; }
+  .reference-links .example { margin-left: auto; }
+  .markdown-document :global(a code) { background: transparent; padding: 0; }
+  .markdown-document :global(.code-block) {
+    padding: .25rem;
+    --astro-code-background: transparent;
+    --astro-code-foreground: var(--fg);
+    --astro-code-token-constant: var(--accent-text);
+    --astro-code-token-string: var(--accent-text);
+    --astro-code-token-string-expression: var(--accent-text);
+    --astro-code-token-keyword: var(--fg);
+    --astro-code-token-function: var(--fg);
+    --astro-code-token-parameter: var(--fg);
+    --astro-code-token-comment: var(--muted);
+    --astro-code-token-punctuation: var(--muted);
+    --astro-code-token-link: var(--accent-text);
+    background: var(--soft);
+    color: var(--fg);
+    margin: 1.25rem 0;
+  }
+  .markdown-document :global(.code-block figcaption) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: .875rem;
+    font: 500 .9375rem / 1.5rem var(--metro-font, system-ui);
+  }
+  .markdown-document :global(.code-block metro-button:not(:defined)) { display: none; }
+  .markdown-document :global(.code-block metro-button::part(button)) {
+    border: 0;
+    color: var(--accent-text);
+    min-height: 2.75rem;
+    padding: .5rem .875rem;
+    font-size: .9375rem;
+    font-weight: 500;
+  }
+  .markdown-document :global(.code-block metro-button::part(button):hover) { background: var(--surface); }
+  .markdown-document :global(.code-block metro-button::part(button):active) { background: var(--accent); color: white; }
+  .markdown-document :global(.code-block pre) {
+    margin: 0;
+    padding: .625rem .875rem;
+    font-size: .875rem;
+    line-height: 1.5rem;
+    tab-size: 2;
+  }
+  @media (max-width: 36rem) {
+    .reference-links .example { flex-basis: 100%; }
+  }
+</style>

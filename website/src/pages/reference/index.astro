@@ -1,12 +1,88 @@
 ---
 import Docs from '../../layouts/Docs.astro';
 import { documents } from '../../lib/content';
+
+const remaining = new Map(documents.map(entry => [entry.slug, entry]));
+
+function guide(slug: string, description: string) {
+  const entry = remaining.get(slug);
+  if (!entry) throw new Error(`Unknown or duplicate reference: ${slug}`);
+  remaining.delete(slug);
+  return { ...entry, description };
+}
+
+const topics = [
+  {
+    title: 'Using the library',
+    guides: [
+      guide('api', 'Look up attributes, properties, events, slots, and CSS parts.'),
+      guide('readme', 'Install the package and try the first examples.'),
+      guide('implementation', 'Check which features need support from your app.'),
+      guide('component-audit', 'Find the examples and browser tests for each tag.'),
+    ],
+  },
+  {
+    title: 'Design and interaction',
+    guides: [
+      guide('foundations', 'Choose type sizes, spacing, themes, and accent colors.'),
+      guide('components', 'Choose controls for navigation, commands, and input.'),
+      guide('flows', 'Follow navigation, gestures, and state changes across screens.'),
+      guide('metro-icons', 'Use SVG icons with text or accessible labels.'),
+    ],
+  },
+  {
+    title: 'Visual specifications',
+    guides: [
+      guide('silverlight-controls', 'Check control sizes, brushes, and states in the phone SDK.'),
+      guide('toolkit-visual-specs', 'Inspect the original Toolkit templates for pickers, menus, and lists.'),
+      guide('store-81-visual-specs', 'Compare Hub and Pivot layouts in XAML and WinJS.'),
+      guide('typography-comparison', 'Compare text measurements and line breaks in Chromium.'),
+    ],
+  },
+  {
+    title: 'Platform archives',
+    guides: [
+      guide('sources', 'Find Microsoft design guides by platform and version.'),
+      guide('windows-phone-archive', 'Browse archived phone design articles and sample apps.'),
+      guide('winrt-ux-index', 'Find Windows Runtime design guidance by topic.'),
+    ],
+  },
+];
+
+if (remaining.size) throw new Error(`Missing reference topics for: ${[...remaining.keys()].join(', ')}`);
 ---
-<Docs title="Sources & guides" wide>
-  <div class="eyebrow">Developer guide / Reference</div>
-  <h1>Sources &amp; guides</h1>
-  <p class="lead">Find component contracts, design guidance, and the Windows Phone specifications behind the library.</p>
-  <div class="document-list">
-    {documents.map((entry, index) => <a href={entry.href}><span>{String(index + 1).padStart(2, '0')}</span><h2>{entry.title}</h2><b>→</b></a>)}
+<Docs title="Reference library" wide>
+  <h1>Reference library</h1>
+  <p class="lead">Find component APIs, design guidance, and Windows Phone specifications.</p>
+  <div class="topics">
+    {topics.map(({ title, guides }) => (
+      <section>
+        <h2>{title}</h2>
+        <ul>
+          {guides.map(({ title, description, href }) => (
+            <li>
+              <a class="text-link" href={href}>{title}</a>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </div>
 </Docs>
+
+<style>
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 2.75rem clamp(2rem, 5vw, 5rem);
+    overflow-wrap: anywhere;
+  }
+  section { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  h2 { margin-bottom: 1.5rem; }
+  ul { display: grid; gap: 1.375rem; padding: 0; margin: 0; list-style: none; }
+  li { position: relative; }
+  a { font-size: 1.125rem; line-height: 1.4; font-weight: 500; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  li p { margin: .25rem 0 0; line-height: 1.5; color: var(--muted); }
+</style>

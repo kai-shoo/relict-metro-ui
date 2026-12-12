@@ -3,6 +3,29 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkLinks from './scripts/remark-links.mjs';
 import { basePath, site } from './site.config.mjs';
 
+// Markdown fences arrive as Shiki nodes, not Astro component slots.
+// Keep the highlighted source in place and use the shared clipboard listener.
+function referenceCode(root) {
+  const pre = root.children[0];
+  const languages = { html: 'HTML', js: 'JavaScript', ts: 'TypeScript', css: 'CSS', sh: 'Shell', mermaid: 'Mermaid' };
+  const language = languages[this.options.lang] ?? this.options.lang;
+  const element = (tagName, properties, ...children) => ({
+    type: 'element', tagName, properties,
+    children: children.map(child => typeof child === 'string' ? { type: 'text', value: child } : child),
+  });
+  delete pre.properties.tabindex;
+  root.children = [
+    element('figure', { className: 'code-block' },
+      element('figcaption', { dataPagefindIgnore: '' },
+        language,
+        element('metro-button', { dataCopy: this.source, label: 'Copy code' }, 'Copy'),
+        element('span', { className: 'copy-status sr-only', role: 'status' }),
+      ),
+      pre,
+    ),
+  ];
+}
+
 export default defineConfig({
   site,
   base: basePath || '/',
@@ -10,7 +33,7 @@ export default defineConfig({
   trailingSlash: 'always',
   markdown: {
     processor: unified({ remarkPlugins: [[remarkLinks, { base: basePath }]] }),
-    shikiConfig: { theme: 'github-dark' },
+    shikiConfig: { theme: 'css-variables', wrap: true, transformers: [{ root: referenceCode }] },
   },
   server: { port: 4321 },
   vite: {
