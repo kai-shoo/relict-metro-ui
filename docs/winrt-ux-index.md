@@ -1,10 +1,10 @@
 # Windows Runtime UX index, April 2014
 
-[Table of contents](../README.md) · [Windows Phone Archive](windows-phone-archive.md) · [PDF Map 2014](sources.md#2014-pdf-page-map)
+[Table of contents](../README.md) · [Windows Phone archive](windows-phone-archive.md) · [2014 PDF page map](sources.md#2014-pdf-page-map)
 
-The MSDN index of 6 April 2014 contains 11 thematic sections, introductory materials and two examples of applications. A total of 126 links with 120 unique identifiers. At one address, materials from several sections can go. The index covers the Windows Store and Windows Phone Store. [MSDN Source Index](https://web.archive.org/web/20140406143939id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/hh465424.aspx)
+Use this index to find UX guidance for Windows Store and Windows Phone Store apps. The [MSDN index from 6 April 2014](https://web.archive.org/web/20140406143939id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/hh465424.aspx) includes an introduction, 11 topic sections, and two sample apps. Some articles appear in several sections, so the 126 links use 120 distinct MSDN identifiers.
 
-The MSDN column stores Microsoft’s original addresses. All 126 items are readable. These are MSDN images, Microsoft Learn publications, and PDF checksum pages. The "On the subject" mark indicates the associated PDF section. [Microsoft manual, 447 pages](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf)
+Use **MSDN** for the original Microsoft address. Use **Reading** for an archived MSDN page, a Microsoft Learn article, or a page in the [447-page Microsoft guide](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf). The PDF checksum matches the archived copy. All 126 entries have a reading link. “Related PDF page” points to a discussion of the same topic in the guide.
 
 ## Introduction
 
@@ -34,7 +34,7 @@ The MSDN column stores Microsoft’s original addresses. All 126 items are reada
 
 | Publication in index | MSDN | Reading |
 | --- | --- | --- |
-| app contracts | [`hh464906`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh464906.aspx) | [Archived copy reviewed](https://web.archive.org/web/20140406014814/http://msdn.microsoft.com/en-us/library/windows/apps/hh464906.aspx) · [On the subject, page 25](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=25) |
+| app contracts | [`hh464906`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh464906.aspx) | [Archived copy reviewed](https://web.archive.org/web/20140406014814/http://msdn.microsoft.com/en-us/library/windows/apps/hh464906.aspx) · [Related PDF page 25](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=25) |
 | Guidelines for app settings | [`hh770544`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh770544.aspx) | [Page 26](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=26) |
 | Guidelines for search | [`hh465233`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465233.aspx) | [Page 184](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=184) |
 | Guidelines for find-in-page | [`jj150605`](http://msdn.microsoft.com/en-us/library/windowsphone/design/jj150605.aspx) | [Page 302](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=302) |
@@ -78,7 +78,7 @@ The MSDN column stores Microsoft’s original addresses. All 126 items are reada
 | Guidelines for progress controls | [`hh465469`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465469.aspx) | [Archived copy reviewed](https://web.archive.org/web/20140408235723id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/hh465469.aspx) · [Page 165](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=165) |
 | Guidelines for radio buttons | [`hh700395`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh700395.aspx) | [Archived copy reviewed](https://web.archive.org/web/20140408235721id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/hh700395.aspx) · [Page 176](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=176) |
 | Guidelines for rating controls | [`hh465471`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465471.aspx) | [Page 181](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=181) |
-| Guidelines for scrolling and panning | [`dn439342`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn439342.aspx) | [Title: Guidelines for scroll bars](https://web.archive.org/web/20140408235721/http://msdn.microsoft.com/en-us/library/windowsphone/design/dn439342.aspx) · [On the subject, page 191](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=191) · [On the subject, page 404](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=404) |
+| Guidelines for scrolling and panning | [`dn439342`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn439342.aspx) | [Title: Guidelines for scroll bars](https://web.archive.org/web/20140408235721/http://msdn.microsoft.com/en-us/library/windowsphone/design/dn439342.aspx) · [Related PDF page 191](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=191) · [Related PDF page 404](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=404) |
 | Guidelines for search box | [`hh465233`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465233.aspx) | [Page 184](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=184) |
 | Guidelines for semantic zoom | [`hh465319`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465319.aspx) | [Archived copy reviewed](https://web.archive.org/web/20140408235721/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465319.aspx) · [Page 193](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=193) |
 | Guidelines for sliders | [`hh465473`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465473.aspx) | [Archived copy reviewed](https://web.archive.org/web/20140408235721/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465473.aspx) · [Page 200](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=200) |
@@ -93,7 +93,7 @@ The MSDN column stores Microsoft’s original addresses. All 126 items are reada
 | --- | --- | --- |
 | Guidelines for connection usage data | [`hh452974`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh452974.aspx) | [Page 216](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=216) |
 | Guidelines for custom data formats | [`hh750306`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh750306.aspx) | [Page 219](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=219) |
-| Guidelines for file types and "Open with" | [`hh700321`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh700321.aspx) | [Guidelines for File Types and URIs](https://web.archive.org/web/20140502075523/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh700321.aspx) · [On the subject, page 224](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=224) |
+| Guidelines for file types and "Open with" | [`hh700321`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh700321.aspx) | [Guidelines for File Types and URIs](https://web.archive.org/web/20140502075523/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh700321.aspx) · [Related PDF page 224](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=224) |
 | Guidelines for login | [`hh965453`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh965453.aspx) | [Page 229](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=229) |
 | Guidelines for roaming app data | [`hh465094`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465094.aspx) | [Page 233](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=233) |
 | Guidelines for single sign-on and connected accounts | [`jj193591`](http://msdn.microsoft.com/en-us/library/windowsphone/design/jj193591.aspx) | [Page 241](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=241) |
@@ -138,7 +138,7 @@ The MSDN column stores Microsoft’s original addresses. All 126 items are reada
 | Guidelines for projection manager | [`dn495078`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn495078.aspx) | [Page 283](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=283) |
 | Guidelines for resizing windows to tall and narrow layouts | [`hh465371`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465371.aspx) | [Page 285](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=285) |
 | Guidelines for scaling to pixel density | [`hh465362`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465362.aspx) | [Page 290](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=290) |
-| Guidelines for window sizes and scaling to screens | [`hh465349`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465349.aspx) | [Guidelines for supporting multiple screen sizes](https://web.archive.org/web/20140714071743/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465349.aspx) · [On the subject, page 292](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=292) |
+| Guidelines for window sizes and scaling to screens | [`hh465349`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465349.aspx) | [Guidelines for supporting multiple screen sizes](https://web.archive.org/web/20140714071743/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465349.aspx) · [Related PDF page 292](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=292) |
 
 ## Text and input
 
@@ -170,7 +170,7 @@ The MSDN column stores Microsoft’s original addresses. All 126 items are reada
 
 | Publication in index | MSDN | Reading |
 | --- | --- | --- |
-| Input patterns | [`dn456349`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn456349.aspx) | [Image read and verified by SHA-1](https://web.archive.org/web/20140501004253id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn456349.aspx) |
+| Input patterns | [`dn456349`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn456349.aspx) | [Archived page reviewed and verified by SHA-1](https://web.archive.org/web/20140501004253id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn456349.aspx) |
 | Guidelines for accessibility | [`hh700407`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh700407.aspx) | [Page 390](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=390) |
 | Guidelines for cross-slide | [`hh465299`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465299.aspx) | [Page 394](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=394) · [Microsoft Learn](https://learn.microsoft.com/en-us/windows/apps/develop/input/guidelines-for-cross-slide) |
 | Guidelines for optical zoom and resizing | [`hh465307`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465307.aspx) | [Page 401](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=401) |
@@ -188,7 +188,7 @@ The MSDN column stores Microsoft’s original addresses. All 126 items are reada
 | Keyboard interactions | [`dn456350`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn456350.aspx) | [Contemporary reference](https://learn.microsoft.com/en-us/windows/apps/develop/input/keyboard-interactions) |
 | Touch interactions | [`hh465415`](http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465415.aspx) | [Contemporary reference](https://learn.microsoft.com/en-us/windows/apps/develop/input/touch-interactions) |
 | Touchpad interactions | [`dn456353`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn456353.aspx) | [Contemporary reference](https://learn.microsoft.com/en-us/windows/apps/develop/input/touchpad-interactions) |
-| Pen interactions | [`dn456352`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn456352.aspx) | [UWP Perennial Reference](https://learn.microsoft.com/en-us/windows/uwp/ui-input/pen-and-stylus-interactions) |
+| Pen interactions | [`dn456352`](http://msdn.microsoft.com/en-us/library/windowsphone/design/dn456352.aspx) | [UWP reference](https://learn.microsoft.com/en-us/windows/uwp/ui-input/pen-and-stylus-interactions) |
 
 ## Sample apps
 

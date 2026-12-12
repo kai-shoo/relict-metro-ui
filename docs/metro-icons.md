@@ -1,18 +1,18 @@
 # Windows Phone Metro Icons
 
-[Table of contents](../README.md) · [Components](components.md) · [Visual grammar](foundations.md)
+[Table of contents](../README.md) · [Components](components.md) · [Design foundations](foundations.md)
 
 ## Use icons in Relict Metro UI
 
-Open the [SVG icon catalog](/icons/) to find a supported name. Select a drawing to copy its HTML. Each drawing is an original SVG path on a 24 × 24 grid. The icon inherits its color from the surrounding text.
+Open the [SVG icon catalog](/icons/) and select an icon to copy its HTML. Each icon uses an original SVG path on a 24 × 24 grid and inherits the surrounding text color.
 
-Import the element once:
+Import the element once.
 
 ```js
 import 'relict-metro-ui/icon';
 ```
 
-Use a decorative icon next to visible text. Set `label` when the icon alone conveys information:
+Omit the label when the adjacent text explains the icon. Set `label` when the icon alone conveys the message.
 
 ```html
 <p><metro-icon name="save"></metro-icon> Save changes</p>
@@ -23,19 +23,19 @@ Set `--metro-icon-size` to change the width and height. To get the supported nam
 
 ## Read the Windows Phone archive
 
-The sections below describe historical Windows Phone resources. **SDK filenames, XAML symbols, and WinJS identifiers are not the Relict icon API.** For example, use `name="search"`, not the SDK filename `feature.search.png`. The archived XAML symbol `Scan` does not have a built-in Relict icon.
+Use the tables below to identify historical Windows Phone assets. **Use the SVG catalog for supported Relict icon names. The SDK filenames, XAML symbols, and WinJS identifiers below belong to Windows Phone.** For a search icon, use `name="search"`. The SDK filename was `feature.search.png`. Relict has no built-in icon for the XAML symbol `Scan`.
 
 ## Geometry and display rules
 
 | Profile | Source canvas | Glyph area | Display rules |
 | --- | --- | --- | --- |
 | Phone 7 Silverlight | 48 × 48 physical px | Centered | White glyph on a transparent background. The Application Bar draws the circle. |
-| Phone 8 Silverlight, recommendations for WVGA | 48 × 48 physical px | 26 × 26 px in the center, fields at 11 px | White mask with alpha channel. The panel draws a circle. For the finished SDK icon, the guide specifies a variant from `Icons\Dark`. |
-| Phone 8.1 Store apps, 100% | 32 × 32 physical px | 18 x 18 px, fields at 7 px | Transparent background, the image is used as a mask. |
-| Phone 8.1 Store apps, 140% | 45 x 45 physical px | 25 x 25 px, fields at 10 px | The resource name ends in `.scale-140.png`. |
-| Phone 8.1 Store apps, 240% | 77 × 77 physical px | 41 x 41 px, fields at 18 px | The resource name ends in `.scale-240.png`. The manual requires option 240% and suggests providing all three. |
+| Phone 8 Silverlight, recommendations for WVGA | 48 × 48 physical px | 26 × 26 px with 11 px margins | White mask with alpha channel. The Application Bar draws the circle. The guide specifies the SDK icon from `Icons\Dark`. |
+| Phone 8.1 Store apps, 100% | 32 × 32 physical px | 18 × 18 px with 7 px margins | The image serves as a mask on a transparent background. |
+| Phone 8.1 Store apps, 140% | 45 × 45 physical px | 25 × 25 px with 10 px margins | The resource name ends in `.scale-140.png`. |
+| Phone 8.1 Store apps, 240% | 77 × 77 physical px | 41 × 41 px with 18 px margins | The resource name ends in `.scale-240.png`. The guide requires the 240% asset and recommends all three scales. |
 
-[Phone 7 Design Guide, pp. 32–35](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=17) · [Microsoft Learn, App bar icon buttons](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff431806(v=vs.105)) · [Original graphical ZIP Phone 8](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/asset_template_PSDs.zip) · [Original graphics ZIP Phone 8.1, sheet 6](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/Visual_Assets_Templates_for_Windows_Phone_Store_apps.zip)
+[Phone 7 Design Guide, pp. 32–35](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=17) · [Microsoft Learn, App bar icon buttons](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff431806(v=vs.105)) · [Phone 8 graphics templates (ZIP)](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/asset_template_PSDs.zip) · [Phone 8.1 graphics templates (ZIP), sheet 6](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/Visual_Assets_Templates_for_Windows_Phone_Store_apps.zip)
 
 Microsoft recommended simple monochrome shapes and familiar symbols. Opening the Application Bar revealed a short label for each button. Commands without a familiar symbol could use a text menu. Silverlight apps used the hardware Back button for navigation. In landscape mode, the bar moved to the side and kept its icons upright. [Application Bar buttons](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff431806(v=vs.105)) · [App bar for Windows Phone](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff431813(v=vs.105))
 
@@ -91,9 +91,9 @@ The REDIST column gives the 32 filenames in Microsoft's 2013 and 2015 redistribu
 
 ## Official sheets and vector source
 
-Both `Icons_PSD` screens show 32 signed characters each. On the Phone 7 sheet, the commands New and Add, Close and Cancel, Sync and Refresh are signed separately. The Phone 8 sheet brings together each pair and features three additional metaphors, Generic Like, Generic Unlike and Microphone. Exclamation and Remove from Favorites are shown on both sheets, while the verified PNG SDK 8.0 set does not have any files with these assignments. The sheets also have examples of calendar, voice mail and other applied signs with text and counters. [Phone 7, sheet 9 of the attached PDF](windows-phone-archive.md#windows-phone-7-package-contents) · [Phone 8, Icons_PSD.pdf](https://github.com/ghuntley/ux-design-for-windows-phone/blob/9f951a29e44013b8cb8208d6e063b94656af7723/ms%20windows%20phone%20templates/Design%20Templates%20for%20Windows%20Phone%208/PDF/Icons_PSD.pdf)
+Each `Icons_PSD` sheet shows 32 labeled icons. The Phone 7 sheet lists New and Add, Close and Cancel, and Sync and Refresh separately. The Phone 8 sheet combines each pair and adds Generic Like, Generic Unlike, and Microphone. Both sheets show Exclamation and Remove from Favorites. The verified SDK 8.0 PNG set has no files for these commands. Both sheets also show how calendar, voice mail, and other icons work with text and counters. [Phone 7, sheet 9 of the attached PDF](windows-phone-archive.md#windows-phone-7-package-contents) · [Phone 8, Icons_PSD.pdf](https://github.com/ghuntley/ux-design-for-windows-phone/blob/9f951a29e44013b8cb8208d6e063b94656af7723/ms%20windows%20phone%20templates/Design%20Templates%20for%20Windows%20Phone%208/PDF/Icons_PSD.pdf)
 
-The `Icons\Vector\basic_shellcommon_vectors.ai` of the SDK 8.0 shows 36 examples on two sheets. In the first 25 common elements with the outline of the button, in the second 11 characters for functions and overflow. Clock, Remove from Favorites and Generic Unlike are available in this vector source. In the standard panel, the circle and menu belong to the panel itself. [Windows Phone SDK 8.0](https://www.microsoft.com/en-us/download/details.aspx?id=35471) · [App bar icon buttons](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff431806(v=vs.105))
+The SDK 8.0 file `Icons\Vector\basic_shellcommon_vectors.ai` shows 36 examples. The first sheet shows 25 common icons with button outlines. The second shows 11 icons for specific functions and overflow. The file includes Clock, Remove from Favorites, and Generic Unlike. The standard Application Bar supplies the circle and menu. [Windows Phone SDK 8.0](https://www.microsoft.com/en-us/download/details.aspx?id=35471) · [App bar icon buttons](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff431806(v=vs.105))
 
 The vector directory comes with a separate `License.rtf` license. It connects icon distribution with package documentation and limits the code distributed to the Windows Phone platform. REDIST for SDK license holders lists the terms of delivery of unchanged icons with Windows Phone applications. [Official ISO SDK 8.0](https://download.microsoft.com/download/9/3/8/938A5074-461F-4E3D-89F4-5CE2F42C1E36/wpsdkv80_enu1.iso) · [Windows Phone icon files in REDIST](https://learn.microsoft.com/en-us/visualstudio/releases/2015/2015-redistribution-vs#microsoft-windows-phone-sdk-80--and-microsoft-windows-phone-sdk-81)
 
