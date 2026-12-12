@@ -11,12 +11,12 @@ const { entry } = Astro.props;
 const { Content } = entry.document;
 const sections = entry.headings.filter(heading => heading.depth === 2).length;
 const examples: Record<string, [string, string]> = {
-  api: ['Browse component examples', '/components/'],
-  'component-audit': ['Browse component examples', '/components/'],
-  components: ['Browse component examples', '/components/'],
-  implementation: ['Explore example apps', '/examples/'],
+  api: ['View components', '/components/'],
+  'component-audit': ['View components', '/components/'],
+  components: ['View components', '/components/'],
+  implementation: ['Example apps', '/examples/'],
   readme: ['Try a tile', componentPath('metro-tile')],
-  flows: ['Try page navigation', componentPath('metro-frame')],
+  flows: ['Try navigation', componentPath('metro-frame')],
   foundations: ['Try a text block', componentPath('metro-text-block')],
   'metro-icons': ['Try an icon', componentPath('metro-icon')],
   'silverlight-controls': ['Try a button', componentPath('metro-button')],
@@ -36,6 +36,23 @@ const example = examples[entry.slug];
 </Docs>
 
 <script>
+  function prepareTable(table: HTMLTableElement) {
+    if (!CSS.supports('content', 'attr(data-label) / ""')) return;
+    const headers = table.tHead?.rows[0]?.cells;
+    const rows = table.tBodies[0]?.rows;
+    if (!headers || headers.length < 3 || !rows?.length || table.querySelector('img')) return;
+
+    // Keep side-by-side measurements, including dimensions such as 71 × 71 (32).
+    const values = table.querySelectorAll('td:not(:first-child)');
+    if (Array.from(values).every(cell => /^\d[\d.× ()]*$/.test(cell.textContent.trim()))) return;
+
+    const labels = Array.from(headers, header => header.textContent.trim());
+    for (const row of rows) {
+      for (let i = 1; i < row.cells.length; i++) row.cells[i].dataset.label = labels[i];
+    }
+    table.classList.add('descriptive');
+  }
+
   document.addEventListener('astro:page-load', () => {
     const article = document.querySelector('.markdown-document');
     if (!article) return;
@@ -62,7 +79,10 @@ const example = examples[entry.slug];
         else target.removeAttribute('tabindex');
       }
     });
-    article.querySelectorAll('table').forEach(table => observer.observe(table));
+    article.querySelectorAll('table').forEach(table => {
+      prepareTable(table);
+      observer.observe(table);
+    });
     document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
   });
 </script>
@@ -79,6 +99,64 @@ const example = examples[entry.slug];
   }
   .reference-links a { display: inline-flex; align-items: center; gap: .5rem; }
   .reference-links .example { margin-left: auto; }
+  :global(main:has(> .reference-links)) {
+    /* At large text sizes, both disclosures above #main can take their own row. */
+    scroll-margin-block-start: 6rem;
+    container-type: inline-size;
+  }
+  @container (width < 36rem) {
+    .reference-links { justify-content: space-between; gap: .5rem; }
+    .reference-links .muted { display: none; }
+    .reference-links .example { margin-left: 0; }
+
+    .markdown-document :global(table:has(th:nth-child(2):last-child)) {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+    }
+    .markdown-document :global(table:not(.descriptive, :has(img)) :is(th, td)) {
+      min-width: 6.5rem;
+      padding: .625rem .5rem;
+    }
+    .markdown-document :global(th:first-child:nth-last-child(2)) { width: 38%; }
+
+    /* Keep the native headers in the accessibility tree. The visual labels have empty alt text. */
+    .markdown-document :global(.descriptive thead) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .markdown-document :global(.descriptive :is(tbody, tr, td)) { display: block; }
+    .markdown-document :global(.descriptive tbody tr) {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .markdown-document :global(.descriptive td) {
+      padding: 0;
+      min-width: 0;
+      border: none;
+    }
+    .markdown-document :global(.descriptive td:first-child) {
+      font-size: 1.125rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .markdown-document :global(.descriptive td:first-child code) {
+      background: transparent;
+      padding: 0;
+      font-size: 1rem;
+    }
+    .markdown-document :global(.descriptive td[data-label]::before) {
+      content: attr(data-label) / "";
+      display: block;
+      margin-top: .625rem;
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+  }
   .markdown-document :global(a code) { background: transparent; padding: 0; }
   .markdown-document :global(.code-block) {
     padding: .25rem;
@@ -121,8 +199,5 @@ const example = examples[entry.slug];
     font-size: .875rem;
     line-height: 1.5rem;
     tab-size: 2;
-  }
-  @media (max-width: 36rem) {
-    .reference-links .example { flex-basis: 100%; }
   }
 </style>
