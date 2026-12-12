@@ -74,6 +74,20 @@ export async function verifyComponentCoverage(browser, base) {
     await iframe.scrollIntoViewIfNeeded();
     return iframe.contentFrame();
   }
+  for (const name of ['date-picker', 'time-picker']) {
+    await page.goto(`${base}/components/${name}/`);
+    const frame = page.locator('.demo iframe');
+    const field = frame.contentFrame().locator(`metro-${name}`);
+    await field.locator('[part~="trigger"]').click();
+    const cancel = field.locator('[part~="cancel"]');
+    await cancel.waitFor();
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('.demo iframe[data-picker-open]');
+      return frame && frame.getBoundingClientRect().bottom <= innerHeight;
+    }, null, { timeout: 5000 });
+    await cancel.click();
+    await cancel.waitFor({ state: 'hidden' });
+  }
   let live = await demo('dialog');
   await live.getByRole('button', { name: 'Review note' }).click();
   await live.getByRole('button', { name: 'Archive', exact: true }).click();

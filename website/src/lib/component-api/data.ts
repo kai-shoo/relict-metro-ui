@@ -15,7 +15,7 @@ const selectionEvents = {
 
 const collectionItems = ['readonly MetroCollectionItem[] | null', 'Supply rows with a unique `value`, a `label` and an optional `disabled` flag. Set to `null` to use direct `metro-list-item` children.'] as const;
 
-const unassignedEmpty = 'Version 0.2.0 leaves this slot unassigned. Show an empty message outside the component.';
+const unassignedEmpty = 'This slot stays unassigned. Show an empty message outside the component.';
 
 const collection = {
   properties: {
@@ -135,7 +135,7 @@ workshop.onclick = () => view.showDetails('bookbinding', workshop);`,
       'cancel-label': ['string', 'Set the text for closing Quick Jump. The default is `Cancel`.', 'cancelLabel'],
       'group-selection': ['boolean', 'When present in `multiple` mode, add a checkbox for each group.', 'groupSelection'],
       'item-height': ['number', 'Set the fixed row height in CSS pixels. The default is 56.', 'itemHeight'],
-      'group-height': ['number', 'Set the fixed group heading height in CSS pixels. The default is 78.', 'groupHeight'],
+      'group-height': ['number', 'Set the heading height in CSS pixels. The default is 78. The current heading stays at the top if the list has room for it and one row.', 'groupHeight'],
       'current-item': ['string', 'Mark the row for the record on display. This key is independent of selection and focus.', 'currentItem'],
     },
     properties: {

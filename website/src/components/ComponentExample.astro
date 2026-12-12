@@ -10,8 +10,11 @@ const { tag, title, code, srcdoc } = Astro.props;
 </Demo>
 
 <style>
-  iframe { display: block; width: 100%; height: 10rem; border: 0; }
-  iframe[data-picker-open] { min-height: 44rem; }
+  iframe { display: block; width: 100%; height: var(--preview-height, 10rem); border: 0; }
+  iframe[data-picker-open] {
+    height: clamp(10rem, 100dvh - var(--bar) - 2.5rem, 44rem);
+    scroll-margin-bottom: 1.25rem;
+  }
   noscript { padding: 1rem; }
   @media (scripting: none) { iframe { display: none; } }
 </style>
@@ -27,7 +30,7 @@ const { tag, title, code, srcdoc } = Astro.props;
       // Let the page finish its own resize observations before changing its layout.
       cancelAnimationFrame(pendingResize);
       pendingResize = requestAnimationFrame(() => {
-        frame.style.height = `${Math.ceil(entry.borderBoxSize[0].blockSize)}px`;
+        frame.style.setProperty('--preview-height', `${Math.ceil(entry.borderBoxSize[0].blockSize)}px`);
       });
     });
     // Sync an existing preview without resetting its form fields or active tab.
@@ -37,9 +40,15 @@ const { tag, title, code, srcdoc } = Astro.props;
     };
     const theme = new MutationObserver(syncTheme);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    // A picker's modal surface does not contribute to the document height.
-    const picker = new MutationObserver(([{ target }]) => {
-      frame.toggleAttribute('data-picker-open', (target as Element).getAttribute('aria-expanded') === 'true');
+    // A picker page fills its frame. Keep the action bar inside the outer viewport.
+    let returnY = 0;
+    const picker = new MutationObserver(changes => {
+      const trigger = changes[changes.length - 1].target as Element;
+      const open = trigger.getAttribute('aria-expanded') === 'true';
+      if (open) returnY = window.scrollY;
+      frame.toggleAttribute('data-picker-open', open);
+      if (open) frame.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      else window.scrollTo({ top: returnY, behavior: 'instant' });
     });
     const fit = () => {
       resize.disconnect();
@@ -50,9 +59,10 @@ const { tag, title, code, srcdoc } = Astro.props;
       const body = frame.contentDocument?.body;
       if (!body?.querySelector('#demo')) return;
       resize.observe(body, { box: 'border-box' });
-      const field = body.querySelector('metro-date-picker, metro-calendar-date-picker, metro-color-picker');
-      const trigger = field?.shadowRoot?.querySelector('[aria-expanded]');
-      if (trigger) picker.observe(trigger, { attributeFilter: ['aria-expanded'] });
+      for (const field of body.querySelectorAll('metro-date-picker, metro-time-picker, metro-calendar-date-picker, metro-recurring-days-picker, metro-color-picker')) {
+        const trigger = field.shadowRoot?.querySelector('[aria-expanded]');
+        if (trigger) picker.observe(trigger, { attributeFilter: ['aria-expanded'] });
+      }
     };
     fit();
     frame.addEventListener('load', fit);

@@ -392,7 +392,7 @@ document.querySelector('#return').onclick = () => trips.back();`,
     slots: {
       default: 'Supply the page body.',
       title: 'Replace the label with a custom title. A heading keeps its level.',
-      commands: 'Place page actions here, such as a `metro-command-bar`.',
+      commands: 'Place a `metro-command-bar` here. With `profile="wp8"`, the page reserves space below the content or on the right for a vertical bar. Set the bar opacity below 1 to overlay the content.',
     },
     parts: ['page', 'heading', 'body'],
   },

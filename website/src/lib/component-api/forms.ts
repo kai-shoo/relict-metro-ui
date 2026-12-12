@@ -113,10 +113,10 @@ const disabledDates = ['readonly string[]', 'Set unavailable dates as `YYYY-MM-D
 const dateTimeAttributes = {
   label,
   description,
-  presentation: ['native | phone', 'Use the browser picker (default) or the phone dialog with scrollable columns.'],
+  presentation: ['native | phone', 'Use the browser picker (default) or a separate phone page with scrollable columns. Browser Back cancels the draft without changing the URL.'],
   locale: ['string', 'Locale for the phone display and column order, such as `en-GB`.'],
   lang: ['string', 'Language of the native field and fallback locale for the phone picker.'],
-  'dialog-label': ['string', 'Phone dialog title. Defaults to the field label or placeholder.', 'dialogLabel'],
+  'dialog-label': ['string', 'Picker page title. Defaults to the field label or placeholder.', 'dialogLabel'],
   'apply-label': ['string', 'Button text to confirm the phone selection. Defaults to `Done`.', 'applyLabel'],
   'cancel-label': pickerActions['cancel-label'],
   autocomplete: ['string', 'Autofill hint for the native field.'],
@@ -125,15 +125,15 @@ const dateTimeAttributes = {
 } as const;
 const dateTimeProperties = {
   defaultValue,
-  pickerOpen: ['boolean', 'True while the phone dialog is open. Read only.'],
+  pickerOpen: ['boolean', 'True while the picker page is open. Read only.'],
   ...formProperties,
 } as const;
 const dateTime = {
   methods: {
     ...formMethods,
     'blur()': 'Remove focus from the native field or phone picker button.',
-    'showPicker()': 'Open the phone dialog or request the native picker from a user action.',
-    'closePicker()': 'Discard the phone draft. Return `true` if the phone dialog was open.',
+    'showPicker()': 'Open the phone page or request the native picker from a user action.',
+    'closePicker()': 'Discard the draft and return to the field. Return `true` if the picker page was open.',
   },
   events: {
     input: 'Fires on native input or when the user applies a changed phone value. Read `value`.',
@@ -342,7 +342,6 @@ search.addEventListener('metro-query', ({ detail: { query, queryId } }) => {
     parts: [...textParts, 'start', 'status', 'results', 'result', 'actions', 'cancel', 'use'],
   },
 
-  // The pinned 0.2.0 release uses a dialog for long lists and multiple selection.
   'list-picker': {
     html: `<metro-list-picker label="Report sections" name="sections" multiple>
   <metro-option value="sales" selected>Sales</metro-option>
@@ -353,11 +352,13 @@ search.addEventListener('metro-query', ({ detail: { query, queryId } }) => {
       label,
       value: ['string', 'Initial key of a direct `metro-option` child. With `multiple`, options marked `selected` take priority. Read `value` for the first selected key or an empty string.'],
       multiple: ['boolean', 'When present, lets the user confirm several choices. The form sends one entry per key.'],
-      'full-screen': ['boolean', 'When present, forces a dialog. A list of up to five options expands inline by default.', 'fullScreen'],
+      'full-screen': ['boolean', 'Open a separate page even for a short list. By default, only single-selection lists with up to five options expand inline.', 'fullScreen'],
       placeholder: ['string', 'Prompt before selection. Defaults to `Choose an option`.'],
-      'dialog-label': ['string', 'Heading for the dialog. Defaults to the field label or `Choose an option`.', 'dialogLabel'],
+      'dialog-label': ['string', 'Picker page heading. Defaults to the field label or `Choose an option`.', 'dialogLabel'],
       lang: ['string', 'Language of the picker text. Supply translated labels separately.'],
       ...choiceAttributes,
+      'apply-label': ['string', 'Button text to confirm multiple selections. Defaults to `Done`.', 'applyLabel'],
+      'back-label': ['string', 'Button text to leave the picker page without applying changes. Defaults to `Back`.', 'backLabel'],
     },
     properties: {
       selectedValues: ['readonly string[]', 'Read all confirmed keys in option order. Set the keys to replace both the selection and any open draft.'],
@@ -370,7 +371,7 @@ search.addEventListener('metro-query', ({ detail: { query, queryId } }) => {
       change: 'Follows `input`. Read `value` for one key or `selectedValues` for all keys.',
     },
     slots: labelSlot,
-    parts: [...choiceParts, 'inline'],
+    parts: ['label', 'trigger', 'value', 'inline', 'page', 'page-heading', 'back', 'list', 'option', 'mark', 'status', 'actions', 'apply', 'cancel'],
   },
 
   option: {

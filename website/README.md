@@ -1,6 +1,6 @@
 # Documentation website
 
-This static Astro site uses `ClientRouter` for navigation and browser history. The examples use **`relict-metro-ui@0.2.0` from npm**.
+This static Astro site uses `ClientRouter` for navigation and browser history. The examples use **`relict-metro-ui@0.3.0` from npm**.
 
 Published at **https://kai-shoo.github.io/relict-metro-ui/**.
 

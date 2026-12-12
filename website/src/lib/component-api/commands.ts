@@ -215,7 +215,9 @@ bar.addEventListener('metro-command', ({ detail }) => {
       label: ['string', 'Names the command group. Defaults to `Commands`.'],
       'more-label': moreLabel,
       open: ['boolean', 'When present, the bar is expanded. Read `open` for the current state.'],
-      mode: ['default | compact | minimal', 'Controls the closed horizontal bar. Use `default` for full height, `compact` for less height or `minimal` for the menu button alone.'],
+      profile: ['standard | wp8', 'The default `standard` profile adapts to the available space. Use `wp8` for up to four primary commands with icons. Set `placement: "secondary"` for menu items.'],
+      mode: ['default | compact | minimal | minimized', 'Controls the closed horizontal bar. The standard profile supports `default`, `compact` and `minimal`. Use `minimized` to show only the menu button in the WP8 profile.'],
+      opacity: ['number', 'WP8 background opacity from 0 to 1. The default is 1. Below 1, the bar overlays the content of its parent `metro-page`.'],
       orientation: ['horizontal | vertical', 'Arranges commands in a row by default. Use `vertical` for a column.'],
       'hide-secondary': ['boolean', 'When present, omits commands with secondary placement.', 'hideSecondary'],
       'fixed-overflow': ['boolean', 'When present, keeps the primary limit at four regardless of available space.', 'fixedOverflow'],
@@ -323,6 +325,8 @@ menu.addEventListener('metro-command', ({ detail }) => {
 });`,
     attributes: {
       for: ['string', 'Sets the target ID in the same document or shadow root.', 'htmlFor'],
+      'system-tray-visible': ['boolean', 'In landscape, reserve the left edge for the System Tray.', 'systemTrayVisible'],
+      'application-bar-visible': ['boolean', 'In landscape, reserve the right edge for the Application Bar.', 'applicationBarVisible'],
       ...flyoutAttributes,
     },
     properties: {
@@ -332,7 +336,8 @@ menu.addEventListener('metro-command', ({ detail }) => {
     },
     methods: {
       ...flyoutMethods,
-      'show(anchor?)': 'Opens beside the anchor. Without an anchor, uses the menu target or the focused element.',
+      'show(anchor?)': 'Open across the page in portrait or opposite the anchor in landscape. The anchor defaults to the menu target or the focused element.',
+      'showAt(anchor, { x, y })': 'Use the pointer position to place the menu. Focus returns to the anchor on close.',
     },
     events: { 'metro-command': commandEvent, 'metro-close': closeEvent },
     parts: menuParts,
