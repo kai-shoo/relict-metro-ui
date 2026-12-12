@@ -1,112 +1,170 @@
 # Design foundations and visual rules
 
-[Table of contents](../README.md) · [Components](components.md) · [Scripts](flows.md) · [Primary sources](sources.md)
+[Table of contents](../README.md) · [Component patterns](components.md) · [Interaction patterns](flows.md) · [Primary sources](sources.md)
+
+Relict Metro UI follows the system light or dark theme and uses Cobalt (`#0050ef`) by default. To theme a group of components, set CSS custom properties on their container.
+
+Place [the browser module `metro-ui.js`](../README.md#plain-html) next to your HTML file. Serve the page over HTTP. In this example, the switch inherits the dark theme and shows the accent color when it is on.
+
+```html
+<script type="module" src="./metro-ui.js"></script>
+<style>
+  .mail {
+    --metro-color-scheme: dark;
+    --metro-accent: #b61861;
+    background: #000;
+    padding: 1rem;
+  }
+</style>
+
+<div class="mail">
+  <metro-text-block variant="title2" level="2">Mail</metro-text-block>
+  <metro-toggle-switch checked>Notifications</metro-toggle-switch>
+</div>
+```
+
+To set the theme on one component, add `data-metro-theme="light"` or `data-metro-theme="dark"` to its tag. Check the text, focus indicator, and selected state against the background in both themes.
+
+[Theme and CSS parts](../README.md#theme-and-css-parts) · [Typography and layout API](api.md#typography-and-layout) · [Appearance example](../examples/appearance/)
 
 ## Principles by generation
 
-In the pre-release guide Windows Phone 7 is the starting point is the graphics of urban navigation. The size and position of the words set the order of reading, the space separates the groups, and the cropped edge of the horizontal composition invites to the next movement. The five principles of the guide cover a clear and fast interface, priority of content, consistency with the device, meaningful movement and personal living state. At the application level, this is recognized by large headers, a minimum of permanent binding, system-wide Back, and variable tiles. [Windows Phone 7 UI Design and Interaction Guide 8–17](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=5)
+Use these checks when you review a screen. Start with a task the user can complete, then try it again with a different input device.
 
-Before describing the appearance of the guide Windows Phone 7 sets three directions for the tasks of the application. **Personal** is about personal choices and choices. **Relevant** stands for the actual context of people and places. **Connected** refers to accessing your data and connections. At the script level, you can see this when the tile opens the saved purpose, and the review shows what is important for the current context. [Windows Phone 7 Philosophy, pp. 8–9](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=5)
-
-In the introduction to Windows Phone 8.1, Microsoft reconnects the visual language with the simplicity of Swiss typography and navigational transport graphics. Moving helps to understand what part of the application the user was in and how he got there. In Hub, this is expressed in the consistent shifting of the background, the general header and sections. [Introduction to the Phone 8.1 Design Library](https://web.archive.org/web/20140410153319id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn642029.aspx) · [Original Phone Hub Guide](https://web.archive.org/web/20140408233046id_/http://msdn.microsoft.com/en-us/library/windowsphone/design/dn596112.aspx)
-
-The Dev Center Phone 8 features five stages. The concept sets the main task, the structure distributes the content across the screens, the interaction determines transitions and reactions, the visual stage refines the grid, typography and design, and the prototype allows you to check everything together. In the Audible example published, the Hub gives the entrances to the library, the store, and the statistics, and the specific task goes deeper. For the library, this provides a way to test the component in the task with a real transition and a return state. [Process at Dev Center](https://web.archive.org/web/20130127123808id_/http://dev.windowsphone.com:80/en-us/design/process) · [App design process for Windows Phone](https://web.archive.org/web/20121105014709id_/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh202873(v=vs.105).aspx)
-
-In a Microsoft template for a brief design brief, the team articulates the audience, purpose, and core value of the product, then explains which solutions support it and what tone is needed. For a library example, these fields clarify why a particular scenario is chosen and how it works. [Design Brief Template](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/Design_Brief_Template.docx)
-
-The Phone 8.1 guide first describes the tasks and their priorities, then sketches the basic and temporal states. The app map shows the hierarchy of screens. The map of an individual task shows the sequence of actions, for example, from the search to the result card. To test the prototype, Microsoft offers to observe how a person understands the task and passes it on their own. [App conceptualization](https://web.archive.org/web/20140618190015id_/http://msdn.microsoft.com/en-us/library/windowsphone/design/dn596096.aspx) · [Design the best app you can](https://web.archive.org/web/20140618112350id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn596108.aspx)
-
-In the **Defining vision** desktop manual, the main benefit of the application is formulated in one sentence. This wording checks what tasks will be included in the prototype and where the capabilities of the platform help. For example, a shared travel scenario involves adding seats, discussing the route, and sending an invitation. For each task, describe the sequence of actions before selecting controls. [Defining vision](https://web.archive.org/web/20140410154330id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/hh465427.aspx)
-
-Dev Center Phone 8 and Windows Store 8.1 share five common principles. Attention to detail extends to grid, typography and accessibility. A quick, smooth response supports continuous touch. The digital environment allows live data and typography to change the view. Concentration leaves the elements needed for the task on the screen. Integration uses common platform contracts and allows applications to work together. [Principles at Dev Center](https://web.archive.org/web/20130111181057id_/http://dev.windowsphone.com:80/en-us/design/Principles) · [Windows 8.1 UX guidelines, pp. 7–10](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=7)
-
-Modern Windows Design lays out the practice by color, typography, navigation, commands, layout, geometry, layers, and movement. Windows 11 describes its own materials and approach to layering. It is useful for the library to borrow systematic work with themes, focus and adaptability and leave the visual palette of the mobile Metro as a separate profile. [Windows Design guidelines](https://learn.microsoft.com/en-us/windows/apps/design/guidelines-overview) · [Commanding basics](https://learn.microsoft.com/en-us/windows/apps/design/basics/commanding-basics)
-
-| Observable principle | What to check on the screen |
+| Principle | What to check |
 | --- | --- |
-| Contents in the centre | On the first screen, it's clear what's open and what action is appropriate right now. Text and data occupy the center area, secondary commands are available through the menu. |
-| Space as a guide | Headings and adjacent sections give an idea of the structure, and the margins within the group are smaller than between groups. |
-| Direct control | When touched, feedback appears, when captured dragging, the visible surface follows the finger. |
-| Movement connects states | The transition has a source and a destination. The beginning, the completion and the interruption leave a distinct state. |
-| Personalization | Theme, accent, fixed assignments, and meaningful updates are saved regardless of the specific screen. |
-| Agreed return | Before opening the parts, you can predict where Back will lead. The transition state is confirmed after the explicit operation is completed. |
+| Content first | Show what is open and what the user can do next. Give text and data the most space. Put secondary commands in a menu. |
+| Spacing | Use headings to identify sections. Leave more space between groups than between items in a group. |
+| Direct manipulation | Show feedback on contact. Once the control captures a drag, move the surface with the finger. |
+| Motion | Show where a transition starts and ends. Keep the current state clear even if the user interrupts the transition. |
+| Personalization | Keep the theme, accent, pinned destinations, and relevant updates consistent across screens. |
+| Predictable return | Make the destination of Back clear before the user opens a detail view. Commit the navigation state when the operation completes. |
 
-In the early design of Windows 10, Microsoft attributed navigation choices to the availability of a specific action. In the Photos project, frequent switching between the collection and the albums on the phone was left available via swipe. In Outlook, the team took into account the depth of the account and folder structure and feedback about the commands in the bottom panel. For a future library, it's the difference between a destination model and a control that suits a particular screen shape and input method. [Windows 10 Design](https://blogs.windows.com/windowsexperience/2015/04/29/windows-10-design-getting-the-balance-right/)
+**Windows Phone 7.** The pre-release guide drew on signs in public spaces. Text size and position guide the eye. Space separates groups. A cropped edge suggests more content to the side. The five principles called for speed and clarity, a focus on content, consistency with the device, purposeful motion, and live updates that reflect the user’s choices. Apps used large headings, few permanent controls, the system Back button, and tiles that could update. [Windows Phone 7 UI Design and Interaction Guide 8–17](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=5)
+
+The guide also set three goals for app tasks. **Personal** reflects the user's choices. **Relevant** takes account of people and places in the current context. **Connected** gives users access to their data and contacts. For example, a tile can open a saved destination, while an overview shows what matters now. [Windows Phone 7 Philosophy, pp. 8–9](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=5)
+
+**Windows Phone 8.** The Dev Center described five stages. Define the main task in the concept. Organize content across screens. Specify transitions and feedback. Refine the grid, typography, and colors. Test them together in a prototype. In the Audible example, the Hub led to the library, store, and statistics. Users opened a section to complete a specific task. Test each component in a similar flow, including the return trip. [Process at Dev Center](https://web.archive.org/web/20130127123808id_/http://dev.windowsphone.com:80/en-us/design/process) · [App design process for Windows Phone](https://web.archive.org/web/20121105014709id_/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh202873(v=vs.105).aspx)
+
+Microsoft's design brief template asks teams to identify the audience, purpose, and main benefit of the product. It also asks which design choices support that benefit and what tone to use. Use these questions to choose a realistic example for a component. [Design Brief Template](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/Design_Brief_Template.docx)
+
+**Windows Phone 8.1.** Microsoft traced the visual language to Swiss typography and transit signs. Motion helps users see where they are and how they got there. In a Hub, the background, shared header, and sections move together at different speeds. [Introduction to the Phone 8.1 Design Library](https://web.archive.org/web/20140410153319id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn642029.aspx) · [Original Phone Hub Guide](https://web.archive.org/web/20140408233046id_/http://msdn.microsoft.com/en-us/library/windowsphone/design/dn596112.aspx)
+
+The Phone 8.1 guide recommends that you rank tasks and sketch both steady and temporary states. Use an app map to show the screen hierarchy. Use a task map to trace one sequence, such as a search that ends on a result card. Watch someone try the prototype without help. [App conceptualization](https://web.archive.org/web/20140618190015id_/http://msdn.microsoft.com/en-us/library/windowsphone/design/dn596096.aspx) · [Design the best app you can](https://web.archive.org/web/20140618112350id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn596108.aspx)
+
+**Windows Store and desktop apps.** The desktop guide **Defining vision** asks you to state the main benefit of the app in one sentence. Use it to choose tasks for the prototype and identify useful platform features. For example, people who plan a trip together might add seats, discuss a route, and send an invitation. Write down the steps for each task before you select controls. [Defining vision](https://web.archive.org/web/20140410154330id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/hh465427.aspx)
+
+The Windows Phone 8 Dev Center and Windows Store 8.1 shared five principles. Pay attention to the grid, type, and accessibility. Respond quickly and smoothly to continuous touch. Use live data and typography to update the view. Keep only the controls the task needs on screen. Use platform contracts so apps can work together. [Principles at Dev Center](https://web.archive.org/web/20130111181057id_/http://dev.windowsphone.com:80/en-us/design/Principles) · [Windows 8.1 UX guidelines, pp. 7–10](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=7)
+
+**Windows 10 and 11.** In early Windows 10 designs, the Photos team kept swipe navigation on phones because users often switched between the collection and albums. The Outlook team considered the depth of the account and folder hierarchy and feedback on commands in the bottom bar. Define destinations first. Then choose a control that fits the screen and input method. [Windows 10 Design](https://blogs.windows.com/windowsexperience/2015/04/29/windows-10-design-getting-the-balance-right/)
+
+Modern Windows Design covers color, typography, navigation, commands, layout, geometry, layers, and motion. Windows 11 has its own materials and layering rules. Apply its guidance on themes, focus, and adaptive layouts while keeping the mobile Metro palette distinct. [Windows Design guidelines](https://learn.microsoft.com/en-us/windows/apps/design/guidelines-overview) · [Commanding basics](https://learn.microsoft.com/en-us/windows/apps/design/basics/commanding-basics)
 
 ## Typography and text
 
-Segoe WP is the Windows Phone 7 system typeface. The early guidance separates the app identifier, page title, section headings, body text, and secondary information. In a wide layout, the container title, section headings, and content form distinct visual levels. A Phone 7 page title shows context and stays in place when present. Modern Windows uses Segoe UI Variable. [Fonts, Page Title and Panorama](sources.md#2010-pdf-page-map) · [Typography in Windows](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography)
+**Library contract.** Choose a text role before you set the font. The roles are `Display`, `PageTitle`, `SectionTitle`, `ItemTitle`, `Body`, `Caption`, and `CommandLabel`. Specify the font family, size, line spacing, and weight for each role. Check that the font stack covers Cyrillic, digits, and all other scripts your app needs.
 
-**Library contract.** The semantic roles of text are `Display`, `PageTitle`, `SectionTitle`, `ItemTitle`, `Body`, `Caption`, and `CommandLabel`. The theme profile specifies the headset, size, line spacing, and outline for each role. The system stack and its spare headsets should have Cyrillic, numbers and the necessary writing. Team icons have an independent destination line. Labels describe action through short verbs and take into account declination, plurality, and locale formatting of dates.
+On `metro-text-block`, use `variant` for appearance and `level` for the heading level. For example, the Mail heading above uses `variant="title2"` and `level="2"`. Set `--metro-font` to change the font stack. By default, the library tries Segoe WP, Segoe UI, `system-ui`, then `sans-serif`.
+
+Let a large heading extend past the edge only when it signals that the content continues. Keep the full section name available to assistive technology. At larger text sizes, let titles and commands wrap, give them more space, or provide access to the full text. Choose capitalization by role and language. Test the available width with real translations.
+
+Windows Phone 7 used Segoe WP. The guide distinguished the app name, page title, section headings, body text, and secondary information. A page title stayed in place to give context. Wide layouts used distinct levels for the container title, section headings, and content. Modern Windows uses Segoe UI Variable. [Fonts, Page Title and Panorama](sources.md#2010-pdf-page-map) · [Typography in Windows](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography)
 
 ### Silverlight SDK text sizes and styles
 
-| SDK resource | Value in XAML units |
-| --- | --- |
-| `PhoneFontSizeSmall` | 18,667 |
+Use the Silverlight sizes below to compare proportions. These values are in XAML units. The web components use relative sizes that scale with the root font size.
+
+| SDK resource | Size (XAML units) |
+| --- | ---: |
+| `PhoneFontSizeSmall` | 18.667 |
 | `PhoneFontSizeNormal` | 20 |
-| `PhoneFontSizeMedium` | 22,667 |
-| `PhoneFontSizeMediumLarge` | 25,333 |
+| `PhoneFontSizeMedium` | 22.667 |
+| `PhoneFontSizeMediumLarge` | 25.333 |
 | `PhoneFontSizeLarge` | 32 |
-| `PhoneFontSizeExtraLarge` | 42,667 |
+| `PhoneFontSizeExtraLarge` | 42.667 |
 | `PhoneFontSizeExtraExtraLarge` | 72 |
-| `PhoneFontSizeHuge` | 186,667 |
+| `PhoneFontSizeHuge` | 186.667 |
 
-The base text uses Segoe WP size 20 and `PhoneForegroundBrush`. The `PhoneTextTitle1Style`, `PhoneTextTitle2Style` and `PhoneTextTitle3Style` use the Segoe WP Semilight sizes 72, 32 and 22.667, respectively. The `PhoneTextGroupHeaderStyle` also uses a size 32 Semilight. The library can take these proportions as a basis and choose values for the density and scale of the text of the target environment. The Phone 7 guide specifically stipulated Segoe WP distribution, so the profile can use a headset installed or a compatible replacement. [SDK Resource Directory](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769552(v=vs.105)) · [Hyde Phone 7, page 40](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=21)
+The base style uses Segoe WP at size 20 with `PhoneForegroundBrush`. The three title styles use Segoe WP Semilight. `PhoneTextTitle1Style` uses 72, `PhoneTextTitle2Style` uses 32, and `PhoneTextTitle3Style` uses 22.667. `PhoneTextGroupHeaderStyle` uses Semilight at 32 with a subtler brush. Adjust the proportions for display density and text scaling. The Phone 7 guide specifies distribution terms for Segoe WP. Use an installed copy or a compatible substitute. [SDK Resource Directory](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769552(v=vs.105)) · [Phone 7 guide, page 40](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=21)
 
-For plain text, `PhoneTextBlockBase` sets a horizontal indentation 12. Short styles in the table inherit this indentation. The dictionary defines the size and font of these styles. Line spacing allows text engine. [SDK 8.0 Dictionary](sources.md#extracted-windows-phone-sdk-80-resources)
+The styles below inherit a horizontal margin of 12 from `PhoneTextBlockBase`. The SDK 8.0 dictionary sets the font and size. The text engine determines line spacing. [SDK 8.0 Dictionary](sources.md#extracted-windows-phone-sdk-80-resources)
 
-| Role or style of XAML | Description · size | Brush |
-| --- | --- | --- |
-| `PhoneTextNormalStyle` | Regular · 20 | `PhoneForegroundBrush` |
-| `PhoneTextSubtleStyle` | Regular · 20 | `PhoneSubtleBrush` |
-| `PhoneTextSmallStyle` | Regular · 18,667 | `PhoneSubtleBrush` |
-| `PhoneTextTitle1Style` | Semilight · 72 | `PhoneForegroundBrush` |
-| `PhoneTextTitle2Style`, `PhoneTextLargeStyle` | Semilight · 32 | `PhoneForegroundBrush` |
-| `PhoneTextTitle3Style` | Semilight · 22,667 | `PhoneForegroundBrush` |
-| `PhoneTextExtraLargeStyle` | Semilight · 42,667 | `PhoneForegroundBrush` |
-| `PhoneTextGroupHeaderStyle` | Semilight · 32 | `PhoneSubtleBrush` |
-| `PhoneTextContrastStyle` | Semibold · 20 | `PhoneContrastForegroundBrush` |
-| `PhoneTextAccentStyle` | Semibold · 20 | `PhoneAccentBrush` |
-| `PhoneTextHugeStyle` | Light · 186,667 | `PhoneForegroundBrush` |
+| XAML style | Weight | Size (XAML units) | Brush |
+| --- | --- | ---: | --- |
+| `PhoneTextNormalStyle` | Regular | 20 | `PhoneForegroundBrush` |
+| `PhoneTextSubtleStyle` | Regular | 20 | `PhoneSubtleBrush` |
+| `PhoneTextSmallStyle` | Regular | 18.667 | `PhoneSubtleBrush` |
+| `PhoneTextTitle1Style` | Semilight | 72 | `PhoneForegroundBrush` |
+| `PhoneTextTitle2Style`, `PhoneTextLargeStyle` | Semilight | 32 | `PhoneForegroundBrush` |
+| `PhoneTextTitle3Style` | Semilight | 22.667 | `PhoneForegroundBrush` |
+| `PhoneTextExtraLargeStyle` | Semilight | 42.667 | `PhoneForegroundBrush` |
+| `PhoneTextGroupHeaderStyle` | Semilight | 32 | `PhoneSubtleBrush` |
+| `PhoneTextContrastStyle` | Semibold | 20 | `PhoneContrastForegroundBrush` |
+| `PhoneTextAccentStyle` | Semibold | 20 | `PhoneAccentBrush` |
+| `PhoneTextHugeStyle` | Light | 186.667 | `PhoneForegroundBrush` |
 
 Each of the six Segoe WP faces in the original Phone 7 package has an OpenType weight. The weights are 200 (Light), 300 (Semilight), 400 (Regular), 600 (Semibold), 700 (Bold), and 800 (Black). All six cover the Russian alphabet, including U+0401 and U+0451. Each uses 2048 units per em. In the `hhea` metrics, ascent is 2210, descent is −514, and line gap is 0. The control template and layout algorithm determine the line height. [Composition, source and license of Font.zip](windows-phone-archive.md#windows-phone-7-package-contents)
 
-A large header can only go beyond the physical edge in a container, where it is part of a visual continuity. The full name of the section remains available semantically. Page titles and commands with a large text scale provide for the transfer, extension of the area or access to the full text. The register is selected by role and language. The margin of width for translation is checked on real lines.
-
 ### Interface tone
 
-In the Microsoft library, the **Voice for Windows Phone** article describes the tone of the written text. She suggests speaking naturally, taking into account what task a person is in, and using language that retains meaning when translating. In the library, a short command name indicates the action, an error message reports the result and the next step available, and the full accessible name is saved when visually abbreviated. [Voice for Windows Phone 8](https://learn.microsoft.com/en-us/previous-versions/windows/apps/jj662928(v=vs.105)) · [Voice in Phone 8.1 Documentation](https://web.archive.org/web/20140618162025id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn596125.aspx)
+Use short verbs for commands. Give each command icon an accessible name that describes its purpose. If you shorten a visible label, keep the full accessible name. In an error message, say what happened and what the user can do next.
+
+Microsoft's **Voice for Windows Phone** recommends natural language that fits the task and keeps its meaning in translation. Allow for inflected words, plural forms, and local date formats. [Voice for Windows Phone 8](https://learn.microsoft.com/en-us/previous-versions/windows/apps/jj662928(v=vs.105)) · [Voice in Phone 8.1 Documentation](https://web.archive.org/web/20140618162025id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn596125.aspx)
 
 ## Layout, themes, and accent colors
 
-In the Phone Store apps, the system theme set a light or dark background and user accent. Standard controls inherit colors automatically. The operator or manufacturer could add their accent, so the application logic must work with any value from the system. The library's historic profile stores color roles separate from sizes and typography and checks for highlighting on both backgrounds. [Theme design decisions for Windows Phone](https://web.archive.org/web/20140408233050id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn596122.aspx)
+**Library contract.** Keep color roles separate from spacing and typography. Use the accent as a color value. Assign a separate role to each state so its meaning stays clear when the accent changes.
 
-The Phone 7 also has a light and dark background and a custom accent. The guide describes the platform’s color theme change and separate portrait/landscape scenarios. His examples in physical pixels belong to devices of that generation. In WinUI, the adaptation comes from the effective window size. The list/details pattern uses the width of the available area, and the change of orientation leaves the open object the same. [Units, orientation and themes in the Phone 7 Guide](sources.md#2010-pdf-page-map) · [Windows Adaptive Points](https://learn.microsoft.com/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design) · [List/details](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/list-details)
-
-In Store apps guide 8.1, the minimum width of a phone profile is 384 effective px in the portrait and 640 in the landscape. For the desktop profile, 500 px is indicated by default and 320 px with explicit support. At the minimum width, commands, overlays, navigation, and main content are still being checked. These values set reference dimensions for the historical profile. [Guidelines for supporting multiple screen sizes](https://web.archive.org/web/20140714071743/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465349.aspx)
-
-With the Phone 8, the manufacturer or carrier could add their own accent color. Therefore, in the project contract, the color of the topic is represented by the value, and the meaning of the state sets a separate role. The sizes and typography have their own tokens, though the colors changed when the theme changed in Silverlight. [Theme design decisions for Windows Phone](https://web.archive.org/web/20121103210213/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh202878(v=vs.105).aspx)
-
-**Library contract.** The table specifies minimum sets of tokens.
-
-| Set. | rolely |
+| Token group | Minimum design roles and settings |
 | --- | --- |
-| Surfaces. | `canvas`, `surface`, `overlay`, `scrim`, `divider` |
+| Surfaces | `canvas`, `surface`, `overlay`, `scrim`, `divider` |
 | Text and emphasis | `textPrimary`, `textSecondary`, `textDisabled`, `accent`, `onAccent`, `focus` |
-| Conditions | `selection`, `hover`, `pressed`, `error`, `warning`, `success`, `info` |
-| Composite | Edge receding, intervals within the row and between sections, minimum activation area, panel height and safe indentations |
-| Movement | Short response time, layer entry and page transition, curves and inertia parameters. Separate representation for reduced movement |
+| States | `selection`, `hover`, `pressed`, `error`, `warning`, `success`, `info` |
+| Layout | Page margins, gaps within rows and between sections, minimum target size, panel height, and safe area insets |
+| Motion | Durations for feedback, layer entry, and page transitions, easing curves, inertia, and reduced motion settings |
 
-The role of `onAccent` is allowed for a specific background. The selected element differs in shape, marker or label even when monochrome display. The focus state remains distinguishable over the selected and pressed element. For long lists, the grid is set by a string, for details by content fields. A fixed panel has space in the geometry of the page or an explicitly declared overlay mode. The overlay layer has rules for the visibility of the last item in the list and focus fields when the keyboard is open. [XAML theme resources](https://learn.microsoft.com/en-us/windows/uwp/design/controls-and-patterns/xaml-theme-resources) · [Color in Windows](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/color) · [Layout overview](https://learn.microsoft.com/en-us/windows/apps/design/layout/)
+Use the [CSS custom properties](../README.md#theme-and-css-parts) to apply these roles. For example, `--metro-accent` sets the accent color. Use `--metro-on-accent` for content on that color and `--metro-accent-text` for accent text on the page.
 
-In WinUI, `{ThemeResource}` allows the key when you download XAML and again when you change the theme. It is also used in an active visual state to update, for example, the focus brush when a contrasting theme is included. The dictionaries `Light`, `Dark` and `HighContrast` give values for the same roles. For a contrasting theme, brushes take custom system colors, including button background and text color. [ThemeResource Extension](https://learn.microsoft.com/en-us/windows/apps/develop/platform/xaml/themeresource-markup-extension) · [Contrast themes](https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes)
+- Check `onAccent` against the specific background. Test both light and dark themes.
+- Show selection with a shape, marker, or label that works in monochrome. Keep focus visible on selected and pressed controls.
+- Align long lists by row and detail views by content field.
+- Reserve space for a fixed panel or make it an explicit overlay. Keep the last list item and focused fields visible when the keyboard opens.
 
-In WinUI, the `AdaptiveTrigger` applies the visual state to the minimum width or height of the window in effective pixels. When both minimums are specified, both conditions must be met. In a library, thresholds depend on how much space the content needs. The nested component calculates its placement on the area available to it. When changing the layout, the selected keys and history are saved, and the focus is translated to the nearest visible counterpart if its former element is hidden. [Responsive layouts](https://learn.microsoft.com/en-us/windows/apps/develop/ui/layouts-with-xaml) · [AdaptiveTrigger](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.adaptivetrigger)
+[XAML theme resources](https://learn.microsoft.com/en-us/windows/uwp/design/controls-and-patterns/xaml-theme-resources) · [Color in Windows](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/color) · [Layout overview](https://learn.microsoft.com/en-us/windows/apps/design/layout/)
+
+**Windows Phone.** Phone 7 offered light and dark backgrounds and a user accent. Its guide covered theme changes and separate portrait and landscape layouts. Its physical pixel examples apply to devices of that generation. In WinUI, use the effective window size. A list/details view adapts to the available width. Keep the same item open when the orientation changes. [Units, orientation and themes in the Phone 7 Guide](sources.md#2010-pdf-page-map) · [Windows Adaptive Points](https://learn.microsoft.com/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design) · [List/details](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/list-details)
+
+In Phone 8 Silverlight, a theme change updated the colors. A carrier or manufacturer could supply a custom accent. Accept any accent value the system supplies. [Theme design decisions for Windows Phone](https://web.archive.org/web/20121103210213/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh202878(v=vs.105).aspx)
+
+In Phone Store apps, standard controls inherited the light or dark background and the user's accent from the system. The accent could also come from a carrier or manufacturer. [Theme design decisions for Windows Phone](https://web.archive.org/web/20140408233050id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn596122.aspx)
+
+The Windows Store apps 8.1 guide specified these minimum widths for its profiles. Check the main content, commands, overlays, and navigation at the minimum width. [Guidelines for supporting multiple screen sizes](https://web.archive.org/web/20140714071743/http://msdn.microsoft.com/en-us/library/windowsphone/design/hh465349.aspx)
+
+| Historical profile | Minimum width |
+| --- | ---: |
+| Phone, portrait | 384 effective px |
+| Phone, landscape | 640 effective px |
+| Desktop, default | 500 px |
+| Desktop, with explicit support for narrow windows | 320 px |
+
+**WinUI.** `{ThemeResource}` resolves a key when XAML loads and again when the theme changes. It also updates resources in an active visual state, such as a focus brush when the user turns on a contrast theme. The `Light`, `Dark`, and `HighContrast` dictionaries supply values for the same roles. Contrast themes use the user's system colors for brushes such as button background and text. [ThemeResource Extension](https://learn.microsoft.com/en-us/windows/apps/develop/platform/xaml/themeresource-markup-extension) · [Contrast themes](https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes)
+
+`AdaptiveTrigger` activates a visual state when the window reaches a minimum width or height in effective pixels. If you specify both, the window must meet both conditions. Choose breakpoints that fit the content. Lay out nested components within the space they receive. Preserve selected keys and navigation history across layout changes. If a change hides the focused element, move focus to its nearest visible equivalent. [Responsive layouts](https://learn.microsoft.com/en-us/windows/apps/develop/ui/layouts-with-xaml) · [AdaptiveTrigger](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.adaptivetrigger)
 
 ### Phone 8 Silverlight geometry and theme resources
 
-The SDK defines `PhoneMargin` with a value of 12, `PhoneHorizontalMargin` with a value of `12, 0`, and `PhoneVerticalMargin` with a value of `0, 12`. The thickness of the frame and stroke is 3. `PhoneTouchTargetOverhang` is 12, and `PhoneTouchTargetLargeOverhang` is set by `12, 20`. These values refer to the pattern and complement the physical size rules of the touch target. `PhoneForegroundBrush` and `PhoneBackgroundBrush` serve as the primary foreground and background brushes, `PhoneDisabledBrush` and `PhoneSubtleBrush` as secondary state brushes, and `PhoneChromeBrush` coordinates color with the Application Bar. For TextBox, cursor brushes, selection and editing state are separately set. The Silverlight example reads a theme from `PhoneDarkThemeVisibility` and an accent from `PhoneAccentColor`. [Theme resources for Windows Phone](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769552(v=vs.105)) · [How to apply theme resources for Windows Phone](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769545(v=vs.105))
+The Phone 8 SDK defines these values in XAML units. In a pair, the first value applies horizontally and the second applies vertically. Use these template measurements together with the physical [touch target guidelines](#input-and-feedback).
+
+| SDK resource | Value | Applies to |
+| --- | ---: | --- |
+| `PhoneMargin` | 12 | All sides |
+| `PhoneHorizontalMargin` | `12, 0` | Left and right |
+| `PhoneVerticalMargin` | `0, 12` | Top and bottom |
+| `PhoneBorderThickness`, `PhoneStrokeThickness` | 3 | Borders and strokes |
+| `PhoneTouchTargetOverhang` | 12 | All sides of a touch target |
+| `PhoneTouchTargetLargeOverhang` | `12, 20` | 12 on each side, 20 at the top and bottom |
+
+Use `PhoneForegroundBrush` and `PhoneBackgroundBrush` for the main foreground and background. `PhoneDisabledBrush` and `PhoneSubtleBrush` cover disabled and secondary content. `PhoneChromeBrush` matches the Application Bar. TextBox uses separate brushes for the caret, selection, and editing state. The Silverlight example reads the theme from `PhoneDarkThemeVisibility` and the accent from `PhoneAccentColor`. [Theme resources for Windows Phone](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769552(v=vs.105)) · [How to apply theme resources for Windows Phone](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769545(v=vs.105))
 
 | Screen in Phone 8 Update 3 | Physical pixels | Area after scaling | `ScaleFactor` |
 | --- | --- | --- | --- |
@@ -115,45 +173,47 @@ The SDK defines `PhoneMargin` with a value of 12, `PhoneHorizontalMargin` with a
 | 720p | 720 × 1280 | 480 × 853 | 150 |
 | 1080p | 1080 × 1920 | 480 × 853 | 150 |
 
-At 1080p, the `ScaleFactor` value is available to the application as 150, and the system uses a factor of 2.25. In Microsoft’s example, the `Grid` has the height strings `Auto` and `*`. The app uses an additional 53 units in height on 16:9 displays, keeping the overall width. Layouts are checked on both aspect ratios, and graphics on each size for which a separate file is provided. [Multi-resolution apps for Windows Phone 8](https://learn.microsoft.com/en-us/previous-versions/windows/apps/jj206974(v=vs.105))
+On a 1080p screen, the app reads a `ScaleFactor` of 150, but the system scales by 2.25. Microsoft's `Grid` example uses `Auto` and `*` for row heights. On a 16:9 screen, the app gains 53 units of height at the same width. Test both aspect ratios. Check the graphics at each size that has a separate asset. [Multi-resolution apps for Windows Phone 8](https://learn.microsoft.com/en-us/previous-versions/windows/apps/jj206974(v=vs.105))
 
 ### Light and Dark color roles in SDK 8.0
 
-The values are taken from the original design dictionaries `Dark\ThemeResources.xaml` and `Light\ThemeResources.xaml` of the SDK 8.0 package. The color format is `#AARRGGBB`. For example, `#DE000000` in a light theme sets a black color with the alpha `DE`. The final look of the translucent brush depends on the substrate. [Checking the package and the path to files](sources.md#extracted-windows-phone-sdk-80-resources)
+These values come from the SDK 8.0 design dictionaries `Dark\ThemeResources.xaml` and `Light\ThemeResources.xaml`. Colors use `#AARRGGBB`. For example, `#DE000000` in the light theme means black with an alpha value of `DE`. The background affects the final color of a translucent brush. [Checking the package and the path to files](sources.md#extracted-windows-phone-sdk-80-resources)
 
-| Colour key | Dark | Light | Application |
+| Color key | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `PhoneBackgroundColor` | `#FF000000` | `#FFFFFFFF` | von |
-| `PhoneForegroundColor` | `#FFFFFFFF` | `#DE000000` | Main text and framework |
-| `PhoneContrastBackgroundColor` | `#FFFFFFFF` | `#DE000000` | Contrast substrate |
-| `PhoneContrastForegroundColor` | `#FF000000` | `#FFFFFFFF` | Text of contrast substrate |
-| `PhoneDisabledColor` | `#66FFFFFF` | `#4D000000` | Disabled text and boundaries |
+| `PhoneBackgroundColor` | `#FF000000` | `#FFFFFFFF` | Background |
+| `PhoneForegroundColor` | `#FFFFFFFF` | `#DE000000` | Primary text and borders |
+| `PhoneContrastBackgroundColor` | `#FFFFFFFF` | `#DE000000` | Contrast background |
+| `PhoneContrastForegroundColor` | `#FF000000` | `#FFFFFFFF` | Text on a contrast background |
+| `PhoneDisabledColor` | `#66FFFFFF` | `#4D000000` | Disabled text and borders |
 | `PhoneSubtleColor` | `#99FFFFFF` | `#66000000` | Secondary text and lines |
-| `PhoneTextHighContrastColor` | `#FFFFFFFF` | `#DE000000` | High contrast text |
-| `PhoneTextMidContrastColor` | `#99FFFFFF` | `#73000000` | Average level of contrast |
-| `PhoneTextLowContrastColor` | `#73FFFFFF` | `#40000000` | Low level of contrast |
+| `PhoneTextHighContrastColor` | `#FFFFFFFF` | `#DE000000` | High-contrast text |
+| `PhoneTextMidContrastColor` | `#99FFFFFF` | `#73000000` | Medium-contrast text |
+| `PhoneTextLowContrastColor` | `#73FFFFFF` | `#40000000` | Low-contrast text |
 | `PhoneChromeColor` | `#FF1F1F1F` | `#FFDDDDDD` | System panels |
-| `PhoneSemitransparentColor` | `#AA000000` | `#AAFFFFFF` | Semi-transparent substrate |
-| `PhoneProgressBarBackgroundColor` | `#19FFFFFF` | `#19000000` | Indicator background |
-| `PhoneButtonBasePressedForegroundColor` | `#FFFFFFFF` | `#FFFFFFFF` | Text of the button pressed |
-| `PhoneTextBoxColor` | `#BFFFFFFF` | `#26000000` | Field background in normal condition |
-| `PhoneTextBoxForegroundColor` | `#FF000000` | `#DE000000` | Text of the field |
-| `PhoneTextCaretColor` | `#FF000000` | `#DE000000` | Input cursor |
-| `PhoneTextBoxEditBackgroundColor` | `#FFFFFFFF` | `#00000000` | Background in editing mode |
-| `PhoneTextBoxReadOnlyColor` | `#77000000` | `#2E000000` | Read-only mode |
-| `PhoneTextBoxSelectionForegroundColor` | `#FFFFFFFF` | `#FFFFFFFF` | Highlighted text |
-| `PhoneInactiveColor` | `#33FFFFFF` | `#33000000` | Obsolete inactivity brush |
-| `PhoneInverseInactiveColor` | `#FFCCCCCC` | `#FFE5E5E5` | Obsolete inverse brush of inactivity |
-| `PhoneInverseBackgroundColor` | `#FFFFFFFF` | `#FFDDDDDD` | Obsolete inverse background |
-| `PhoneBorderColor` | `#BFFFFFFF` | `#99000000` | Obsolete color frame |
+| `PhoneSemitransparentColor` | `#AA000000` | `#AAFFFFFF` | Translucent background |
+| `PhoneProgressBarBackgroundColor` | `#19FFFFFF` | `#19000000` | Progress bar background |
+| `PhoneButtonBasePressedForegroundColor` | `#FFFFFFFF` | `#FFFFFFFF` | Pressed button text |
+| `PhoneTextBoxColor` | `#BFFFFFFF` | `#26000000` | Text box background at rest |
+| `PhoneTextBoxForegroundColor` | `#FF000000` | `#DE000000` | Text box text |
+| `PhoneTextCaretColor` | `#FF000000` | `#DE000000` | Text caret |
+| `PhoneTextBoxEditBackgroundColor` | `#FFFFFFFF` | `#00000000` | Text box background during editing |
+| `PhoneTextBoxReadOnlyColor` | `#77000000` | `#2E000000` | Read-only text box |
+| `PhoneTextBoxSelectionForegroundColor` | `#FFFFFFFF` | `#FFFFFFFF` | Selected text |
+| `PhoneInactiveColor` | `#33FFFFFF` | `#33000000` | Inactive color (obsolete) |
+| `PhoneInverseInactiveColor` | `#FFCCCCCC` | `#FFE5E5E5` | Inverse inactive color (obsolete) |
+| `PhoneInverseBackgroundColor` | `#FFFFFFFF` | `#FFDDDDDD` | Inverse background (obsolete) |
+| `PhoneBorderColor` | `#BFFFFFFF` | `#99000000` | Border color (obsolete) |
 
-In both themes, the `PhoneTextBoxEditBorderBrush` editable field frame and the `PhoneRadioCheckBoxPressedBrush` pressed fill refer to the current `PhoneAccentColor`. CheckBox and RadioButton have regular fillers that are transparent. The frame and mark refer to `PhoneForegroundColor`. The hands of the disconnected state are set by a control pattern. For an inactive Pivot header, the dictionary specifies opacity of 0.4 in Dark and 0.23144 in Light. [Official names and assignment of resources](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769552(v=vs.105))
+In both themes, `PhoneTextBoxEditBorderBrush` sets the border during editing. `PhoneRadioCheckBoxPressedBrush` sets the fill when the user presses a CheckBox or RadioButton. Both brushes use the current `PhoneAccentColor`.
+
+At rest, CheckBox and RadioButton have transparent fills. Their borders and marks use `PhoneForegroundColor`. The control template sets the disabled brushes. An inactive Pivot header has an opacity of 0.4 in Dark and 0.23144 in Light. [Official names and assignment of resources](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769552(v=vs.105))
 
 ### Color roles in SDK 7.0 and 7.1
 
-In both profiles, Dark and Light themes have ten accent options. A comparison of all the dictionaries showed that only `PhoneAccentColor` changes within each theme from variant to variant. All common literal colors listed in the SDK 8.0 table have the same meanings. 7.0 and 7.1 also define the individual colors of the editing frame, CheckBox and RadioButton. [Extracted dictionaries](sources.md#extracted-windows-phone-sdk-80-resources)
+In both SDK versions, Dark and Light each have ten accent options. Within each theme, only `PhoneAccentColor` changes between options. All literal colors shared with the SDK 8.0 table have the same values. SDK 7.0 and 7.1 also define separate colors for the TextBox edit border, CheckBox, and RadioButton. [Extracted dictionaries](sources.md#extracted-windows-phone-sdk-80-resources)
 
-| SDK color key 7.0 and 7.1 | Dark | Light |
+| SDK 7.0 and 7.1 color key | Dark | Light |
 | --- | --- | --- |
 | `PhoneTextBoxEditBorderColor` | `#FFFFFFFF` | `#DE000000` |
 | `PhoneRadioCheckBoxColor` | `#BFFFFFFF` | `#26000000` |
@@ -165,9 +225,9 @@ In both profiles, Dark and Light themes have ten accent options. A comparison of
 
 ### Phone 7.5 and 8 accent palette
 
-The MSDN table has 20 accents for the Phone 8. Ten of them are also noted in the Phone 7.5 column. The values below are taken from the HEX column in ARGB format from the illustration of the 2014 edition. In brackets, the names of the Phone 7.5 are indicated if they are different. The design token `accent` accepts the color that the device transmits. [Themes for Windows Phone, 2014 Edition](https://web.archive.org/web/20140419214046id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/develop/ff402557(v=vs.105).aspx) · [Original MSDN Table](https://web.archive.org/web/20130925151014id_/http://i.msdn.microsoft.com/dynimg/IC674329.png)
+The 2014 MSDN illustration lists 20 Phone 8 accents. Ten also appear in the Phone 7.5 column. The table uses the hexadecimal ARGB values from that illustration. Parentheses show the Phone 7.5 name where it differs. The `accent` design token accepts the color the device supplies. [Themes for Windows Phone, 2014 Edition](https://web.archive.org/web/20140419214046id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/develop/ff402557(v=vs.105).aspx) · [Original MSDN Table](https://web.archive.org/web/20130925151014id_/http://i.msdn.microsoft.com/dynimg/IC674329.png)
 
-| Emphasis on Phone 8 | HEX Phone 8 | HEX Phone 7.5 on the MSDN table |
+| Phone 8 accent | Phone 8 ARGB | Phone 7.5 ARGB |
 | --- | --- | --- |
 | Lime | `#FFA4C400` | `#FFA2C139` |
 | Green | `#FF60A917` | `#FF339933` |
@@ -190,17 +250,23 @@ The MSDN table has 20 accents for the Phone 8. Ten of them are also noted in the
 | Mauve | `#FF76608A` | — |
 | Sienna | `#FFA0522D` | — |
 
-In the illustration of the edition of 2012 Yellow listed `#FFD8C100`, and Sienna — `#FF7A3B3F`. In 2014, the HEX Yellow was changed to `#FFE3C800`, and the plate retained the RGB `216, 193, 0`. In both illustrations, Pink has RGB `244, 141, 208` printed, while HEX and plaque give `244, 114, 208`. For Purple, in a separate theme reading example, Microsoft uses `#FFA200FF`. [Table from the 2012 edition](https://web.archive.org/web/20140518062640/http://i.msdn.microsoft.com/dynimg/IC619215.png) · [Table from the 2014 edition](https://web.archive.org/web/20130925151014id_/http://i.msdn.microsoft.com/dynimg/IC674329.png) · [An example of accent reading in Silverlight](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769545(v=vs.105))
+**Record the palette version when you compare designs.** The MSDN illustrations and SDK dictionaries differ in several places.
 
-In 20 `Design\AccentColors` SDK 8.0 files, 19 names and values matched the Phone 8 column. In the package for the designer there is **Taupe `#FF87794E`**, and in the MSDN table there is **Sienna `#FFA0522D`**. So when you check the layout, it's important to write down the palette version. [Dictionaries of colors SDK 8.0](sources.md#extracted-windows-phone-sdk-80-resources)
+- The 2012 illustration lists Yellow as `#FFD8C100` and Sienna as `#FF7A3B3F`. In 2014, the hex value for Yellow changed to `#FFE3C800`, but the chart still shows RGB `216, 193, 0`.
+- Both illustrations list Pink as RGB `244, 141, 208`. The hex value and color swatch correspond to `244, 114, 208`.
+- A separate Silverlight example uses Purple `#FFA200FF`.
 
-Emphases from design dictionaries 7.0 and 7.1 allow you to reproduce a specific issue. For Lime, the SDK 7.0 gives `#FF8CBF26` and the SDK 7.1 gives `#FFA2C139`. Magenta values `#FFFF0097` and `#FFD80073`, respectively. Both versions use the **Purple `#FFA200FF`**. The other seven accents matched the MSDN column for the Phone 7.5. [SDK packages](sources.md#extracted-windows-phone-sdk-80-resources)
+[Table from the 2012 edition](https://web.archive.org/web/20140518062640/http://i.msdn.microsoft.com/dynimg/IC619215.png) · [Table from the 2014 edition](https://web.archive.org/web/20130925151014id_/http://i.msdn.microsoft.com/dynimg/IC674329.png) · [Reading the accent in Silverlight](https://learn.microsoft.com/en-us/previous-versions/windows/apps/ff769545(v=vs.105))
+
+Of the 20 files in the SDK 8.0 `Design\AccentColors` folder, 19 match the Phone 8 column in both name and value. The design package includes **Taupe `#FF87794E`** where the MSDN table lists **Sienna `#FFA0522D`**. [SDK 8.0 color dictionaries](sources.md#extracted-windows-phone-sdk-80-resources)
+
+To reproduce a specific release, use its design dictionaries. SDK 7.0 uses `#FF8CBF26` for Lime and `#FFFF0097` for Magenta. SDK 7.1 uses `#FFA2C139` for Lime and `#FFD80073` for Magenta. Both versions use **Purple `#FFA200FF`**. The other seven accents match the MSDN column for Phone 7.5. [SDK packages](sources.md#extracted-windows-phone-sdk-80-resources)
 
 ### XAML themes and typography in Phone 8.1 Store apps
 
-The `generic.xaml` phone archive contains separate dictionaries `Default` (dark theme), `Light`, `HighContrastBlack` and `HighContrastWhite`. Below is a complete table of the literal values of `Color` within these dictionaries. Information about the assembly number in the copy is not available. The emphasis in all dictionaries comes from the system resource `SystemColorControlAccentColor`. [Copy of generic.haml](https://gist.github.com/tmyt/dca3b0ccb3374c90a11a1b2e5b04ff2c/784d54c4b867dff1ac67cbd99a5f18b0aa997385#file-generic-xaml-L16-L74) · [Microsoft's Guide to Themes](https://web.archive.org/web/20140408233050id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn596122.aspx)
+The archived phone copy of `generic.xaml` contains four dictionaries. `Default` is the dark theme. The others are `Light`, `HighContrastBlack`, and `HighContrastWhite`. All four get the accent from `SystemColorControlAccentColor`. The copy has no assembly number. The table lists every literal `Color` value in these dictionaries. [Copy of generic.xaml](https://gist.github.com/tmyt/dca3b0ccb3374c90a11a1b2e5b04ff2c/784d54c4b867dff1ac67cbd99a5f18b0aa997385#file-generic-xaml-L16-L74) · [Microsoft's Guide to Themes](https://web.archive.org/web/20140408233050id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn596122.aspx)
 
-| Key key | Default | Light | HighContrastBlack | HighContrastWhite |
+| Color key | Default | Light | HighContrastBlack | HighContrastWhite |
 | --- | --- | --- | --- | --- |
 | `PhoneBaseBlackColor` | `#FF000000` | `#FF000000` | `#FF000000` | `#FF000000` |
 | `PhoneBaseWhiteColor` | `#FFFFFFFF` | `#FFFFFFFF` | `#FFFFFFFF` | `#FFFFFFFF` |
@@ -230,102 +296,118 @@ The `generic.xaml` phone archive contains separate dictionaries `Default` (dark 
 | `TextBoxPlaceholderColor` | `#FF909090` | `#40000000` | `#73FFFFFF` | `#FF909090` |
 | `ContentDialogDimmingColor` | `#99000000` | `#99FFFFFF` | `#99000000` | `#99FFFFFF` |
 
-`ApplicationPageBackgroundThemeBrush` uses `PhoneBackgroundColor` and `ApplicationForegroundThemeBrush` uses `PhoneBaseMediumHighColor`. The app title uses `PhoneForegroundColor`, the secondary text is `PhoneBaseMidColor`. `ContentDialog` substrate uses `PhoneChromeColor`, dimming - `ContentDialogDimmingColor`. [Alias brushes in a copy of the dictionary](https://gist.github.com/tmyt/dca3b0ccb3374c90a11a1b2e5b04ff2c/784d54c4b867dff1ac67cbd99a5f18b0aa997385#file-generic-xaml-L73-L105)
+`ApplicationPageBackgroundThemeBrush` uses `PhoneBackgroundColor`. `ApplicationForegroundThemeBrush` uses `PhoneBaseMediumHighColor`. The app title uses `PhoneForegroundColor` and secondary text uses `PhoneBaseMidColor`. `ContentDialog` uses `PhoneChromeColor` for the dialog background and `ContentDialogDimmingColor` to dim the page behind it. [Brush aliases in the XAML dictionary](https://gist.github.com/tmyt/dca3b0ccb3374c90a11a1b2e5b04ff2c/784d54c4b867dff1ac67cbd99a5f18b0aa997385#file-generic-xaml-L73-L105)
 
-There are six sizes of `TextStyle…FontSize` in XAML units. They are 10.66 for Small, 16 for Medium, 18.14 for Large, 25.5 for ExtraLarge, 29.86 for ExtraLargePlus and 34.14 for ExtraExtraLarge. `ContentControlThemeFontFamily` defines Segoe WP, `ContentControlFontSize` is 20.26. Specific controls can use their values. [Typographical set in XAML copy](https://gist.github.com/tmyt/dca3b0ccb3374c90a11a1b2e5b04ff2c/784d54c4b867dff1ac67cbd99a5f18b0aa997385#file-generic-xaml-L1437-L1450) · [XAML and WinJS specifications](store-81-visual-specs.md)
+The dictionary defines six `TextStyle…FontSize` values. `ContentControlThemeFontFamily` specifies Segoe WP and `ContentControlFontSize` is 20.26 XAML units. Individual controls can override these defaults. [Text sizes in the XAML dictionary](https://gist.github.com/tmyt/dca3b0ccb3374c90a11a1b2e5b04ff2c/784d54c4b867dff1ac67cbd99a5f18b0aa997385#file-generic-xaml-L1437-L1450) · [XAML and WinJS specifications](store-81-visual-specs.md)
+
+| Text style | Size (XAML units) |
+| --- | ---: |
+| Small | 10.66 |
+| Medium | 16 |
+| Large | 18.14 |
+| ExtraLarge | 25.5 |
+| ExtraLargePlus | 29.86 |
+| ExtraExtraLarge | 34.14 |
 
 ### Phone 8 export asset sizes
 
-SDK sets, resource names and geometry of App Bar icons are available in a shared directory. [Windows Phone Metro Icons](metro-icons.md)
+The icon catalog lists the SDK icon sets, resource names, and App Bar icon geometry. [Windows Phone Metro Icons](metro-icons.md)
 
-The Asset Template Guide specifies physical pixel sizes for WVGA, 720p and WXGA. The size of the exported file, the internal area of the mark and the interaction area are stored separately. In particular, 26 × 26 px refers to the App Bar button pattern in the WVGA template. The size of the touch is calculated according to the rules for entering the corresponding profile. [Asset Template Guide, pp. 1-8](https://github.com/ghuntley/ux-design-for-windows-phone/blob/9f951a29e44013b8cb8208d6e063b94656af7723/ms%20windows%20phone%20templates/AssetTemplateGuide.pdf)
+Keep the exported image, visible symbol, and touch target sizes separate. The Asset Template Guide lists physical pixel sizes for WVGA, 720p, and WXGA. For example, 26 × 26 px describes the symbol inside the WVGA App Bar button. Use the input guidelines for the profile to size the touch target. [Asset Template Guide, pp. 1-8](https://github.com/ghuntley/ux-design-for-windows-phone/blob/9f951a29e44013b8cb8208d6e063b94656af7723/ms%20windows%20phone%20templates/AssetTemplateGuide.pdf)
 
-| Resource | Sizes in Phone 8 templates |
+| Resource | Phone 8 template sizes (physical pixels) |
 | --- | --- |
-| App Bar button, WVGA | Circle 48 × 48 px The sign inside is 26 × 26 px. |
-| Screensaver | Shared file 768 × 1280 px. Individual options 480 × 800 for WVGA, 720 × 1280 for 720p and 768 × 1280 for WXGA. |
-| Von Panorama | 1536 × 1280 px. |
-| Application icon | 99 × 99 px, the internal field of the template is 14 px. |
-| Flip and Cycle tiles | Small file 159 × 159 with markup field 43 px, average 336 × 336 with field 101 px, wide 691 × 336 with fields 279 × 101 px. background fills the entire surface. |
-| Iconic tiles | Small icon up to 110 px in width and 110 px in height, medium up to 202 px in width and 202 px in height. Template fields 19 and 34 px, respectively. When exporting, the guide suggests cropping the file along the upper and lower border of the sign. |
-| Lock screen | Background 768 × 1280 px, icon 38 × 38 px. |
-| Lens badge | 173×173 for WVGA, 259×259 for 720p, 277×277 px for WXGA. |
-| File Association and Store badges | Three squares for files 33, 69 and 179 px Store images 300 × 300 and 1000 × 800 px. |
+| App Bar button, WVGA | 48 × 48 circle with a 26 × 26 symbol |
+| Splash screen | 768 × 1280 shared image. Separate images use 480 × 800 for WVGA, 720 × 1280 for 720p, and 768 × 1280 for WXGA. |
+| Panorama background | 1536 × 1280 |
+| Application icon | 99 × 99 with a 14 px inset |
+| Flip and Cycle tiles | Small, 159 × 159 with a 43 px margin. Medium, 336 × 336 with a 101 px margin. Wide, 691 × 336 with 279 × 101 px margins. Fill the entire tile with the background. |
+| Iconic tiles | Small icons fit within 110 × 110. Medium icons fit within 202 × 202. The template margins are 19 and 34 px, respectively. The guide recommends cropping the export to the top and bottom edges of the symbol. |
+| Lock screen | 768 × 1280 background and 38 × 38 icon |
+| Lens badge | 173 × 173 for WVGA, 259 × 259 for 720p, and 277 × 277 for WXGA |
+| File association and Store badges | File association icons are squares with sides of 33, 69, and 179 px. Store images are 300 × 300 and 1000 × 800. |
 
 ### Phone 8.1 Store app assets
 
-The Graphical Guide suggests using typography and content to highlight tasks, and graphics to indicate an action, state, or brand. For tiles that receive a system background, the guide offers a transparent image background and a white sign. The screensaver appears briefly, so important text for the action should be available on the next screen. [Essential graphics, visual indicators, and notifications](https://web.archive.org/web/20141012014027id_/http://msdn.microsoft.com:80/en-us/library/windows/apps/dn596109.aspx)
+The Phone 8.1 graphics guide recommends using text and content to highlight tasks. Use graphics to identify an action, state, or brand. For tiles with a system background, use a white symbol on a transparent image. The splash screen appears only briefly. Repeat any text the user needs on the next screen. [Essential graphics, visual indicators, and notifications](https://web.archive.org/web/20141012014027id_/http://msdn.microsoft.com:80/en-us/library/windows/apps/dn596109.aspx)
 
-In the original ZIP Phone 8.1, templates contain resources on scales of 100, 140, and 240 percent. The basic Start tiles in Windows Runtime help have 71 × 71, 150 × 150 and 310 × 150 px at a scale of 100. The app list icon has 44 × 44 px at the same scale. Resources in all available sizes are tied to one purpose. The system selects the appropriate file and notification template by tile size. [Phone Store apps templates](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/Visual_Assets_Templates_for_Windows_Phone_Store_apps.zip) · [Tile and toast visual assets](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh781198(v=win.10))
+The original Phone 8.1 ZIP contains templates at 100%, 140%, and 240% scale. At 100%, Windows Runtime lists Start tiles of 71 × 71, 150 × 150, and 310 × 150 px. The app list icon is 44 × 44 px. Group all sizes for the same asset together. The system selects the file and notification template for the tile size. [Phone Store apps templates](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/Visual_Assets_Templates_for_Windows_Phone_Store_apps.zip) · [Tile and toast visual assets](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh781198(v=win.10))
 
-The six-page guide inside the ZIP indicates 32, 45 and 77 px graphics masks for the App Bar Store apps with 18, 25 and 41 px, respectively. For Hub, the package provides background options for theme and scale. The document recommends a low-contrast background to keep headlines and content readable. [Visual Asset Design Templates for Windows Phone Store apps](windows-phone-archive.md#visual-asset-templates-for-windows-phone-store-apps)
+The six-page guide pairs App Bar masks of 32, 45, and 77 px with symbols of 18, 25, and 41 px, respectively. The package includes Hub backgrounds for different themes and scales. Use a low-contrast background to keep headings and content legible. [Visual Asset Design Templates for Windows Phone Store apps](windows-phone-archive.md#visual-asset-templates-for-windows-phone-store-apps)
 
-The table brings together canvases from six pages of the guide. The brackets indicate the square size of the sign, if given. Dimensions are indicated in physical pixels. At least 240% files are required. Hyde recommends providing all scales, and for file associations lists mandatory `targetsize` 63, 129 and 336 px. [Original templates and guide](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/Visual_Assets_Templates_for_Windows_Phone_Store_apps.zip)
+The table gives canvas sizes in physical pixels. Parentheses show the side length of the square symbol where available. The guide requires the 240% files and recommends all scales. File associations require `targetsize` values of 63, 129, and 336 px. [Original templates and guide](https://cmsresources.windowsphone.com/devcenter/en-us/downloads/Visual_Assets_Templates_for_Windows_Phone_Store_apps.zip)
 
-| Appointment | 100% | 140% | 240% |
+| Asset | 100% | 140% | 240% |
 | --- | --- | --- | --- |
 | `Square71x71Logo` · Small tile | 71 × 71 (32) | 99 × 99 (45) | 170 × 170 (77) |
 | `Square150x150Logo` · Medium tile | 150 × 150 (60) | 210 × 210 (84) | 360 × 360 (144) |
-| `Wide310x150Logo` · wide tiles | 310 × 150 (60) | 434 × 210 (84) | 744 × 360 (144) |
-| `Square44x44Logo` - List of applications | 44 × 44 (32) | 62 × 62 (44) | 106 × 106 (76) |
+| `Wide310x150Logo` · Wide tile | 310 × 150 (60) | 434 × 210 (84) | 744 × 360 (144) |
+| `Square44x44Logo` · App list icon | 44 × 44 (32) | 62 × 62 (44) | 106 × 106 (76) |
 | `StoreLogo` | 50 × 50 (32) | 70 × 70 (46) | 120 × 120 (80) |
-| von Hub | 640 × 533 | 1097 × 914 | 1536 × 1280 |
+| Hub background | 640 × 533 | 1097 × 914 | 1536 × 1280 |
 | `SplashScreen@Image` | 480 × 800 | 672 × 1120 | 1152 × 1920 |
 | `AppBarButton` mask | 32 × 32 (18) | 45 × 45 (25) | 77 × 77 (41) |
 
 ## Input and feedback
 
-The Phone 7 guide describes tap, double tap, pan, flick, hold, and pinch/stretch. In tap, feedback begins with touch, the action is performed when released. The guide sets the usual target of touching from 9 mm with a gap of 2 mm, and 7 mm gives as an exception. Screen and hardware keyboards refer to separate input surfaces. In modern Windows, touch, mouse, keyboard, and pen all have different ways of addressing. [Hyde Phone 7, pp. 70–102](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=36) · [Touch interactions](https://learn.microsoft.com/en-us/windows/apps/design/input/touch-interactions) · [Keyboard interactions](https://learn.microsoft.com/en-us/windows/apps/develop/input/keyboard-interactions)
+Keep the current task, selection, and entered data intact when the user changes input devices. Size controls for touch. Support precise pointing with a mouse or touchpad, pointing and drawing with a pen, and navigation and commands with a keyboard. [Input and feedback patterns](https://web.archive.org/web/20140501004253id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn456349.aspx)
 
-In Phone Store apps tap stops inertial movement. Pan leads the surface after the finger and, when released, leads it to an acceptable position. Flick continues to move after releasing, and pinch zooms in relative to the middle between the fingers. These rules link the gesture manager to the scrolling and scale state. [Phone 8.1 gestures in MSDN](https://web.archive.org/web/20140501211142id_/http://msdn.microsoft.com:80/en-us/library/windows/apps/dn596119.aspx)
-
-The **Input and feedback patterns** guide for the Windows Store suggests designing touch-based goals and maintaining predictable behavior when changing the input device. The mouse and touchpad provide precise guidance, the pen can point and draw, and the keyboard supports element bypass, activation, and commands. In the library, changing the input device saves the current task, the selected object, and the input data. [Input and feedback patterns](https://web.archive.org/web/20140501004253id_/http://msdn.microsoft.com:80/en-us/library/windowsphone/design/dn456349.aspx)
-
-The Phone 8.1 manual distinguishes between visible sign, touch area, and the gap between targets. For the main actions, the target is from 9 × 9 mm. In case of height deficiency, a wide line can have a goal of 7 mm in height with a width of 15 mm. Larger targets are recommended for actions with a noticeable cost of casual touch. These physical dimensions belong to a historical profile. [Interactions and usability in MSDN](https://web.archive.org/web/20140408235718id_/http://msdn.microsoft.com/en-us/library/windowsphone/design/dn596113.aspx)
-
-| Entering | Behavior in the library |
+| Input | What to check |
 | --- | --- |
-| Touching | Clicking shows the response, releasing ends the action. Clicking the axis or canceling stops the waiting tap. Holding can open the context menu. |
-| Mouse. | Hover gives a hint, the main click activates, the secondary opens the context, and the wheel continues the expected scroll of the collection. |
-| keyboard | Tab shifts focus between areas, arrows move within the composite control according to its role, Enter/Space activates the control semantics, Escape closes the current layer when it allows cancellation. |
-| Screen reader | An item has a name, a role, a value and a state, and you can open, select, change the value and call the menu, and when you change the section, you can say the result. |
-| feather | The library supports pointing and activation, and the surface of handwriting or stroke capture defines the individual gesture rules. |
+| Touch | Show feedback on contact. Activate on release. Cancel the pending tap if a drag takes over or the gesture is canceled. A hold can open a context menu. |
+| Mouse | Show a hint on hover. Use the primary button to activate and the secondary button to open the context menu. Let the wheel scroll the collection. |
+| Keyboard | Use Tab to move between controls and arrow keys within a composite control. Support Enter or Space as the control's role requires. Use Escape to dismiss a layer that allows cancellation. |
+| Screen reader | Expose the name, role, value, and state. Make actions such as opening, selecting, editing, and showing a menu available to assistive technology. Announce section changes. |
+| Pen | Support pointing and activation. Define separate gestures for handwriting and ink surfaces. |
+
+**Windows Phone 7.** The guide covers tap, double tap, pan, flick, hold, and pinch/stretch. Feedback starts on contact and a tap takes effect on release. The usual minimum touch target was 9 mm with a 2 mm gap. The guide allowed 7 mm as an exception. It treated on-screen and hardware keyboards as separate input surfaces. Modern Windows distinguishes touch, mouse, keyboard, and pen input. [Phone 7 guide, pp. 70–102](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=36) · [Touch interactions](https://learn.microsoft.com/en-us/windows/apps/design/input/touch-interactions) · [Keyboard interactions](https://learn.microsoft.com/en-us/windows/apps/develop/input/keyboard-interactions)
+
+**Phone Store apps.** A tap stops inertial scrolling. During a pan, the surface follows the finger. On release, it settles at a valid position. A flick keeps the surface moving after release. A pinch changes the zoom around the midpoint between the fingers. Coordinate gesture handling with the scroll position and zoom level. [Phone 8.1 gestures in MSDN](https://web.archive.org/web/20140501211142id_/http://msdn.microsoft.com:80/en-us/library/windows/apps/dn596119.aspx)
+
+The Phone 8.1 guide distinguishes the visible symbol, touch target, and gap between targets. It recommends at least 9 × 9 mm for primary actions. When height is limited, a wide row can use a target 15 mm wide and 7 mm high. Allow more space for actions with costly consequences if triggered by accident. These physical dimensions apply to the historical profile. [Interactions and usability in MSDN](https://web.archive.org/web/20140408235718id_/http://msdn.microsoft.com/en-us/library/windowsphone/design/dn596113.aspx)
 
 ## Motion and continuity
 
-The historic Phone Hub moves the background, header and content at different speeds. Pivot is responsible for the transition between neighboring views. WinUI describes the individual transitions between pages and the relationship of the list element to its representation on the detail page. [Windows 8.1 UX guidelines, pages 131–135 and 161–164](sources.md#windows-81-and-windows-phone-81) · [Page transitions](https://learn.microsoft.com/en-us/windows/apps/design/motion/page-transitions) · [Connected animation](https://learn.microsoft.com/en-us/windows/apps/develop/motion/connected-animation)
+**Library contract.** Follow the user's finger during a drag. On release, move the surface to its target state. For a command, use the selected item, heading, or direction of navigation to connect the two screens. If a shared element disappears or changes shape, use a short page transition.
 
-**Library contract.** Touch animation follows input. After release, the control leads the surface to the target state. A command transition connects the selected object, header, or navigation direction to the new screen. If a common element has disappeared or has changed its geometry, a short page transition is used. In the mode of reduced movement, an instant change or a slight attenuation is used. Route, allocation and focus are confirmed by one model in any movement setting.
+With reduced motion, switch immediately or use a slight fade. Use the same model for the route, selection, and focus in either motion setting.
 
-| Event. | Behavior |
+| Event | Behavior |
 | --- | --- |
-| Start drag | Cancel the pending activation of the nested button after capturing the movement. |
-| Release | Lock the adjacent section or return the current position according to the axis and speed control rules. |
-| New input during transition | Interrupt the visual part and start from the current visible position, the result of the sequence of events is recorded once. |
-| Change in width or subject matter | Recalculate the geometry, maintain the semantic state, complete the transition in the target state if the geometry is unusable. |
-| Getting back from details | Return the source object and its position before restoring focus, if the object is still present. |
+| Drag starts | Once the container captures the drag, cancel any pending activation of a nested button. |
+| Release | Use the control's axis and velocity rules to settle on the adjacent section or return to the current one. |
+| New input during a transition | Interrupt the animation. Start from the visible position. Commit the result of the sequence once. |
+| Width or theme changes | Recalculate the layout. Preserve the current state. If the old geometry no longer works, finish at the destination. |
+| Return from details | If the source item still exists, restore it and its position before you restore focus. |
+
+The original Phone Hub moves its background, header, and content at different speeds. Pivot switches between adjacent views. WinUI distinguishes page transitions from animations that connect a list item to its detail view. [Windows 8.1 UX guidelines, pages 131–135 and 161–164](sources.md#windows-81-and-windows-phone-81) · [Page transitions](https://learn.microsoft.com/en-us/windows/apps/design/motion/page-transitions) · [Connected animation](https://learn.microsoft.com/en-us/windows/apps/develop/motion/connected-animation)
 
 ### Motion in Phone 8 and 8.1
 
-The Microsoft Guide distinguishes between screen transitions and local reactions. Turnstile indicates the direction of navigation, Tilt confirms the touch of the interactive surface, and Panorama input can show the direction of scrolling. Hyde describes a smooth deceleration at entry, acceleration at exit, and an S-curve as an option for large displacement. These descriptions define the nature of the movement. Numerical curves and durations remain part of the future library's theme. [Animations, motion, and output for Windows Phone](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202871(v=vs.105))
+Microsoft's guide distinguishes page transitions from local feedback. Turnstile shows the direction of navigation. Tilt confirms a touch on an interactive surface. The Panorama entrance can suggest a scroll direction. The guide describes smooth deceleration on entry, acceleration on exit, and an optional S-curve for long movements. Treat exact curves and durations as theme design choices. For example, Pivot uses `--metro-motion` for its transition duration. [Animations, motion, and output for Windows Phone](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202871(v=vs.105))
 
-The MSDN version for Phone Store apps links Tilt to `PointerDownThemeAnimation` and requires a response during the gesture. Local animation indicates a change in control, directional transition shows movement through history, and a long-term task receives visible progress. Sound and vibration complement the response with the user's system settings. [Animations, Motion, and Output for Phone Store Apps](https://web.archive.org/web/20141223184936id_/http://msdn.microsoft.com:80/en-us/library/windows/apps/dn596095.aspx)
+For Phone Store apps, MSDN links Tilt to `PointerDownThemeAnimation` and calls for feedback during the gesture. Use a local animation to show a control state change. Use a directional transition to show movement through navigation history. Show progress for long tasks. Respect system settings when you add sound or vibration. [Animations, Motion, and Output for Phone Store Apps](https://web.archive.org/web/20141223184936id_/http://msdn.microsoft.com:80/en-us/library/windows/apps/dn596095.aspx)
 
 ### WinUI transition semantics
 
-| Changing context | The source of movement in WinUI | Application in the library |
+| Change | WinUI transition | How to apply it |
 | --- | --- | --- |
-| Replacement of main section | EntranceNavigationTransitionInfo enters the content by shifting and attenuating. | Used when entering a new root, the focus follows the new page policy. |
-| Opening of the child screen | DrillInNavigationTransitionInfo shows a deepening of the hierarchy. | Linked to the route of the parts. The return is reversed. |
-| Neighbouring page | SlideNavigationTransitionInfo specifies the direction of the horizontal input. | The order of the sections and the direction of the gesture determine the shift, including RTL. |
-| Transition of one object between representations | Connected Animation connects two visual representations of the object. SuppressNavigationTransitionInfo allows you to skip the standard Frame junction. | The transition is linked to the object key. If the string is virtualized or disappeared, the normal page transition is applied. |
+| Switch main sections | `EntranceNavigationTransitionInfo` moves content into view and fades it in. | Apply the focus rules of the new root page. |
+| Open a child page | `DrillInNavigationTransitionInfo` shows movement deeper into the hierarchy. | Connect the transition to the detail route. Reverse it on return. |
+| Go to an adjacent page | `SlideNavigationTransitionInfo` sets the direction of horizontal entry. | Use the section order and gesture direction. Account for right-to-left layouts. |
+| Show the same item in a new view | Connected Animation links the two views. `SuppressNavigationTransitionInfo` skips the standard Frame transition. | Match the views by item key. Use a normal page transition if virtualization removes the row or the item disappears. |
 
 [Page transitions](https://learn.microsoft.com/en-us/windows/apps/develop/motion/page-transitions) · [Connected animation](https://learn.microsoft.com/en-us/windows/apps/develop/motion/connected-animation)
 
 ## Accessibility and localization
 
-The visible icon and its touch target have different sizes. Keep controls legible when the user increases text size. Let the system keyboard handle input when necessary. In RTL layouts, adjust the logical start, item order, and transition direction. Mirror icons only when their meaning calls for it. Keep reading order consistent with the task on narrow and wide screens. Announce status changes according to their importance. Announce a progress phase change, but do not announce each background tile update. [Windows accessibility](https://learn.microsoft.com/en-us/windows/apps/design/usability/) · [Guidelines for interactions, pp. 390-393](sources.md#2014-pdf-page-map) · [Globalization and Localization in the Phone 7 Guide](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=12)
+- Size the touch target independently of the visible icon. Keep controls legible when the user increases the text size. Let the system keyboard handle input when needed.
+- In right-to-left (RTL) layouts, adjust the logical start edge, item order, and transition direction. Mirror an icon only when its meaning requires it.
+- Keep the reading order consistent with the task on both narrow and wide screens. Include static text in the reading order. Use Tab for interactive elements.
+- Announce changes according to their importance. Announce a new phase of a task. Avoid announcing every background tile update.
 
-In the background update, Windows 8.1 recommended changing the desired area of the page and reporting the result through the live region. In the library, permanent elements preserve the identity and order of reading. In a routine update, status is declared whenever possible, and urgency depends on the outcome of the task. Static text remains in read order, Tab leads through interactive elements. [Microsoft’s Accessibility Guide, pp. 390–392](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=390) · [AutomationProperties.LiveSetting](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.automation.automationproperties.livesetting?view=windows-app-sdk-2.0)
+[Windows accessibility](https://learn.microsoft.com/en-us/windows/apps/design/usability/) · [Guidelines for interactions, pp. 390-393](sources.md#2014-pdf-page-map) · [Globalization and Localization in the Phone 7 Guide](https://tableless.github.io/exemplos/pdf/guidelines-interface-mobiles/UI%20Design%20and%20Interaction%20Guide%20for%20Windows%20Phone%207%20v2.0.pdf#page=12)
 
-The profile check includes a long header in Russian, RTL language, right-hand scrolling area, narrow screen with on-screen keyboard, text enlargement, high contrast, disengaged movement and performing a key action without a gesture. For a downloaded collection, the missing item is added and the position is restored after a change in order.
+Windows 8.1 recommended updating only the affected part of a page and reporting the result through a live region. Keep the identity and reading order of unchanged elements. Announce routine changes when the screen reader is free. Reserve urgent announcements for results that need immediate attention. [Microsoft’s Accessibility Guide, pp. 390–392](https://tilsgee.github.io/DesignGuidelinesArchive/uwp8.1.pdf#page=390) · [AutomationProperties.LiveSetting](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.automation.automationproperties.livesetting?view=windows-app-sdk-2.0)
+
+**Test the layout.** Try a long Russian heading, an RTL language, and a scroll area on the right. Open the on-screen keyboard on a narrow screen. Enlarge the text. Check high contrast and reduced motion. Complete a primary action without a gesture. For a collection that loads data on demand, test a missing item. Load the item. Reorder the collection and check that the view restores its position.
