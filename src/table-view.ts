@@ -69,6 +69,8 @@ export class MetroTableView extends LitElement {
       inset-inline-start: 0;
       inline-size: 100cqi;
       box-sizing: border-box;
+      padding-block-start: var(--_metro-space);
+      padding-inline: var(--_metro-space);
       overflow-wrap: anywhere;
     }
     :is(th, td) {

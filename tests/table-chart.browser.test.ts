@@ -158,8 +158,8 @@ it.each(['ltr', 'rtl'])('keeps the native table caption visible while columns sc
       const lines = [...range.getClientRects()];
       expect(lines.length).toBeGreaterThan(1);
       for (const line of lines) {
-        expect(line.left).toBeGreaterThanOrEqual(view.left - 1);
-        expect(line.right).toBeLessThanOrEqual(view.right + 1);
+        expect(line.left).toBeGreaterThanOrEqual(view.left + 12);
+        expect(line.right).toBeLessThanOrEqual(view.right - 12);
       }
     }
   } finally {

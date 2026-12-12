@@ -62,6 +62,8 @@ metro-cross-slide a {
   color: inherit;
   text-underline-offset: .22em;
 }
+/* The links and reorder-list rows already provide their own text insets. */
+metro-cross-slide::part(content) { padding-inline: 0; }
 metro-cross-slide::part(row) { border-block-end: 1px solid light-dark(#ddd, #303030); }
 .selection-page h1 { font-size: min(clamp(2.75rem, 9vi, 5rem), 15vi); }
 .selection-page h2 { font-size: min(2rem, 11vi); }

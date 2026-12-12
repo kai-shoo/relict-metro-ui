@@ -122,7 +122,7 @@ export class MetroContextMenu extends MetroMenuFlyout {
 
     .item {
       padding-block: .625rem;
-      padding-inline: min(1.5625rem, 5.25vi) 0;
+      padding-inline: min(1.5625rem, 5.25vi);
     }
   `];
 

@@ -68,6 +68,7 @@ export class MetroSwipeControl extends LitElement {
       flex: 1;
       min-inline-size: 0;
       align-content: center;
+      padding-inline: var(--_metro-space);
       overflow-wrap: anywhere;
     }
     .lane {

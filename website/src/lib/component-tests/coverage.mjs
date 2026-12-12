@@ -83,7 +83,13 @@ export async function verifyComponentCoverage(browser, base) {
   await live.getByText('Alex: weekly digest on').waitFor();
   live = await demo('context-menu');
   await live.getByRole('button', { name: 'Report' }).click();
-  await live.getByRole('menuitem', { name: 'Mark reviewed' }).click();
+  const review = live.getByRole('menuitem', { name: 'Mark reviewed' });
+  assert(await review.evaluate(item => {
+    const style = getComputedStyle(item);
+    return parseFloat(style.paddingInlineStart) > 0 && style.paddingInlineStart === style.paddingInlineEnd
+      && item.scrollWidth <= item.clientWidth + 1;
+  }), 'The context menu needs space on both sides of the focused command');
+  await review.click();
   assert.equal(await live.locator('output').textContent(), 'Reviewed');
   live = await demo('tab-view-item');
   await live.getByRole('tab', { name: 'Map key' }).click();

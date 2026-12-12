@@ -41,6 +41,7 @@ The default base path is `/relict-metro-ui`. To host at the root of a domain, bu
 - `src/pages/components/[slug].astro` renders each guide. Edit the usage text in `src/lib/component-guides.ts`. Edit the groups in `src/lib/component-groups.ts`.
 - Edit API entries and basic examples in the matching group file under `src/lib/component-api/*.ts`. For example, edit `controls.ts` for `metro-button`.
 - `src/lib/component-catalog.ts` uses the release catalog and `src/lib/component-examples.ts` for live previews and copyable code. Edit custom examples in `src/lib/component-examples.ts`.
+- `src/lib/example-styles.mjs` sets the spacing for text in the catalog and live previews. Each full example includes only the rules for the components it uses. Restart the dev server after you change these rules.
 - Edit the instructions, markup, and setup function for each recipe in `src/lib/recipes.ts`. Edit the Recipes page in `src/pages/recipes.astro`.
 - `src/components/IconCatalog.astro` — SVG previews, search, and markup for the names in `metroIconNames`.
 - `../docs/*.md` and `../README.md` — English reference documents.

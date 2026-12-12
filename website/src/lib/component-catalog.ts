@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publicDir } from 'astro:config/server';
 import { examples, type ComponentExample } from './component-examples';
+import { exampleStyles } from './example-styles.mjs';
 import { withBase } from './paths';
 
 // sync-examples.mjs creates these English modules from the installed package
@@ -53,7 +54,15 @@ export function componentExample(tag: string, site: URL) {
   function snippet(published: boolean) {
     const body = assetUrls(html, published).replace(/^./gm, '  $&');
     const imports = published ? packageImports(html) : `import '${withBase('/dist/metro-ui.js')}';`;
-    return moduleExample(`<div id="demo">\n${body}\n</div>`, imports, script && assetUrls(script, published));
+    let markup = `<div id="demo">\n${body}\n</div>`;
+    // Copies run outside the catalog and do not load its grid or text insets.
+    const styles = published && exampleStyles(tagNames(html));
+    if (styles) markup += `\n\n<style>
+#demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+#demo > :is(button, input, output) { justify-self: start; }
+${styles}
+</style>`;
+    return moduleExample(markup, imports, script && assetUrls(script, published));
   }
   const app = Object.entries(applications).find(([, names]) => names.includes(tag))?.[0];
   const srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8">

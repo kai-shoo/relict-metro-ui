@@ -73,7 +73,8 @@ export class MetroChart extends LitElement {
   static override styles = [metroTheme, css`
     :host { display: block; min-inline-size: 0; color: var(--_metro-fg); background: var(--_metro-bg); }
     figure { margin: 0; }
-    figcaption { font-size: 1.625rem; font-weight: 300; overflow-wrap: anywhere; }
+    figcaption, summary, .empty { padding-inline: var(--_metro-space); overflow-wrap: anywhere; }
+    figcaption { padding-block-start: var(--_metro-space); font-size: 1.625rem; font-weight: 300; }
     .plot, .values { overflow-x: auto; }
     [part="chart"] { display: block; inline-size: 100%; min-inline-size: 16rem; block-size: auto; }
     svg text { fill: var(--_metro-fg); font: 12px var(--_metro-font); }
@@ -86,7 +87,7 @@ export class MetroChart extends LitElement {
       flex-wrap: wrap;
       gap: .375rem 1rem;
       margin: .25rem 0 .75rem;
-      padding: 0;
+      padding: 0 var(--_metro-space);
       list-style: none;
     }
     .legend li { display: flex; align-items: center; gap: .375rem; min-inline-size: 0; overflow-wrap: anywhere; }

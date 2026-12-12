@@ -236,6 +236,9 @@ describe('metro-context-menu', () => {
     expect(bounds.right).toBe(innerWidth);
     expect(bounds.bottom).toBeLessThan(target.getBoundingClientRect().bottom);
     expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth + 1);
+    const item = getComputedStyle(action.element());
+    expect(parseFloat(item.paddingInlineStart)).toBeGreaterThan(0);
+    expect(item.paddingInlineEnd).toBe(item.paddingInlineStart);
     expect(menu.shadowRoot!.activeElement).toBe(action.element());
 
     await userEvent.keyboard('{Escape}');

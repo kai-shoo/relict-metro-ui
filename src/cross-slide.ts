@@ -57,7 +57,13 @@ export class MetroCrossSlide extends LitElement {
     .surface[data-dragging] .row { transition: none; user-select: none; }
     .surface[data-armed] .row { box-shadow: inset 0 0 0 2px var(--_metro-accent); }
     .surface[data-transferring] .row { opacity: .65; }
-    .content { flex: 1; min-inline-size: 0; }
+    .content {
+      flex: 1;
+      min-inline-size: 0;
+      align-content: center;
+      padding-inline: var(--_metro-space);
+      overflow-wrap: anywhere;
+    }
     button {
       min-block-size: 2.75rem;
       padding-inline: .75rem;

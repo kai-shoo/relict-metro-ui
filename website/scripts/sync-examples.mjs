@@ -1,9 +1,10 @@
-import { cp, mkdir, readFile, readdir, writeFile, rm } from 'node:fs/promises';
+import { appendFile, cp, mkdir, readFile, readdir, writeFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'acorn';
 import { basePath } from '../site.config.mjs';
+import { exampleStyles } from '../src/lib/example-styles.mjs';
 
 const require = createRequire(import.meta.url);
 const packageRoot = dirname(require.resolve('relict-metro-ui/package.json'));
@@ -74,3 +75,4 @@ for (const directory of ['examples', 'dist']) {
   await cp(resolve(packageRoot, directory), resolve(publicRoot, directory), { recursive: true });
 }
 await localizeDirectory(resolve(publicRoot, 'examples'));
+await appendFile(resolve(publicRoot, 'examples/catalog/catalog.css'), `\n${exampleStyles()}\n`);
