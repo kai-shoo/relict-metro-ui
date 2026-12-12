@@ -46,7 +46,12 @@ export const navigation = [
     links: [
       { label: 'Overview', href: '/' },
       { label: 'Getting started', href: '/getting-started/' },
-      { label: 'Components', href: '/components/', count: tags.length },
+    ],
+  },
+  {
+    title: 'Library',
+    links: [
+      { label: 'Components', href: '/components/' },
       { label: 'Icons', href: '/icons/' },
       { label: 'Example apps', href: '/examples/' },
     ],
@@ -54,18 +59,18 @@ export const navigation = [
   {
     title: 'Guides',
     links: [
-      { label: 'API reference', href: '/reference/api/' },
-      { label: 'Themes & typography', href: '/reference/foundations/' },
+      { label: 'Themes and typography', href: '/reference/foundations/' },
       { label: 'Component patterns', href: '/reference/components/' },
       { label: 'Interaction patterns', href: '/reference/flows/' },
     ],
   },
   {
-    title: 'Under the hood',
+    title: 'Reference',
     links: [
+      { label: 'Component API', href: '/reference/api/' },
       { label: 'Implementation', href: '/reference/implementation/' },
       { label: 'Component checks', href: '/reference/component-audit/' },
-      { label: 'Sources & archives', href: '/reference/' },
+      { label: 'All references', href: '/reference/' },
     ],
   },
 ];

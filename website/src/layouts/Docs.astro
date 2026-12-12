@@ -20,6 +20,10 @@ const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const current = (href: string) => pathname === href ? 'page' : undefined;
 const components = tags.map((tag) => ({ name: tag.slice(6), href: withBase(componentPath(tag)) }));
 const inComponent = components.some(({ href }) => pathname === href);
+const resources = [
+  { label: 'GitHub', href: 'https://github.com/kai-shoo/relict-metro-ui' },
+  { label: 'npm', href: 'https://www.npmjs.com/package/relict-metro-ui' },
+];
 ---
 <!doctype html>
 <html lang="en" transition:animate="none">
@@ -27,7 +31,6 @@ const inComponent = components.some(({ href }) => pathname === href);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0050ef" />
     <title>{title} · Relict Metro UI</title>
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <script is:inline>
@@ -42,23 +45,45 @@ const inComponent = components.some(({ href }) => pathname === href);
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="topbar" transition:name="topbar">
-      <a href={withBase('/')} class="brand" aria-label="Relict Metro UI — home">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span>relict<span class="brand-secondary"> / metro ui</span></span>
-      </a>
-      <span class="version">Docs / v{version}</span>
-      <div class="topbar-actions">
-        <metro-button class="search-trigger" data-action="search" label="Search documentation">
-          <metro-icon name="search"></metro-icon><span>Search</span><kbd>Ctrl K</kbd>
-        </metro-button>
-        <metro-button data-action="theme" label="Toggle color theme"><span aria-hidden="true">◐</span></metro-button>
-        <a class="npm-link" href="https://www.npmjs.com/package/relict-metro-ui">npm ↗</a>
+      <div class="topbar-inner">
+        <div class="identity">
+          <a href={withBase('/')} class="brand" aria-label="Relict Metro UI home">
+            <img src={withBase('/favicon.svg')} width="32" height="32" alt="" />
+            Relict Metro UI
+          </a>
+          <span class="version">v{version}</span>
+        </div>
+        <div class="search-control">
+          <metro-button class="search-trigger" data-action="search" label="Search documentation">
+            <metro-icon name="search"></metro-icon>
+            <span>Search documentation</span>
+          </metro-button>
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </div>
+        <div class="topbar-actions">
+          {resources.map(({ label, href }) => (
+            <a href={href}>{label}
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </a>
+          ))}
+          <metro-button data-action="theme" label="Toggle color theme">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
+              <g class="sun">
+                <circle cx="12" cy="12" r="4.5" />
+                <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20M4 20l2.4-2.4M17.6 6.4 20 4" />
+              </g>
+            </svg>
+          </metro-button>
+        </div>
       </div>
     </header>
-    <div class="site-grid">
-      <aside class="sidebar" transition:name="sidebar" data-pagefind-ignore>
+    <div class:list={['site-grid', { wide: wide || !headings.length }]}>
+      <div class="sidebar" transition:name="sidebar" data-pagefind-ignore>
         <details class="mobile-navigation">
-          <summary aria-controls="docs-nav">Browse documentation</summary>
+          <summary aria-controls="docs-nav">Browse<span> documentation</span></summary>
         </details>
         <nav id="docs-nav" aria-label="Documentation">
           {navigation.map((group) => (
@@ -66,49 +91,49 @@ const inComponent = components.some(({ href }) => pathname === href);
               <p>{group.title}</p>
               {group.links.map((link) => {
                 const href = withBase(link.href);
-                return <>
-                  <a href={href} aria-current={current(href)}>
-                    {link.label}{'count' in link && <span>{link.count}</span>}
-                  </a>
-                  {link.href === '/components/' && (
-                    <metro-expander class="component-menu" label="Components by name" open={inComponent ? '' : undefined}>
+                return link.href === '/components/' ? (
+                  <div class="component-index">
+                    <a href={href} aria-current={current(href)}>{link.label} <span>{tags.length}</span></a>
+                    <metro-expander class="component-menu" label="Components by name" title="Components by name" open={inComponent ? '' : undefined}>
+                      <span slot="label" class="sr-only">Components by name</span>
                       <ul class="component-links" aria-label="Components by name">
                         {components.map((component) => (
                           <li><a href={component.href} aria-current={current(component.href)}>{component.name}</a></li>
                         ))}
                       </ul>
                     </metro-expander>
-                  )}
-                </>;
+                  </div>
+                ) : <a href={href} aria-current={current(href)}>{link.label}</a>;
               })}
             </div>
           ))}
+          <div class="mobile-resources">
+            {resources.map(({ label, href }) => <a href={href}>{label}</a>)}
+          </div>
         </nav>
-      </aside>
-      <div class:list={['content-grid', { wide: wide || !headings.length }]}>
-        {headings.length > 0 && (
-          <aside class="toc" data-pagefind-ignore>
-            <details class="page-outline">
-              <summary>On this page</summary>
-              <nav aria-label="Table of contents">
-                {headings.map((heading) => <a class:list={{ nested: heading.depth === 3 }} href={`#${heading.slug}`}>{heading.text}</a>)}
-              </nav>
-            </details>
-          </aside>
-        )}
-        <main id="main" tabindex="-1" data-pagefind-body transition:name="content" transition:animate={fade({ duration: '0.16s' })}>
-          <slot />
-          <footer class="page-footer" data-pagefind-ignore>
-            <span>relict metro ui <span class="muted">/ {version}</span></span>
-            <a href={withBase('/reference/')}>Reference library →</a>
-          </footer>
-        </main>
       </div>
+      {headings.length > 0 && (
+        <div class="toc" data-pagefind-ignore>
+          <details class="page-outline">
+            <summary aria-controls="page-sections">On this page</summary>
+          </details>
+          <nav id="page-sections" aria-label="Table of contents">
+            {headings.map((heading) => <a class:list={{ nested: heading.depth === 3 }} href={`#${heading.slug}`}>{heading.text}</a>)}
+          </nav>
+        </div>
+      )}
+      <main id="main" tabindex="-1" data-pagefind-body transition:name="content" transition:animate={fade({ duration: '0.16s' })}>
+        <slot />
+        <footer class="page-footer" data-pagefind-ignore>
+          <span>Relict Metro UI <span class="muted">v{version}</span></span>
+          <a class="text-link" href={withBase('/reference/')}>All references</a>
+        </footer>
+      </main>
     </div>
     <dialog id="search-dialog" aria-labelledby="search-title" data-pagefind-ignore>
-      <div class="search-heading"><h2 id="search-title">Search the docs</h2><metro-button data-action="close-search" label="Close search">Esc</metro-button></div>
+      <div class="search-heading"><h2 id="search-title">Search documentation</h2><metro-button data-action="close-search" label="Close search">Close</metro-button></div>
       <metro-text-box id="docs-search" type="search" label="Search query" placeholder="A component, property, or topic…" autocomplete="off"></metro-text-box>
-      <p id="search-status" role="status">Try a component or topic: pivot, themes, events.</p>
+      <p id="search-status" role="status">Try “pivot”, “themes” or “events”.</p>
       <ul id="search-results"></ul>
     </dialog>
     <script>

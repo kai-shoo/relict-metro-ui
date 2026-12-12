@@ -75,7 +75,7 @@ async function runSearch(query: string) {
   if (!status || !list) return;
   list.replaceChildren();
   if (!query.trim()) {
-    status.textContent = 'Try a component or topic: pivot, themes, events.';
+    status.textContent = 'Try “pivot”, “themes” or “events”.';
     return;
   }
   status.textContent = 'Searching…';
@@ -140,7 +140,7 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     openSearch();
   }
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && !event.defaultPrevented) {
     const dialog = document.querySelector<HTMLDialogElement>('#search-dialog');
     if (dialog?.open) {
       event.preventDefault();
@@ -152,15 +152,72 @@ document.addEventListener('keydown', (event) => {
     if (menu?.shadowRoot?.querySelector('details')?.open) {
       menu.shadowRoot?.querySelector('summary')?.focus();
       menu.open = false;
-    } else if (document.querySelector('#docs-nav')?.matches(':focus-within')) {
-      const drawer = document.querySelector<HTMLDetailsElement>('.mobile-navigation[open]');
-      if (drawer?.getClientRects().length) {
-        drawer.open = false;
-        drawer.querySelector('summary')?.focus();
+    } else {
+      const disclosure = document.querySelector<HTMLDetailsElement>(
+        '.sidebar:focus-within .mobile-navigation[open], .toc:focus-within .page-outline[open]',
+      );
+      if (disclosure?.getClientRects().length) {
+        disclosure.open = false;
+        disclosure.querySelector('summary')?.focus();
       }
     }
   }
 });
+
+function setupOutline(outline: HTMLDetailsElement, drawer: HTMLDetailsElement | null, signal: AbortSignal) {
+  const panel = document.querySelector<HTMLElement>('#page-sections')!;
+  const topbar = document.querySelector('.topbar')!;
+  const sideBySide = matchMedia('(min-width: 75rem)');
+  const sections = [...panel.querySelectorAll('a')].flatMap((link) => {
+    const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (!heading) return [];
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+      if (!sideBySide.matches) outline.open = false;
+      // Let the browser set the hash and scroll after the disclosure closes.
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }, { signal });
+    return [{ link, heading }];
+  });
+  let active: HTMLAnchorElement | undefined;
+  function revealActive() {
+    if (!active || !outline.open || panel.matches(':focus-within')) return;
+    const rect = active.getBoundingClientRect();
+    const bounds = panel.getBoundingClientRect();
+    if (rect.top < bounds.top || rect.bottom > bounds.bottom) {
+      panel.scrollTop += rect.top - bounds.top - panel.clientHeight / 2;
+    }
+  }
+  function trackSection() {
+    const threshold = topbar.getBoundingClientRect().bottom + 32;
+    const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+    const current = atEnd ? sections.at(-1) : sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= threshold);
+    if (current?.link === active) return;
+    active?.removeAttribute('aria-current');
+    active = current?.link;
+    active?.setAttribute('aria-current', 'location');
+    revealActive();
+  }
+
+  outline.open = sideBySide.matches;
+  sideBySide.addEventListener('change', () => {
+    // Keep a focused link visible if the window narrows.
+    outline.open = sideBySide.matches || panel.matches(':focus-within');
+  }, { signal });
+  outline.addEventListener('toggle', () => {
+    if (outline.open && drawer) drawer.open = false;
+    revealActive();
+  }, { signal });
+  drawer?.addEventListener('toggle', () => {
+    if (drawer.open) outline.open = false;
+  }, { signal });
+  window.addEventListener('scroll', trackSection, { signal, passive: true });
+  const observer = new ResizeObserver(trackSection);
+  observer.observe(document.querySelector('main')!);
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  trackSection();
+}
 
 document.addEventListener('astro:before-swap', (event) => {
   event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
@@ -174,19 +231,20 @@ document.addEventListener('astro:page-load', () => {
   pageController = new AbortController();
   const { signal } = pageController;
   updateThemeLabel();
-  const outline = document.querySelector<HTMLDetailsElement>('.page-outline');
-  if (outline) {
-    const sideBySide = matchMedia('(min-width: 1201px)');
-    outline.open = sideBySide.matches;
-    sideBySide.addEventListener('change', () => { outline.open = sideBySide.matches; }, { signal });
-  }
+  const hint = document.querySelector('.search-control kbd');
+  if (hint && /Mac|iPhone|iPad/.test(navigator.platform)) hint.textContent = '⌘ K';
   const mobileNavigation = document.querySelector<HTMLDetailsElement>('.mobile-navigation');
+  const outline = document.querySelector<HTMLDetailsElement>('.page-outline');
+  if (outline) setupOutline(outline, mobileNavigation, signal);
   const componentList = document.querySelector<HTMLUListElement>('.component-links');
   const currentComponent = componentList?.querySelector<HTMLElement>('[aria-current="page"]');
   if (componentList && currentComponent) {
     // Scroll only the list. Keep the document and the reader's focus in place.
     const revealCurrent = () => {
-      componentList.scrollTop = currentComponent.offsetTop - componentList.clientHeight / 2;
+      const height = currentComponent.offsetHeight;
+      if (!height) return;
+      const precedingRows = Math.floor(componentList.clientHeight / height / 2);
+      componentList.scrollTop = currentComponent.offsetTop - precedingRows * height;
     };
     void customElements.whenDefined('metro-expander').then(revealCurrent);
     mobileNavigation?.addEventListener('toggle', revealCurrent, { signal });
@@ -216,17 +274,29 @@ document.addEventListener('astro:page-load', () => {
       if (first) { event.preventDefault(); first.focus(); }
     }
   }, { signal });
+  document.querySelector<HTMLUListElement>('#search-results')?.addEventListener('keydown', (event) => {
+    if (!(event.target instanceof HTMLAnchorElement)) return;
+    const row = event.target.closest('li');
+    if (!row || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    event.preventDefault();
+    const next = event.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling;
+    if (next) next.querySelector('a')?.focus();
+    else if (event.key === 'ArrowUp') search?.focus();
+  }, { signal });
   const filter = document.querySelector<MetroTextBox>('metro-text-box#component-filter');
-  filter?.addEventListener('input', () => {
-    const query = filter.value.trim().toLowerCase();
+  const filterComponents = () => {
+    if (!filter) return;
+    const query = filter.value.trim().toLowerCase().replace(/[\s-]+/g, '-');
     let count = 0;
     for (const item of document.querySelectorAll<HTMLElement>('[data-component]')) {
       item.hidden = !item.dataset.component!.includes(query);
       if (!item.hidden) count++;
     }
-    document.querySelector('#component-count')!.textContent = `Components: ${count}`;
+    document.querySelector('#component-count')!.textContent = `${count} ${count === 1 ? 'component' : 'components'}`;
     document.querySelector<HTMLElement>('#component-empty')!.hidden = count !== 0;
-  }, { signal });
+  };
+  filter?.addEventListener('input', filterComponents, { signal });
+  filterComponents();
   let clicks = 0;
   document.querySelector('#hello-button')?.addEventListener('click', () => {
     document.querySelector('#hello-output')!.textContent = `Hello! Clicks: ${++clicks}`;
