@@ -63,11 +63,11 @@ Setting `pivot.value` opens **Archive** without sending an event. Select **Inbox
 - The root import `relict-metro-ui` registers all elements. `relict-metro-ui/browser` points to the standalone browser module.
 - TypeScript provides element and event types for the standard DOM API. In a framework, get a reference to the DOM element. Set its properties and attach listeners with `addEventListener`.
 
-To test a local build before publication, run `npm pack` in the library directory. Install the resulting archive with `npm install ./relict-metro-ui-0.4.0.tgz`.
+To test a local build before publication, run `npm pack` in the library directory. Install the resulting archive with `npm install ./relict-metro-ui-0.4.1.tgz`.
 
 ## Public API
 
-Relict Metro UI uses Lit and TypeScript. Version 0.4.0 covers navigation, collections, tiles, forms, commands, adaptive panes, media, and Toolkit effects. Components from later Windows versions use Phone 8 geometry and theme resources.
+Relict Metro UI uses Lit and TypeScript. Version 0.4.1 covers navigation, collections, tiles, forms, commands, adaptive panes, media, and Toolkit effects. Components from later Windows versions use Phone 8 geometry and theme resources.
 
 [Component API reference](docs/api.md) · [Implementation coverage and host capabilities](docs/implementation.md) · [Design documentation](#design-documentation)
 
@@ -77,7 +77,7 @@ Relict Metro UI uses Lit and TypeScript. Version 0.4.0 covers navigation, collec
 | `metro-pivot-item` | Give each panel a stable, unique, nonempty string `value`. The tab shows `label` or, if that is empty, `value`. | Put panel content in the default slot. Set the Boolean attribute `disabled` to prevent selection. |
 | `metro-command-bar` | Set the `commands` DOM property to an array. `label` names the bar. `more-label` (`moreLabel` in JavaScript) names the ellipsis button. | The Boolean attribute and property `open` control expansion. The `metro-command` event carries the command ID in `detail.id`. |
 | `metro-tile` | `size` accepts `small`, `medium` (default), or `wide`. Use `href`, `target`, and `rel` for links. | Put content in the default slot. The link keeps `label` as its accessible name when a small tile hides the caption. |
-| `metro-tile-board` | Use `columns="4"` or `columns="6"`. Add `editable` to move, resize, and unpin tiles. Add `folders` to group them. | Give each child a stable `id`. Save `event.detail.layout` on `metro-layout-change`. Assign the snapshot to `board.layout` to restore it. [Tile board API](docs/api.md#tiles-and-notifications) |
+| `metro-tile-board` | Set `columns="auto" tile-size="80"` to fit the container. For a fixed count, use an even number of columns from 4 up. Add `editable` to move, resize, and unpin tiles. Add `folders` to group them. | Give each child a stable `id`. Save `event.detail.layout` on `metro-layout-change`. Assign the snapshot to `board.layout` to restore it. [Tile board API](docs/api.md#tiles-and-notifications) |
 
 Both `metro-change` and `metro-command` bubble and cross shadow DOM boundaries. The [API reference](docs/api.md) also lists attributes, slots, and events for form controls, overlays, and indicators.
 
@@ -135,7 +135,7 @@ This example gives the components inside `.mail` a dark theme and a pink accent.
 | Theme | `--metro-color-scheme` |
 | Colors | `--metro-bg`, `--metro-fg`, `--metro-muted`, `--metro-disabled`, `--metro-chrome`, `--metro-border`, `--metro-accent`, `--metro-accent-text`, `--metro-on-accent`, `--metro-focus` |
 | Font, spacing, and motion | `--metro-font`, `--metro-space`, `--metro-motion` |
-| Tiles | `--metro-tile-bg`, `--metro-tile-fg`, `--metro-tile-width`, `--metro-tile-aspect`, `--metro-tile-padding`, `--metro-tile-gap`, `--metro-board-padding` |
+| Tiles | `--metro-tile-bg`, `--metro-tile-fg`, `--metro-tile-width`, `--metro-tile-aspect`, `--metro-tile-padding`, `--metro-tile-gap`, `--metro-tile-size`, `--metro-board-padding` |
 
 | Component | CSS part names for `::part()` |
 | --- | --- |
@@ -296,11 +296,11 @@ METRO_BROWSER=firefox npm run test:browser
 
 `npm run test:package` builds a temporary npm archive and installs it in a separate project. The tests cover plain HTML, React 19 with TypeScript, and Vue 3. They also build all 120 individual imports and load each one in a separate Custom Elements registry. The test project needs access to the npm registry to install dependencies.
 
-`npm pack` creates `relict-metro-ui-0.4.0.tgz`. The archive contains the browser module, ESM modules with TypeScript declarations, the API reference, the design documentation, and the example source files. The library uses a system font stack.
+`npm pack` creates `relict-metro-ui-0.4.1.tgz`. The archive contains the browser module, ESM modules with TypeScript declarations, the API reference, the design documentation, and the example source files. The library uses a system font stack.
 
 ### Release candidate
 
-Push a version tag that matches `package.json`, such as `v0.4.0`. The `v` prefix is optional. For a prerelease tag such as `v0.5.0-rc.1`, use the same prerelease version in `package.json`.
+Push a version tag that matches `package.json`, such as `v0.4.1`. The `v` prefix is optional. For a prerelease tag such as `v0.5.0-rc.1`, use the same prerelease version in `package.json`.
 
 Open the **Release** run for the tag in GitHub Actions. Wait for the browser and package installation checks to pass. Download **release-candidate** from the run's **Artifacts** section. It contains the single `.tgz` archive that the workflow installed and tested.
 

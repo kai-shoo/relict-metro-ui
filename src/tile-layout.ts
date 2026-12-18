@@ -30,6 +30,15 @@ const inside = (a: MetroTilePosition, b: MetroTilePosition) =>
 
 export const clamp = (n: number, max: number) => Math.max(0, Math.min(Math.round(n), max));
 
+/** A wide tile needs four cells. Add columns in pairs to fit another medium tile. */
+export function evenColumns(count: number) {
+  return Number.isFinite(count) && count <= Number.MAX_SAFE_INTEGER ? Math.max(4, Math.floor(count / 2) * 2) : 4;
+}
+
+export function repackTiles(items: MetroTileLayout, columns: number): MetroTileLayout {
+  return packTiles(items.map(t => isFolder(t) ? { ...t, tiles: packTiles(t.tiles, columns) } : t), columns);
+}
+
 /** Pin at the end of the last row that has space. Never fill intentional gaps above it. */
 export function appendTile(items: MetroTileLayout, tile: MetroTilePosition, columns: number): MetroTileLayout {
   const end = rows(items);

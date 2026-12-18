@@ -86,12 +86,16 @@ get('edit').onclick = () => {
   else board.edit();
 };
 
+// Keep the last user edit separate from automatic repacking and display preferences.
+let pins = {};
 function save() {
-  const layout = board.layout;
-  get('empty').hidden = !!layout.length;
-  get('edit').disabled = !layout.length;
+  const empty = board.layout.length === 0;
+  get('empty').hidden = !empty;
+  get('edit').disabled = empty;
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ layout, columns: board.columns, wall: get('wall').checked }));
+    localStorage.setItem(storageKey, JSON.stringify({
+      ...pins, more: get('more').checked, wall: get('wall').checked,
+    }));
   } catch { /* The example also works without storage. */ }
 }
 
@@ -99,29 +103,37 @@ function background() {
   board.wallpaper = get('wall').checked ? '../photos/assets/lake.svg' : '';
 }
 
-get('more').onchange = () => { board.columns = get('more').checked ? 6 : 4; };
+get('more').onchange = save;
 get('wall').onchange = () => { background(); save(); };
 await board.updateComplete;
-const initial = board.layout;
+const initialSizes = apps.map(tile => tile.size);
 let saved;
 try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Use the initial layout. */ }
-if (Array.isArray(saved?.layout)) {
-  get('more').checked = saved.columns === 6;
-  get('wall').checked = !!saved.wall;
-  board.columns = get('more').checked ? 6 : 4;
+get('more').checked = saved?.more ?? saved?.columns === 6;
+get('wall').checked = !!saved?.wall;
+background();
+if (Array.isArray(saved?.layout) && Number.isSafeInteger(saved.columns)) {
+  // Restore coordinates at the saved width before adapting to the current container.
+  board.columns = saved.columns;
   await board.updateComplete;
   board.layout = saved.layout;
-  background();
-}
-get('reset').onclick = async () => {
-  get('more').checked = get('wall').checked = false;
-  board.columns = 4;
+  pins = { layout: board.layout, columns: board.resolvedColumns };
+  board.columns = 'auto';
   await board.updateComplete;
-  board.layout = initial;
+}
+get('reset').onclick = () => {
+  get('more').checked = get('wall').checked = false;
+  apps.forEach((tile, i) => { tile.size = initialSizes[i]; });
+  board.layout = null;
+  pins = {};
   background();
   save();
 };
-board.addEventListener('metro-layout-change', save);
+board.addEventListener('metro-layout-change', event => {
+  if (event.detail.action === 'columns') return;
+  pins = { layout: event.detail.layout, columns: board.resolvedColumns };
+  save();
+});
 save();
 
 let launching = false;

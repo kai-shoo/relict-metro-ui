@@ -11,7 +11,8 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { margin: 0 auto; max-width: 29rem; padding: 1rem 0 2rem; touch-action: pan-y pinch-zoom; }
+main { margin: 0 auto; max-width: 62rem; padding: 1rem 0 2rem; touch-action: pan-y pinch-zoom; }
+#library { max-width: 29rem; margin-inline: auto; }
 header, footer {
   display: flex;
   align-items: center;
@@ -41,11 +42,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid currentColor; out
   font-family: "Segoe UI Symbol", sans-serif;
   font-size: 1.25rem;
 }
-#board { --metro-tile-gap: clamp(5px, 1.7vw, 8px); }
+#board { --metro-tile-gap: clamp(5px, 1.7vw, 8px); --metro-tile-size: 6rem; }
+#start:has(#more:checked) #board { --metro-tile-size: clamp(2.5rem, 12.5cqw, 4rem); }
 #board > * { --metro-icon-size: clamp(1.6rem, 8vw, 2.4rem); }
 #board > :not([size="small"]) { --metro-icon-size: clamp(2.2rem, 12vw, 3.4rem); }
-#board[columns="6"] > * { --metro-icon-size: clamp(1rem, 5vw, 1.7rem); }
-#board[columns="6"] > :not([size="small"]) { --metro-icon-size: clamp(1.5rem, 8vw, 2.5rem); }
+#start:has(#more:checked) #board > * { --metro-icon-size: clamp(1rem, 5vw, 1.7rem); }
+#start:has(#more:checked) #board > :not([size="small"]) { --metro-icon-size: clamp(1.5rem, 8vw, 2.5rem); }
 #mail { --metro-tile-bg: #006bc1; }
 #flagged { --metro-tile-bg: #008477; }
 #settings, #workspace { --metro-tile-bg: #505766; }
@@ -62,7 +64,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid currentColor; out
 .month-name { margin-block-start: .2rem; font-size: .9rem; }
 #date[size="small"] .day-number { font-size: 1.5rem; }
 #date[size="small"] .month-name { display: none; }
-#board[columns="6"] #date:not([size="small"]) .day-number { font-size: clamp(1.5rem, 8vw, 2.75rem); }
+#start:has(#more:checked) #date:not([size="small"]) .day-number { font-size: clamp(1.5rem, 8vw, 2.75rem); }
 footer { justify-content: space-between; font-size: .9rem; }
 input { accent-color: var(--metro-accent); margin: 0; inline-size: 1.1rem; block-size: 1.1rem; }
 p { margin: .55rem 24px 1.25rem; }
@@ -73,5 +75,5 @@ dialog::backdrop { background: #000b; }
 form { text-align: end; }
 @media (max-width: 340px) {
   header, footer { column-gap: .6rem; }
-  #board[columns="6"] .month-name { display: none; }
+  #start:has(#more:checked) .month-name { display: none; }
 }

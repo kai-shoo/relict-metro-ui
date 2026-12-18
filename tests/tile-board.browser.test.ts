@@ -193,6 +193,158 @@ it('leaves the activated tile until last, reverses the order on return and resto
   expect(document.activeElement).toBe(board.querySelector('#photos'));
 });
 
+it('accepts even column counts, limits a fixed grid to its base size and shrinks it in a narrow parent', async () => {
+  const board = await fixture();
+  const grid = board.shadowRoot!.querySelector<HTMLElement>('.grid')!;
+  board.style.width = '920px';
+  board.setAttribute('columns', '12');
+  board.setAttribute('tile-size', '60');
+  await board.updateComplete;
+  expect(board.columns).toBe(12);
+  expect(board.tileSize).toBe(60);
+  expect(board.resolvedColumns).toBe(12);
+  expect(grid.getBoundingClientRect().width).toBe(12 * 60 + 11 * 8);
+  expect(getComputedStyle(grid).gridAutoRows).toBe('60px');
+  expect(board.moveTile('weather', 100, 0)).toBe(true);
+  expect(board.layout.find(t => t.id === 'weather')!.x).toBe(8);
+  board.style.width = '440px';
+  expect(grid.getBoundingClientRect().width).toBe(392);
+  // The previous move can still be settling at the original width.
+  await expect.poll(() => grid.scrollWidth).toBe(grid.clientWidth);
+  for (const [input, expected] of [[11, 10], [8, 8], [5, 4], [2, 4], [NaN, 4], [Infinity, 4], [24, 24]]) {
+    board.columns = input;
+    await board.updateComplete;
+    expect(board.resolvedColumns).toBe(expected);
+    expect(getComputedStyle(grid).gridTemplateColumns.split(' ')).toHaveLength(expected);
+  }
+  board.removeAttribute('columns');
+  board.removeAttribute('tile-size');
+  await board.updateComplete;
+  expect(board.resolvedColumns).toBe(4);
+  expect(board.tileSize).toBeNull();
+  expect(grid.getBoundingClientRect().width).toBe(392);
+});
+
+it('fits pairs of columns to the container, including gaps, tile size changes and reconnects', async () => {
+  const board = document.createElement('metro-tile-board');
+  board.innerHTML = markup;
+  board.style.cssText = 'width: 696px; --metro-tile-gap: 8px; --metro-tile-size: 80px';
+  board.setAttribute('columns', 'auto');
+  document.body.append(board);
+  await board.updateComplete;
+  expect(board.columns).toBe('auto');
+  expect(board.resolvedColumns).toBe(8);
+  const grid = board.shadowRoot!.querySelector<HTMLElement>('.grid')!;
+  await expect.poll(() => getComputedStyle(grid).gridAutoRows).toBe('80px');
+  const changes: string[] = [];
+  board.addEventListener('metro-layout-change', e => changes.push((e as CustomEvent).detail.action));
+  board.style.width = '695px';
+  await expect.poll(() => board.resolvedColumns).toBe(6);
+  board.style.width = '600px';
+  board.style.setProperty('--metro-tile-size', '68px');
+  await expect.poll(() => board.resolvedColumns).toBe(8);
+  board.style.setProperty('--metro-tile-gap', '9px');
+  await expect.poll(() => board.resolvedColumns).toBe(6);
+  board.tileSize = 50;
+  await expect.poll(() => board.resolvedColumns).toBe(10);
+  board.style.width = '208px';
+  await expect.poll(() => board.resolvedColumns).toBe(4);
+  expect(grid.getBoundingClientRect().width).toBe(208);
+  expect(changes).toEqual(['columns', 'columns', 'columns', 'columns', 'columns']);
+  board.remove();
+  board.style.width = '710px';
+  document.body.append(board);
+  await expect.poll(() => board.resolvedColumns).toBe(12);
+  board.columns = 8;
+  await board.updateComplete;
+  expect(grid.getBoundingClientRect().width).toBe(463);
+  board.style.width = '350px';
+  await wait(60);
+  expect(board.resolvedColumns).toBe(8);
+  expect(grid.getBoundingClientRect().width).toBe(350);
+});
+
+it('preserves gaps, folders and pins across automatic reflow until a user edits the layout', async () => {
+  const board = await fixture();
+  board.style.width = '744px';
+  board.columns = 'auto';
+  board.tileSize = 80;
+  await expect.poll(() => board.resolvedColumns).toBe(8);
+  board.group('mail', 'photos', 'Incoming');
+  const id = board.openFolder!;
+  board.moveTile('mail', 6, 0);
+  board.moveTile(id, 6, 0);
+  const saved = board.layout;
+  board.style.width = '350px';
+  await expect.poll(() => board.resolvedColumns).toBe(4);
+  expect(board.openFolder).toBe(id);
+  const folder = board.layout.find(t => t.id === id)!;
+  expect(folder.x).toBeLessThan(4);
+  expect('tiles' in folder && folder.tiles.every(t => t.x < 4)).toBe(true);
+  board.style.width = '744px';
+  await expect.poll(() => board.resolvedColumns).toBe(8);
+  expect(board.layout).toEqual(saved);
+  board.style.width = '350px';
+  await expect.poll(() => board.resolvedColumns).toBe(4);
+  board.unpin('weather');
+  board.style.width = '744px';
+  await expect.poll(() => board.resolvedColumns).toBe(8);
+  expect(board.layout.map(t => t.id)).toEqual([id]);
+  board.style.width = '350px';
+  await expect.poll(() => board.resolvedColumns).toBe(4);
+  board.layout = saved;
+  expect(board.layout).toHaveLength(2);
+  expect(board.layout.every(t => t.x + width(t) <= 4)).toBe(true);
+});
+
+it('keeps the original markup order across reflows and resets to it after an edit', async () => {
+  const board = document.createElement('metro-tile-board');
+  board.columns = 'auto';
+  board.tileSize = 80;
+  board.style.cssText = 'width:696px; --metro-tile-gap:8px';
+  // The narrow tile can fill an earlier gap on a wider board.
+  board.innerHTML = '<metro-tile id="mail"></metro-tile>'
+    + ['a', 'b', 'c', 'd'].map(id => `<metro-tile id="${id}" size="small"></metro-tile>`).join('')
+    + '<metro-tile id="photos" size="wide"></metro-tile><metro-tile id="date"></metro-tile>';
+  document.body.append(board);
+  await board.updateComplete;
+  const first = board.layout;
+  expect(first.at(-1)?.id).toBe('photos');
+  board.style.width = '344px';
+  await expect.poll(() => board.resolvedColumns).toBe(4);
+  expect(board.layout.map(t => t.id)).toEqual(['mail', 'a', 'b', 'c', 'd', 'photos', 'date']);
+  board.unpin('photos');
+  board.layout = null;
+  board.style.width = '696px';
+  await expect.poll(() => board.resolvedColumns).toBe(8);
+  expect(board.layout).toEqual(first);
+});
+
+it('cancels the drag preview when the container crosses a column breakpoint', async () => {
+  const board = await fixture();
+  board.style.width = '744px';
+  board.columns = 'auto';
+  board.tileSize = 80;
+  await expect.poll(() => board.resolvedColumns).toBe(8);
+  await wait(250);
+  const user = userEvent.setup();
+  board.edit('mail');
+  const actions: string[] = [];
+  board.addEventListener('metro-layout-change', e => actions.push((e as CustomEvent).detail.action));
+  await user.pointer({ target: button('Move Mail'), keys: '[MouseLeft>]' });
+  try {
+    await user.pointer({ coords: { x: 585, y: 112 } });
+    await expect.poll(() => !!board.shadowRoot!.querySelector('[data-held]')).toBe(true);
+    board.style.width = '350px';
+    await expect.poll(() => board.resolvedColumns).toBe(4);
+    await expect.element(button('Unpin Mail')).toBeVisible();
+  } finally {
+    await user.pointer({ keys: '[/MouseLeft]' });
+  }
+  expect(actions).toEqual(['columns']);
+  expect(board.layout[0].id).toBe('mail');
+});
+
 it('exchanges a square with four small neighbors and keeps deterministic moves disjoint', () => {
   const square = { x: 0, y: 0, size: 'medium' as const, id: 'square' };
   const block = [0, 1, 2, 3].map(i => ({ x: 2 + i % 2, y: i >> 1, size: 'small' as const, id: String(i) }));
@@ -200,7 +352,7 @@ it('exchanges a square with four small neighbors and keeps deterministic moves d
   expect(swapped.filter(t => t !== square && t.id !== 'square').map(t => t.x)).toEqual([0, 1, 0, 1]);
   let seed = 41;
   const pick = (n: number) => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) % n;
-  for (const columns of [4, 6]) {
+  for (const columns of [4, 6, 8, 10, 12, 24]) {
     let layout: MetroTileLayout = packTiles(Array.from({ length: 14 }, (_, i) =>
       ({ ...square, id: String(i), size: sizes[pick(3)] })), columns);
     for (let step = 0; step < 1000; step++) {

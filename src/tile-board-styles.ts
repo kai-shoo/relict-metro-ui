@@ -9,19 +9,32 @@ export const tileBoardStyles = css`
   }
   :host([hidden]) { display: none; }
   :host([editable]) { padding: var(--metro-board-padding, 24px); overflow: clip; }
-  .stage { container-type: inline-size; }
+  .stage { container-type: inline-size; position: relative; }
+  .ruler, .grid { --spacing: max(0px, var(--metro-tile-gap, clamp(4px, 2cqw, 12px))); }
+  /* Observe the two CSS lengths as well as the container. A theme can change either. */
+  .ruler {
+    position: absolute;
+    inset: 0 auto auto 0;
+    visibility: hidden;
+    pointer-events: none;
+    inline-size: min(100%, max(1px, var(--metro-tile-size, 5rem)));
+    block-size: min(12.5cqw, var(--spacing));
+  }
   .grid {
     display: grid;
     isolation: isolate;
     position: relative;
-    --gap: var(--metro-tile-gap, clamp(4px, 2cqw, 12px));
-    --pitch: calc((100cqw + var(--gap)) / var(--columns));
+    --gap: min(var(--spacing), calc(50cqw / var(--columns)));
+    --board-width: min(100cqw, calc((max(1px, var(--metro-tile-size, 100cqw)) + var(--gap)) * var(--columns) - var(--gap)));
+    --pitch: calc((var(--board-width) + var(--gap)) / var(--columns));
     --unit: calc(var(--pitch) - var(--gap));
+    inline-size: var(--board-width);
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     grid-auto-rows: var(--unit);
     gap: var(--gap);
     touch-action: pan-y pinch-zoom;
   }
+  .grid[data-auto] { --board-width: 100cqw; }
   .cell {
     min-block-size: 0;
     min-inline-size: 0;
@@ -74,7 +87,7 @@ export const tileBoardStyles = css`
     inset: 0;
     background: linear-gradient(#0003, #0003), var(--wall) center / cover no-repeat;
     /* A single photograph seen through multiple windows. Keep its crop during a drag. */
-    inline-size: 100cqw;
+    inline-size: var(--board-width);
     block-size: calc(var(--rows) * var(--pitch) + 64px);
     inset-inline-start: calc(-1 * var(--x) * var(--pitch));
     inset-block-start: calc(-1 * var(--y) * var(--pitch) - var(--pan, 32px));
@@ -88,7 +101,7 @@ export const tileBoardStyles = css`
     --metro-tile-width: 100%;
     --_metro-board-height: 100%;
     --metro-tile-aspect: auto;
-    --metro-tile-padding: clamp(4px, 2.5cqw, 12px);
+    --metro-tile-padding: min(clamp(4px, 2.5cqw, 12px), calc(var(--unit) * .18));
   }
   button, input {
     color: inherit;

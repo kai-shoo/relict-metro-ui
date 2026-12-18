@@ -116,7 +116,7 @@ With the default `presentation="native"`, the browser controls the format, local
 <metro-time-picker name="time" label="Meeting time" value="13:45" step="900"></metro-time-picker>
 ```
 
-In 0.4.0, `presentation="phone"` opens a separate picker page in portrait and landscape. The page orders the scrollable columns by locale and focuses the first column. The Application Bar contains Done and Cancel.
+In 0.4.1, `presentation="phone"` opens a separate picker page in portrait and landscape. The page orders the scrollable columns by locale and focuses the first column. The Application Bar contains Done and Cancel.
 
 - Done applies a valid draft and returns focus to the field. If the value changes, the control emits one `input` event and one `change` event.
 - Cancel, browser Back, Escape, and `closePicker()` return to the field without changing its value.
@@ -155,7 +155,7 @@ To localize labels, set `apply-label`, `cancel-label`, `clear-label`, `previous-
 
 ## List selection and recurring days
 
-Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. In 0.4.0, longer lists and pickers with `full-screen` or `multiple` open a separate page.
+Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. In 0.4.1, longer lists and pickers with `full-screen` or `multiple` open a separate page.
 
 The picker brings the first selected option into view and focuses it. Opening the picker leaves browser history unchanged.
 
@@ -835,7 +835,7 @@ If the focused command disappears or gets the `disabled` HTML attribute, focus m
 Use `metro-tile-board` to arrange tiles on a web page. The board keeps the original elements and their links. It does not change the operating system Start screen. [Try the Start screen](../examples/start/index.html)
 
 ```html
-<metro-tile-board id="start" editable folders>
+<metro-tile-board id="start" columns="auto" tile-size="80" editable folders>
   <metro-tile id="mail" href="/mail" label="Mail">
     <metro-icon name="mail"></metro-icon>
   </metro-tile>
@@ -843,7 +843,17 @@ Use `metro-tile-board` to arrange tiles on a web page. The board keeps the origi
 </metro-tile-board>
 ```
 
-Give each direct child a unique, stable `id`. Use `metro-tile`, `metro-live-tile`, or `metro-hub-tile`. Set `columns` to 4 (default) or 6. Small tiles use one cell, medium tiles use two columns and two rows, and wide tiles use four columns and two rows. Changing the column count repacks the grid.
+Give each direct child a unique, stable `id`. Use `metro-tile`, `metro-live-tile`, or `metro-hub-tile`. A small tile uses one cell. A medium tile uses two columns and two rows. A wide tile uses four columns and two rows.
+
+| Layout | Settings | Result |
+| --- | --- | --- |
+| Fixed count | `columns="8"` | The cells fill the row. Use any even count from 4 up. The default is 4. The board rounds odd counts down and keeps at least 4 columns. |
+| Fixed base size | `columns="8" tile-size="72"` | Each small tile measures 72 CSS pixels per side. The tiles shrink together if the container is too narrow. |
+| Fit the container | `columns="auto" tile-size="72"` | The board fits as many pairs of columns as it can at the requested size. The cells share the remaining width. If four cells do not fit, they shrink to fit. |
+
+Set `tile-size` or `tileSize` to a positive number of CSS pixels. To use a CSS length such as `5rem`, omit the attribute and set `--metro-tile-size`. The default in automatic mode is `5rem`. The board measures the space inside its padding and includes `--metro-tile-gap` in the calculation. With 632 pixels of space, a base size of 72 pixels and 8-pixel gaps, eight columns fit exactly. Read `board.resolvedColumns` to get the current count.
+
+Automatic mode responds to changes in the container, including a split pane or sidebar. It repacks tiles and folder contents when the count changes. Return to the original count to recover your positions and gaps. Editing at a new width makes that layout the new starting point.
 
 Add `editable` to enable editing. Hold a tile or press F2. The top button unpins it. The lower arrow cycles through medium, small, and wide. The optional `sizes` attribute on a child limits this sequence. A tile with one size has no resize button.
 
@@ -862,7 +872,7 @@ Call `moveTile(id, x, y)`, `resizeTile(id, size?)`, `unpin(id)`, or `pin(id)` fo
 
 Read `layout` for a copy of the pinned positions. Each record has `id`, `x`, `y`, and `size`. Coordinates count small cells from zero at the start of the row and the top of the grid. A folder adds `title` and `tiles` with local coordinates. The `metro-layout-change` event reports `detail.action`, `detail.id`, and `detail.layout` after a change. A column change uses an empty ID. Drag previews and restores do not emit this event.
 
-Save the column count with the snapshot. Set the column count before you restore the positions. Assign `board.layout = saved.layout` to restore them. The board skips missing children and rejects overlapping positions. Omitted children stay unpinned. Set `board.layout = null` to pack all children at their current sizes.
+Save `board.resolvedColumns` with the snapshot. Ignore `detail.action === 'columns'` if you want to save only user edits. To restore the layout, set `board.columns` to the saved number. Wait for `board.updateComplete`. Assign `board.layout = saved.layout`. Set `board.columns = 'auto'` to adapt the saved positions to the current container. The board skips missing children and rejects overlapping positions. Omitted children stay unpinned. Set `board.layout = null` to pack all children at their current sizes in markup order.
 
 Set `wallpaper` to an image URL for a common background. Use `opaque` on a child to keep its own color. The `metro-tile-activate` event gives you `detail.id` for an ordinary activation. To animate navigation, call `event.preventDefault()`, await `board.playExit(id)`, then open the destination. Call `board.playEntrance(id)` on return. Modified link clicks keep their browser behavior.
 

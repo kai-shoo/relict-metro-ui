@@ -9,7 +9,7 @@ import { featherAnimations } from './turnstile-feather-effect.js';
 import { tileBoardStyles } from './tile-board-styles.js';
 import { TileGesture } from './tile-gesture.js';
 import {
-  appendTile, arrangeTiles, clamp, folderBoundary, height, isFolder, packTiles, removeTile, restoreTiles,
+  appendTile, arrangeTiles, clamp, evenColumns, folderBoundary, height, isFolder, packTiles, removeTile, repackTiles, restoreTiles,
   rows, sizes, width, type MetroTileFolder, type MetroTileLayout, type MetroTilePosition,
 } from './tile-layout.js';
 import { type MetroTile, type MetroTileSize } from './tile.js';
@@ -72,14 +72,19 @@ export class MetroTileBoard extends LitElement {
   static override shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, slotAssignment: 'manual' };
   static override styles = [metroTheme, tileBoardStyles];
   static override properties = {
-    columns: { type: Number, reflect: true },
+    columns: {
+      reflect: true,
+      converter: (value: string | null) => value?.trim().toLowerCase() === 'auto' ? 'auto' : Number(value ?? 4),
+    },
+    tileSize: { attribute: 'tile-size', type: Number, reflect: true },
     editable: { type: Boolean, reflect: true },
     folders: { type: Boolean, reflect: true },
     wallpaper: { type: String },
     layout: { attribute: false, noAccessor: true },
   };
 
-  declare columns: number;
+  declare columns: number | 'auto';
+  declare tileSize: number | null;
   declare editable: boolean;
   declare folders: boolean;
   declare wallpaper: string;
@@ -88,6 +93,10 @@ export class MetroTileBoard extends LitElement {
   #keys = new WeakMap<Tile, string>();
   #serial = 0;
   #items: MetroTileLayout = [];
+  #columns = 4;
+  #source?: { columns?: number; items: MetroTileLayout };
+  #resize?: ResizeObserver;
+  #measureFrame = 0;
   #initial?: MetroTileLayout;
   #initialized = false;
   #selected = '';
@@ -112,6 +121,7 @@ export class MetroTileBoard extends LitElement {
   constructor() {
     super();
     this.columns = 4;
+    this.tileSize = null;
     this.editable = false;
     this.folders = false;
     this.wallpaper = '';
@@ -119,6 +129,8 @@ export class MetroTileBoard extends LitElement {
 
   get selectedId(): string | null { return this.#selected || null; }
   get openFolder(): string | null { return this.#open || null; }
+  /** Number of small cells per row after the last layout pass. */
+  get resolvedColumns(): number { return this.#columns; }
   get layout(): MetroTileLayout { return structuredClone(this.#items); }
 
   set layout(value: MetroTileLayout | null) {
@@ -131,12 +143,62 @@ export class MetroTileBoard extends LitElement {
     this.done();
     this.#open = '';
     this.#clearDeparture();
+    if (value != null) this.#source = undefined;
     this.#items = next;
     this.requestUpdate();
   }
 
-  get #columns() { return this.columns === 6 ? 6 : 4; }
   get #grid() { return this.renderRoot.querySelector<HTMLElement>('.grid')!; }
+
+  #setColumns(columns: number) {
+    if (this.#columns === columns) return;
+    this.#gesture?.cancel();
+    this.#clearDeparture();
+    // Keep the user's positions across a temporary resize. Repeatedly packing a
+    // packed layout can change the order when a small tile fills an earlier gap.
+    if (this.columns === 'auto' && this.#initialized) {
+      this.#source ??= { columns: this.#columns, items: this.#items };
+    }
+    this.#columns = columns;
+    if (!this.#initialized) return;
+    const next = this.#source?.columns === columns ? this.#source.items
+      : repackTiles(this.#source?.items ?? this.#items, columns);
+    this.#commit(next, '', 'columns');
+  }
+
+  #measure() {
+    const ruler = this.renderRoot.querySelector<HTMLElement>('.ruler');
+    if (!ruler || !this.isConnected || this.columns !== 'auto') return;
+    const style = getComputedStyle(ruler);
+    const size = parseFloat(style.inlineSize);
+    const gap = parseFloat(style.blockSize);
+    const available = parseFloat(getComputedStyle(ruler.parentElement!).inlineSize);
+    if (available > 0 && size > 0) this.#setColumns(evenColumns((available + gap) / (size + gap)));
+  }
+
+  #scheduleMeasure = () => {
+    if (!this.#resize || this.#measureFrame) return;
+    this.#measureFrame = this.ownerDocument.defaultView!.requestAnimationFrame(() => {
+      this.#measureFrame = 0;
+      this.#measure();
+    });
+  };
+
+  #stopMeasuring() {
+    this.#resize?.disconnect();
+    this.#resize = undefined;
+    this.ownerDocument.defaultView?.cancelAnimationFrame(this.#measureFrame);
+    this.#measureFrame = 0;
+  }
+
+  #watchSize() {
+    const ruler = this.renderRoot.querySelector<HTMLElement>('.ruler');
+    if (!ruler || !this.isConnected || this.#resize) return;
+    this.#resize = new ResizeObserver(this.#scheduleMeasure);
+    this.#resize.observe(ruler.parentElement!);
+    this.#resize.observe(ruler);
+    this.#measure();
+  }
 
   override connectedCallback() {
     super.connectedCallback();
@@ -155,13 +217,20 @@ export class MetroTileBoard extends LitElement {
       if (e.composedPath()[0] === this && !this.#suppress) this.done();
     }, options);
     this.ownerDocument.addEventListener('scroll', this.#pan, { ...options, capture: true, passive: true });
-    this.ownerDocument.defaultView?.addEventListener('resize', this.#pan, options);
+    this.ownerDocument.defaultView?.addEventListener('resize', () => {
+      this.#scheduleMeasure();
+      this.#pan();
+    }, options);
     this.#observer.observe(this, { childList: true, subtree: true, attributes: true,
       attributeFilter: ['size', 'sizes', 'id', 'label', 'href', 'hidden', 'opaque'] });
-    if (this.hasUpdated) this.#sync();
+    if (this.hasUpdated) {
+      this.#watchSize();
+      this.#sync();
+    }
   }
 
   override disconnectedCallback() {
+    this.#stopMeasuring();
     this.#observer.disconnect();
     this.#events?.abort();
     this.#gesture?.cancel();
@@ -172,15 +241,24 @@ export class MetroTileBoard extends LitElement {
   }
 
   #pack() {
-    return packTiles([...this.#tiles].map(([id, tile]) => position(id, tile)), this.#columns);
+    const items = [...this.#tiles].map(([id, tile]) => position(id, tile));
+    // Until the first edit, every width should use the original markup order.
+    this.#source = this.columns === 'auto' ? { items } : undefined;
+    return packTiles(items, this.#columns);
   }
 
   #restore(value: MetroTileLayout) {
-    return restoreTiles(value, this.#columns, new Map([...this.#tiles].map(([id, tile]) => [id, choices(tile)])));
+    const allowed = new Map([...this.#tiles].map(([id, tile]) => [id, choices(tile)]));
+    const current = restoreTiles(value, this.#columns, allowed);
+    if (current || this.columns !== 'auto') return current;
+    // A snapshot from a larger display can have valid tiles past the new right edge.
+    const wider = restoreTiles(value, Number.MAX_SAFE_INTEGER, allowed);
+    return wider && repackTiles(wider, this.#columns);
   }
 
   #sync() {
     const old = this.#tiles;
+    const previous = this.#items;
     this.#tiles = new Map();
     for (const tile of Array.from(this.children) as Tile[]) {
       if (!tile.matches('metro-tile,metro-live-tile,metro-hub-tile') || tile.hidden) continue;
@@ -212,6 +290,7 @@ export class MetroTileBoard extends LitElement {
       }
       if (this.#selected && !locate(this.#items, this.#selected)) this.done();
       if (this.#open && !locate(this.#items, this.#open)) this.#open = '';
+      if (previous !== this.#items) this.#source = undefined;
     }
     this.requestUpdate();
   }
@@ -232,6 +311,7 @@ export class MetroTileBoard extends LitElement {
   }
 
   #commit(next: MetroTileLayout, id: string, action: MetroTileLayoutChange['action']) {
+    if (action !== 'columns') this.#source = undefined;
     this.#items = next;
     if (this.#open && !locate(next, this.#open)) this.#open = '';
     const at = locate(next, id);
@@ -559,14 +639,15 @@ export class MetroTileBoard extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues<this>) {
-    if (!this.hasUpdated) this.#sync();
-    else {
+    if (changed.has('columns') && this.columns !== 'auto') {
+      this.#stopMeasuring();
+      this.#source = undefined;
+      this.#setColumns(evenColumns(this.columns));
+    }
+    if (!this.hasUpdated) {
+      if (this.columns !== 'auto') this.#sync();
+    } else {
       if (changed.has('editable') && !this.editable) this.done();
-      if (changed.has('columns')) {
-        this.#gesture?.cancel();
-        const items = this.#items.map(t => isFolder(t) ? { ...t, tiles: packTiles(t.tiles, this.#columns) } : t);
-        this.#commit(packTiles(items, this.#columns), '', 'columns');
-      }
       for (const cell of this.#cells()) {
         const id = cell.dataset.id!;
         if (!this.#before.has(id)) this.#before.set(id, cell.getBoundingClientRect());
@@ -585,7 +666,12 @@ export class MetroTileBoard extends LitElement {
     }
   }
 
-  protected override updated() {
+  protected override updated(changed: PropertyValues<this>) {
+    if (this.columns === 'auto') {
+      if (!this.#resize) this.#watchSize();
+      else if (changed.has('tileSize')) this.#measure();
+      if (!this.#initialized && this.isConnected) this.#sync();
+    }
     for (const slot of this.renderRoot.querySelectorAll<HTMLSlotElement>('slot[data-id]')) {
       const node = this.#tiles.get(slot.dataset.id!);
       if (!node) continue;
@@ -713,8 +799,11 @@ export class MetroTileBoard extends LitElement {
     if (this.#leaving) cells.push({ tile: this.#leaving, row: this.#leaving.y, nested: false });
     cells.sort((a, b) => a.row - b.row || a.tile.x - b.tile.x);
     return html`
-      <div class="stage">
-        <div class="grid" part="grid" ?data-editing=${!!this.#selected}
+      <div class="stage" style=${styleMap({
+        '--metro-tile-size': this.tileSize && Number.isFinite(this.tileSize) && this.tileSize > 0 ? `${this.tileSize}px` : null,
+      })}>
+        ${this.columns === 'auto' ? html`<div class="ruler" aria-hidden="true"></div>` : nothing}
+        <div class="grid" part="grid" ?data-editing=${!!this.#selected} ?data-auto=${this.columns === 'auto'}
           style=${styleMap({ '--columns': String(this.#columns), '--rows': String(rows(items) + extra),
             '--wall': this.wallpaper ? `url(${JSON.stringify(this.wallpaper)})` : null })}
           @dragstart=${(e: DragEvent) => { if (this.editable) e.preventDefault(); }}
