@@ -8,7 +8,7 @@ const executablePath = process.env.METRO_BROWSER_PATH
 
 export default defineConfig({
   optimizeDeps: {
-    include: ['lit', 'lit/directives/if-defined.js', 'lit/directives/live.js', 'lit/directives/repeat.js'],
+    include: ['lit', 'lit/directives/if-defined.js', 'lit/directives/live.js', 'lit/directives/repeat.js', 'lit/directives/style-map.js'],
   },
   test: {
     // Several suites exercise clipboard, popups or multi-touch in live browser windows.

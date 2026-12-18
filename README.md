@@ -42,7 +42,7 @@ npm install relict-metro-ui
 </html>
 ```
 
-The browser module includes Lit and registers all 119 tags. [Try Pivot in the browser](https://kai-shoo.github.io/relict-metro-ui/components/pivot/).
+The browser module includes Lit and registers all 120 tags. [Try Pivot in the browser](https://kai-shoo.github.io/relict-metro-ui/components/pivot/).
 
 ### Application with a bundler
 
@@ -63,11 +63,11 @@ Setting `pivot.value` opens **Archive** without sending an event. Select **Inbox
 - The root import `relict-metro-ui` registers all elements. `relict-metro-ui/browser` points to the standalone browser module.
 - TypeScript provides element and event types for the standard DOM API. In a framework, get a reference to the DOM element. Set its properties and attach listeners with `addEventListener`.
 
-To test a local build before publication, run `npm pack` in the library directory. Install the resulting archive with `npm install ./relict-metro-ui-0.3.0.tgz`.
+To test a local build before publication, run `npm pack` in the library directory. Install the resulting archive with `npm install ./relict-metro-ui-0.4.0.tgz`.
 
 ## Public API
 
-Relict Metro UI uses Lit and TypeScript. Version 0.3.0 covers navigation, collections, tiles, forms, commands, adaptive panes, media, and Toolkit effects. Components from later Windows versions use Phone 8 geometry and theme resources.
+Relict Metro UI uses Lit and TypeScript. Version 0.4.0 covers navigation, collections, tiles, forms, commands, adaptive panes, media, and Toolkit effects. Components from later Windows versions use Phone 8 geometry and theme resources.
 
 [Component API reference](docs/api.md) · [Implementation coverage and host capabilities](docs/implementation.md) · [Design documentation](#design-documentation)
 
@@ -76,7 +76,8 @@ Relict Metro UI uses Lit and TypeScript. Version 0.3.0 covers navigation, collec
 | `metro-pivot` | `value` and `label` are strings. Match `value` to the panel you want to select. The accessible name of the tab list comes from `label` or defaults to `Sections`. | Put `metro-pivot-item` elements directly inside the Pivot. The `metro-change` event carries the selected value in `detail.value`. |
 | `metro-pivot-item` | Give each panel a stable, unique, nonempty string `value`. The tab shows `label` or, if that is empty, `value`. | Put panel content in the default slot. Set the Boolean attribute `disabled` to prevent selection. |
 | `metro-command-bar` | Set the `commands` DOM property to an array. `label` names the bar. `more-label` (`moreLabel` in JavaScript) names the ellipsis button. | The Boolean attribute and property `open` control expansion. The `metro-command` event carries the command ID in `detail.id`. |
-| `metro-tile` | `size` accepts `small`, `medium` (default), or `wide`. Use `href`, `target`, and `rel` for links. | Put content in the default slot. The tile displays `label` and uses it as the accessible name of the link. |
+| `metro-tile` | `size` accepts `small`, `medium` (default), or `wide`. Use `href`, `target`, and `rel` for links. | Put content in the default slot. The link keeps `label` as its accessible name when a small tile hides the caption. |
+| `metro-tile-board` | Use `columns="4"` or `columns="6"`. Add `editable` to move, resize, and unpin tiles. Add `folders` to group them. | Give each child a stable `id`. Save `event.detail.layout` on `metro-layout-change`. Assign the snapshot to `board.layout` to restore it. [Tile board API](docs/api.md#tiles-and-notifications) |
 
 Both `metro-change` and `metro-command` bubble and cross shadow DOM boundaries. The [API reference](docs/api.md) also lists attributes, slots, and events for form controls, overlays, and indicators.
 
@@ -134,13 +135,14 @@ This example gives the components inside `.mail` a dark theme and a pink accent.
 | Theme | `--metro-color-scheme` |
 | Colors | `--metro-bg`, `--metro-fg`, `--metro-muted`, `--metro-disabled`, `--metro-chrome`, `--metro-border`, `--metro-accent`, `--metro-accent-text`, `--metro-on-accent`, `--metro-focus` |
 | Font, spacing, and motion | `--metro-font`, `--metro-space`, `--metro-motion` |
-| Tiles | `--metro-tile-bg`, `--metro-tile-fg`, `--metro-tile-width`, `--metro-tile-aspect` |
+| Tiles | `--metro-tile-bg`, `--metro-tile-fg`, `--metro-tile-width`, `--metro-tile-aspect`, `--metro-tile-padding`, `--metro-tile-gap`, `--metro-board-padding` |
 
 | Component | CSS part names for `::part()` |
 | --- | --- |
 | Pivot | `tablist`, `tab`, `viewport`, `panel` |
 | CommandBar | `bar`, `primary`, `command`, `icon`, `separator`, `overflow-toggle`, `overflow` |
 | Tile | `surface`, `content`, `label` |
+| Tile board | `grid`, `cell`, `grab`, `resize`, `unpin`, `folder`, `folder-heading`, `extract` |
 
 The heading proportions, accent colors, square tile corners, and circular command buttons follow Windows Phone 8 Silverlight. Pivot uses smaller headings in narrow containers. In the light theme, inactive tabs have more contrast than in the original Silverlight style. With `prefers-reduced-motion: reduce`, Pivot switches panels without a transition. Buttons still give visual feedback.
 
@@ -150,13 +152,14 @@ The heading proportions, accent colors, square tile corners, and circular comman
 
 From the repository root, run `npm run build` and then `npm run serve`. Open `http://127.0.0.1:4173/` for the Start screen or `http://127.0.0.1:4173/examples/catalog/` for the [component catalog](examples/catalog/index.html).
 
-The catalog gives you an import and an HTML example for each of the 119 tags. Select the component tag button to open an alphabetical LongListSelector. It shows short names such as `text-block`. Use the jump button to go to a letter.
+The catalog gives you an import and an HTML example for each of the 120 tags. Select the component tag button to open an alphabetical LongListSelector. It shows short names such as `text-block`. Use the jump button to go to a letter.
 
 For a single component, copy its HTML snippet and load `metro-ui.js`. For a complete app, copy the example directory with its HTML, CSS, JavaScript, and assets. The source includes the data, commands, and routes. Update the path to `metro-ui.js`. If you copy several screens, keep their relative paths or update the links.
 
 **Navigation and layout**
 
-- [Start screen](examples/start/index.html) and [Mail](examples/mail/index.html) — Open a folder from a tile. Switch folders, run a folder command, or open a message. Back restores the list position and focus. In a short landscape window, the commands move to the side.
+- [Start screen](examples/start/index.html) — Hold a tile or press F2. Use the lower arrow to resize it. Drag a tile onto another and wait for the plus sign to make a folder. Select **All apps** to pin a tile again. Start saves the layout in this browser.
+- [Mail](examples/mail/index.html) — Open **Flagged mail** from Start. Switch folders, run a folder command, or open a message. Back restores the list position and focus. In a short landscape window, the commands move to the side.
 - [Projects](examples/navigation/index.html) — The top navigation marks the current route. It keeps links available in compact mode and restores focus after Back.
 - [Launch screen](examples/launch/index.html) — Start from a direct link or a saved route. While a record loads, Back returns to the list. The splash screen stays out of the history.
 - [Phone Hub](examples/phone-hub/) and [Desktop Hub](examples/phone-hub/desktop.html) — Phone Hub uses the commands of the first visible section.
@@ -291,13 +294,13 @@ METRO_BROWSER=firefox npm run test:browser
 
 **Package tests**
 
-`npm run test:package` builds a temporary npm archive and installs it in a separate project. The tests cover plain HTML, React 19 with TypeScript, and Vue 3. They also build all 119 individual imports and load each one in a separate Custom Elements registry. The test project needs access to the npm registry to install dependencies.
+`npm run test:package` builds a temporary npm archive and installs it in a separate project. The tests cover plain HTML, React 19 with TypeScript, and Vue 3. They also build all 120 individual imports and load each one in a separate Custom Elements registry. The test project needs access to the npm registry to install dependencies.
 
-`npm pack` creates `relict-metro-ui-0.3.0.tgz`. The archive contains the browser module, ESM modules with TypeScript declarations, the API reference, the design documentation, and the example source files. The library uses a system font stack.
+`npm pack` creates `relict-metro-ui-0.4.0.tgz`. The archive contains the browser module, ESM modules with TypeScript declarations, the API reference, the design documentation, and the example source files. The library uses a system font stack.
 
 ### Release candidate
 
-Push a version tag that matches `package.json`, such as `v0.3.0`. The `v` prefix is optional. For a prerelease tag such as `v0.4.0-rc.1`, use the same prerelease version in `package.json`.
+Push a version tag that matches `package.json`, such as `v0.4.0`. The `v` prefix is optional. For a prerelease tag such as `v0.5.0-rc.1`, use the same prerelease version in `package.json`.
 
 Open the **Release** run for the tag in GitHub Actions. Wait for the browser and package installation checks to pass. Download **release-candidate** from the run's **Artifacts** section. It contains the single `.tgz` archive that the workflow installed and tested.
 
@@ -319,10 +322,10 @@ For verification only, remove the variable or set it to `false` before you push 
 
 Use an npm CLI that supports `npm stage`, such as npm 11.19.1 bundled with Node.js 24.22.3. For the first run, use a prerelease and follow the live `next` check below. Start that check before you push the tag.
 
-1. Choose an unused version. Run `npm version 0.4.0-rc.1 --no-git-tag-version` with that version.
+1. Choose an unused version. Run `npm version 0.5.0-rc.1 --no-git-tag-version` with that version.
 2. Commit the changes to `package.json` and `package-lock.json`. Land the commit on `main`.
-3. Tag that commit. For the example version, run `git tag v0.4.0-rc.1 <commit>`.
-4. Push the tag with `git push origin v0.4.0-rc.1`.
+3. Tag that commit. For the example version, run `git tag v0.5.0-rc.1 <commit>`.
+4. Push the tag with `git push origin v0.5.0-rc.1`.
 5. Open the **Release** run. Confirm that verification and staging passed. The staging job uses the verified archive from that run. It requests `next` for prereleases or `latest` for stable releases. Staging alone does not change either dist-tag.
 
 **Review and approve**
@@ -334,8 +337,8 @@ Use an npm CLI that supports `npm stage`, such as npm 11.19.1 bundled with Node.
 
 **Live `next` check (outstanding)**
 
-Use the prerelease version from the first run in place of `0.4.0-rc.1`.
+Use the prerelease version from the first run in place of `0.5.0-rc.1`.
 
 1. **Before you push the tag**, record the current dist-tags with `npm view relict-metro-ui dist-tags --prefer-online`.
-2. **After staging and before approval**, run `npm view relict-metro-ui@0.4.0-rc.1 version --prefer-online` as a public registry reader. Expect a version-not-found error. Check that the dist-tags have not changed.
+2. **After staging and before approval**, run `npm view relict-metro-ui@0.5.0-rc.1 version --prefer-online` as a public registry reader. Expect a version-not-found error. Check that the dist-tags have not changed.
 3. **After 2FA approval**, repeat both commands. Confirm that the version is public, `next` points to it, and `latest` still has the recorded value.

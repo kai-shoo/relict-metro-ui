@@ -2,13 +2,13 @@
 
 Use the [Component API reference](api.md) to find the tags in the current build. [Components and contracts](components.md) and [User flows and behavior](flows.md) also describe complete screens, app behavior, and integration with the system shell.
 
-| Area | Available in the web library (0.3.0) | What to check on a device or with a host |
+| Area | Available in the web library (0.4.0) | What to check on a device or with a host |
 | --- | --- | --- |
 | Pages and navigation | Frame, Page, Pivot, LockablePivot, SelectorBar, NavigationView with top or side navigation, BreadcrumbBar, Panorama, Phone Hub, Desktop Hub, TabView, and ListDetails. Dropping a tab outside the row asks the host to open a window. Dropping it into another window’s tab row transfers the session. | On a physical desktop, drag a tab outside the page. Check how the system handles the drop. |
 | Commands and overlays | AppBarButton, AppBarToggleButton, AppBarSeparator, CommandBar, CommandBarFlyout, Dialog, Flyout, MenuFlyout, ContextMenu, Popup, TeachingTip, SplitButton, DropDownButton, Tooltip, MetroBackScope, MetroKeyboardScope, and MetroFormViewport. | Test the system Back gesture and the on-screen keyboard on a physical mobile device. |
 | Collections | ScrollViewer, Expander, ListBox, ListView, GridView, LongListSelector with Quick Jump, TreeView, FlipView, PipsPager, SemanticZoom, ItemsView, ItemsRepeater, AnnotatedScrollBar, SwipeControl, RefreshContainer, ReorderList, CrossSlide, CollectionTransfer, and MetroSelectionSet. CrossSlide can start a transfer at the second gesture threshold. CollectionTransfer can move or copy a group in one transaction. | Check for conflicts between gestures and scrolling on physical devices. |
 | Forms and input | Button, ToggleButton, RepeatButton, Hyperlink, CheckBox, Radio, RadioGroup, ToggleSwitch, ComboBox, TextBox, PasswordBox, AutoSuggestBox, SpeechTextBox, Slider, NumberBox, Rating, DatePicker, TimePicker, ListPicker, RecurringDaysPicker, CalendarView, CalendarDatePicker, ColorPicker, RichEditBox, FilePicker, ShareButton, InkCanvas, and CameraCapture. With `presentation="phone"`, DatePicker and TimePicker open a page with scrolling columns. | Test a physical camera and pen. Check native speech recognition and the system Share menu. |
-| Status and shell integration | ProgressBar, ProgressRing, InfoBar, InfoBadge, TransferControl, StatusBar, Tile, LiveTile, HubTile, Toast, NotificationCenter, and Reminder. Host adapters support tile pinning and lock screen updates. MetroReminderScheduler sends requests to the host. Browser support includes notifications, activation from a notification, and the Badging API. | Test the native scheduler, system tiles, and lock screen. Click a notification in the system shell. Check the app badge. |
+| Status and shell integration | ProgressBar, ProgressRing, InfoBar, InfoBadge, TransferControl, StatusBar, Tile, TileBoard, LiveTile, HubTile, Toast, NotificationCenter, and Reminder. Host adapters support tile pinning and lock screen updates. MetroReminderScheduler sends requests to the host. Browser support includes notifications, activation from a notification, and the Badging API. | Test the native scheduler, system tiles, and lock screen. Click a notification in the system shell. Check the app badge. |
 | Content and layout | SplitView, TwoPaneView, TextBlock, RichTextBlock, Label, Grid, StackPanel, WrapPanel, Canvas, Border, ContentControl, ContentPresenter, Icon, AnimatedIcon, Shape, PersonPicture, Image, ImageBrush, MultiScaleImage, MediaPlayer, MapView, WebView, TitleBar, TableView, Chart, SlideInEffect, TiltEffect, TurnstileFeatherEffect, and NavigationTransition for Frame. | Check layouts on physical displays. Test changes in device permissions. Check maps with external map providers. |
 
 The library maps several [Windows Phone Toolkit features](components.md#windows-phone-toolkit-extensions) to existing web components. `metro-dialog` implements the common contract for ContentDialog, MessageDialog, and CustomMessageBox. AutoSuggestBox supplies search suggestions. TextBox provides the phone text field. LongListSelector supports multiple selection and group selection. Use ProgressBar in indeterminate mode for the Toolkit’s PerformanceProgressBar pattern. MapView supports markers and location requests.
@@ -40,8 +40,9 @@ The full Vitest Browser Mode suite runs in Chromium. It includes touch emulation
 - The [Selection across groups](../examples/collections/selection.html) example checks record availability over HTTP before adding records to the queue. It lists the names of skipped records. Each addition gets a unique key, even if the record is already in the queue. Back returns focus to the selection button.
 
 <a id="flows-and-verified-limits-in-020"></a>
+<a id="flows-and-verified-limits-in-030"></a>
 
-## Flows and verified limits in 0.3.0
+## Flows and verified limits in 0.4.0
 
 | Flow | What to check in the browser |
 | --- | --- |
@@ -52,7 +53,7 @@ The full Vitest Browser Mode suite runs in Chromium. It includes touch emulation
 | Collections | In the [request list](../examples/refresh/), check the first load, cancellation, and retry after a network failure. Check the scroll anchor and focus after records change order. In [Offline files](../examples/offline/), the group checkbox and command bar share one selection. Cache Storage keeps selected files available offline. |
 | Settings | In [Appearance](../examples/appearance/), change the system theme while editing a number. The field keeps its value, focus, and text selection. Brightness changes affect the preview. If a save fails, retry with the same draft. |
 
-The [component catalog](../examples/catalog/) shows the import, HTML, and a working example for each of the 119 registered tags. A test compares this list with the npm package exports. See the [Component API reference](api.md).
+The [component catalog](../examples/catalog/) shows the import, HTML, and a working example for each of the 120 registered tags. A test compares this list with the npm package exports. See the [Component API reference](api.md).
 
 The browser tests ran on Linux. For the form, Chromium exposed the field’s accessible name, external description, error, and status change through AT-SPI. Orca 51.1 produced speech for the field and the save confirmation. In the request list, the result count changed once. Two subsequent responses left it unchanged. Orca announced the count once. These checks used the text of the speech output.
 

@@ -7,10 +7,12 @@ import './tile.js';
 import type { MetroTileSize } from './tile.js';
 import { metroTheme } from './theme.js';
 
-export type MetroLiveTileMode = 'flip' | 'cycle' | 'iconic';
+export type MetroLiveTileMode = 'flip' | 'cycle' | 'iconic' | 'mosaic';
 export type MetroLiveTileSize = MetroTileSize | 'default' | 'large';
 
 export interface MetroLiveTileFrame {
+  /** Optional visible caption. The accessible name of the destination stays constant. */
+  readonly label?: string;
   readonly title?: string;
   readonly text?: string;
   readonly image?: string;
@@ -32,6 +34,7 @@ export interface MetroLiveTileContent extends MetroLiveTileFields {
 }
 
 const sizes: MetroLiveTileSize[] = ['small', 'default', 'medium', 'wide', 'large'];
+let nextPhase = 0;
 
 function resolveFields(base: MetroLiveTileFields, changes: MetroLiveTileFields): MetroLiveTileFields {
   return {
@@ -62,6 +65,7 @@ export class MetroLiveTile extends LitElement {
     size: { type: String, reflect: true },
     mode: { type: String, reflect: true },
     paused: { type: Boolean, reflect: true },
+    pan: { type: Boolean, reflect: true },
     interval: { type: Number },
     content: { attribute: false, noAccessor: true },
   };
@@ -74,25 +78,44 @@ export class MetroLiveTile extends LitElement {
     :host([size="wide"]), :host([size="large"]) { --_metro-live-tile-width: var(--metro-tile-width, 21.5rem); }
 
     .visual, .flip, .face { box-sizing: border-box; inline-size: 100%; block-size: 100%; min-block-size: 0; }
-    .visual { display: grid; perspective: 36rem; }
+    metro-tile::part(label) { display: none; }
+    .visual { display: grid; perspective: 36rem; position: relative; container-type: inline-size; }
+    .visual, .flip { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
     .flip {
+      --turn: var(--metro-tile-flip-motion, var(--_metro-live-tile-flip-motion, 750ms));
       display: grid;
+      transform: rotateX(0deg);
       transform-style: preserve-3d;
-      transition: transform var(--metro-tile-flip-motion, var(--_metro-live-tile-flip-motion, 750ms)) ease-in-out;
+      transition: transform var(--turn) ease-in-out;
     }
     .flip[data-back] { transform: rotateX(180deg); }
-    .flip .face { backface-visibility: hidden; }
+    /* A transformed ancestor can flatten the faces in Firefox and WebKit.
+       Switch visibility edge-on so the back never paints through the front. */
+    .flip .face { backface-visibility: hidden; transition: visibility 0s linear calc(var(--turn) / 2); }
+    .flip[data-back] .flip-front, .flip:not([data-back]) .flip-back { visibility: hidden; }
     .flip-back { transform: rotateX(180deg); }
 
     .face { grid-area: 1 / 1; position: relative; display: grid; align-content: center; place-items: center; overflow: hidden; }
+    .face:has(.caption) { padding-block-end: 1.15rem; }
+    .caption {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      font-size: .875rem;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
     .face[data-image] { align-content: end; }
     .face[data-image]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #000b); }
     .face p { z-index: 1; margin: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
     img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
-    .icon { font-size: 2.25rem; line-height: 1; }
+    .icon { font-size: var(--metro-live-icon-size, 2.25rem); line-height: 1; }
     .title { font-size: 1rem; font-weight: 500; }
     .text { font-size: .75rem; }
-    :host([size="small"]) .text { display: none; }
+    :host([size="small"]) :is(.text, .caption, .face:has(.icon) .title) { display: none; }
+    :host([size="small"]) .face { padding: 0; align-content: center; }
     :host([size="small"]) .icon { font-size: 1.5rem; }
 
     .count {
@@ -101,16 +124,50 @@ export class MetroLiveTile extends LitElement {
       inset-block-start: 0;
       inset-inline-end: 0;
       padding-inline: .25rem;
-      background: var(--metro-tile-bg, var(--_metro-accent));
-      color: var(--metro-tile-fg, var(--_metro-on-accent));
+      background: var(--metro-tile-count-bg, #000);
+      color: var(--metro-tile-count-fg, #fff);
+      border-radius: 50%;
+      min-inline-size: 1.35em;
+      text-align: center;
+      box-sizing: border-box;
       font-size: 1.25rem;
-      line-height: 1.2;
+      line-height: 1.35;
     }
+    :host([mode="iconic"]) .face:has(.icon) { grid-auto-flow: column; justify-content: center; gap: .25rem; }
+    :host([mode="iconic"]) .face:has(.icon) .title { display: none; }
+    :host([mode="iconic"]) .face:has(.icon) .count, :host([size="small"]) .face:has(.icon) .count {
+      position: static;
+      min-inline-size: 0;
+      padding: 0;
+      font-size: 1.85rem;
+      font-weight: 300;
+      color: inherit;
+      background: none;
+    }
+    :host([size="small"]) .face:has(.icon) { grid-auto-flow: column; justify-content: center; gap: .1em; }
+    :host([size="small"]) .face:has(.icon) .count { font-size: 1rem; }
+    @container (width < 95px) {
+      .count { font-size: .9rem; }
+      .icon { font-size: 1.5rem; }
+      .face .title { font-size: .875rem; }
+    }
+    @container (width < 50px) {
+      :host([size="small"]) .icon { font-size: min(1.35rem, 42cqw); --metro-icon-size: 1.1em; }
+      :host([size="small"]) .face:has(.icon) .count { font-size: min(1rem, 36cqw); }
+    }
+    .mosaic { display: grid; gap: 2px; min-inline-size: 0; min-block-size: 0; grid-auto-rows: minmax(0, 1fr); }
+    .mosaic .face { grid-area: auto; }
+    .mosaic .face::after { display: none; }
+    .mosaic .icon { font-size: 1.25rem; }
+    .mosaic .title { font-size: .75rem; }
+    .mosaic .text { display: none; }
+    :host([pan]) .cycle img { animation: metro-tile-pan var(--pan-duration) ease-in-out both; }
+    @keyframes metro-tile-pan { from { transform: scale(1.16) translateY(-5%); } to { transform: scale(1.16) translateY(5%); } }
     .cycle { animation: metro-tile-fade var(--_metro-motion) ease-out; }
     @keyframes metro-tile-fade { from { opacity: .4; } }
 
-    :host(:is([paused], :focus-within)) .flip { transition: none; }
-    :host(:is([paused], :focus-within)) .cycle { animation: none; }
+    :host(:is([paused], :focus-within)) :is(.flip, .flip .face) { transition: none; }
+    :host(:is([paused], :focus-within)) .cycle, :host(:is([paused], :focus-within)) .cycle img { animation: none; }
 
     .status {
       position: absolute;
@@ -121,8 +178,8 @@ export class MetroLiveTile extends LitElement {
       white-space: nowrap;
     }
     @media (prefers-reduced-motion: reduce) {
-      .flip { transition: none; }
-      .cycle { animation: none; }
+      .flip, .flip .face { transition: none; }
+      .cycle, :host([pan]) .cycle img { animation: none; }
     }
   `];
 
@@ -133,11 +190,13 @@ export class MetroLiveTile extends LitElement {
   declare size: MetroLiveTileSize;
   declare mode: MetroLiveTileMode;
   declare paused: boolean;
+  declare pan: boolean;
   declare interval: number;
 
   #content: MetroLiveTileContent | null = null;
   #version = -1;
   #frame = 0;
+  #phase = (nextPhase++ % 7) * 90;
   #visible = false;
   #timer?: number;
   #motion?: MediaQueryList;
@@ -153,6 +212,7 @@ export class MetroLiveTile extends LitElement {
     this.size = 'medium';
     this.mode = 'flip';
     this.paused = false;
+    this.pan = false;
     this.interval = 5000;
   }
 
@@ -184,7 +244,7 @@ export class MetroLiveTile extends LitElement {
     this.#version = update.version;
     const before = this.#fields(previous);
     const after = this.#fields();
-    const sequenceChanged = this.mode === 'cycle' ? before.frames !== after.frames
+    const sequenceChanged = this.mode === 'cycle' || this.mode === 'mosaic' ? before.frames !== after.frames
       : this.mode === 'flip' && (before.front !== after.front || before.back !== after.back);
     if (sequenceChanged) {
       this.#frame = 0;
@@ -250,6 +310,10 @@ export class MetroLiveTile extends LitElement {
       && !this.ownerDocument.hidden && !this.matches(':focus-within');
   }
 
+  get #interval() {
+    return Number.isFinite(this.interval) ? Math.min(60000, Math.max(1000, this.interval)) : 5000;
+  }
+
   #schedule = () => {
     if (!this.#canAnimate()) {
       this.#clearTimer();
@@ -257,18 +321,39 @@ export class MetroLiveTile extends LitElement {
     }
     if (this.#timer !== undefined) return;
     const fields = this.#fields();
-    const length = this.mode === 'cycle' ? fields.frames?.length ?? 0 : this.mode === 'flip' && fields.back ? 2 : 0;
+    const images = fields.frames?.length ?? 0;
+    const length = this.mode === 'mosaic' && images > 1 ? images * this.#cells(images)
+      : this.mode === 'cycle' ? images : this.mode === 'flip' && this.size !== 'small' && fields.back ? 2 : 0;
     if (length < 2) return;
-    const interval = Number.isFinite(this.interval) ? Math.min(60000, Math.max(1000, this.interval)) : 5000;
     this.#timer = this.ownerDocument.defaultView?.setTimeout(() => {
       this.#timer = undefined;
       if (!this.#canAnimate()) return;
+      this.#phase = 0;
       this.#frame = (this.#frame + 1) % length;
       this.requestUpdate();
-    }, interval);
+    }, this.#interval + this.#phase);
   };
 
-  #face(frame?: MetroLiveTileFrame | null, kind = '') {
+  #cells(length: number) {
+    const limit = this.size === 'small' ? 4 : this.size === 'wide' || this.size === 'large' ? 8 : 9;
+    return length < 4 ? length : length < limit ? 4 : limit;
+  }
+
+  #mosaic(frames: readonly MetroLiveTileFrame[]) {
+    const cells = this.#cells(frames.length);
+    const columns = cells <= 3 ? cells : cells === 8 ? 4 : cells === 9 ? 3 : 2;
+    // Replace one cell per tick. The other cells keep their DOM and do not restart their animations.
+    return html`<div class="mosaic" part="mosaic" style=${`grid-template-columns:repeat(${columns},minmax(0,1fr))`}>
+      ${Array.from({ length: cells }, (_, i) => {
+        const changes = Math.ceil((this.#frame - i) / cells);
+        const index = (i + changes * (cells === frames.length ? 1 : cells)) % frames.length;
+        return repeat([index], key => key, () => this.#face(frames[index], 'cycle'));
+      })}
+    </div>`;
+  }
+
+  #face(frame?: MetroLiveTileFrame | null, kind = '', count = 0, caption?: string) {
+    const label = this.mode === 'mosaic' ? '' : frame?.label ?? caption;
     return html`
       <div class=${`face ${kind}`} part="frame" ?data-image=${Boolean(frame?.image)}>
         ${frame?.image ? html`<img alt="" src=${frame.image} part="image">` : nothing}
@@ -276,13 +361,15 @@ export class MetroLiveTile extends LitElement {
           ? html`<metro-icon name=${frame.iconName}></metro-icon>` : frame?.icon}</p>` : nothing}
         ${frame?.title ? html`<p class="title" part="title">${frame.title}</p>` : nothing}
         ${frame?.text ? html`<p class="text" part="text">${frame.text}</p>` : nothing}
+        ${label ? html`<p class="caption" part="label">${label}</p>` : nothing}
+        ${count > 0 ? html`<span class="count" part="count">${count}</span>` : nothing}
       </div>
     `;
   }
 
   protected override render() {
     const fields = this.#fields();
-    const first = this.mode === 'cycle' ? fields.frames?.[0] ?? fields.front : fields.front;
+    const first = this.mode === 'cycle' || this.mode === 'mosaic' ? fields.frames?.[0] ?? fields.front : fields.front;
     // The destination name and announcements stay independent of the animated frame.
     const name = this.label || first?.title || 'Tile';
     const rawCount = fields.count ?? 0;
@@ -292,14 +379,15 @@ export class MetroLiveTile extends LitElement {
     const frame = this.mode === 'cycle' ? fields.frames?.[this.#frame] ?? first : first;
     return html`
       <metro-tile .href=${this.href} .target=${this.target} .rel=${this.rel} .size=${baseSize} .label=${name}
-        exportparts="surface,content,label">
-        <div class="visual" part="visual" aria-hidden="true">
-          ${this.mode === 'flip' && fields.back ? html`
+        exportparts="surface,content">
+        <div class="visual" part="visual" aria-hidden="true" style=${`--pan-duration: ${this.#interval}ms`}>
+          ${this.mode === 'flip' && this.size !== 'small' && fields.back ? html`
             <div class="flip" ?data-back=${this.#frame === 1}>
-              ${this.#face(first, 'flip-front')}${this.#face(fields.back, 'flip-back')}
+              ${this.#face(first, 'flip-front', count, this.label)}${this.#face(fields.back, 'flip-back', 0, this.label)}
             </div>
-          ` : this.mode === 'cycle' ? repeat([this.#frame], index => index, () => this.#face(frame, 'cycle')) : this.#face(frame)}
-          ${count > 0 ? html`<span class="count" part="count">${count}</span>` : nothing}
+          ` : this.mode === 'mosaic' && fields.frames?.length ? this.#mosaic(fields.frames)
+            : this.mode === 'cycle' ? repeat([this.#frame], index => index, () => this.#face(frame, 'cycle', count, this.label))
+            : this.#face(frame ?? { title: name }, '', count, this.label && frame ? this.label : '')}
         </div>
       </metro-tile>
       <span class="status" role="status" part="status">${status}</span>

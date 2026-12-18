@@ -6,6 +6,9 @@ export {
   type MetroCommandDetail, type MetroCommandEvent,
 } from './command-bar.js';
 export { MetroTile, type MetroTileSize } from './tile.js';
+export {
+  MetroTileBoard, type MetroTilePosition, type MetroTileFolder, type MetroTileLayout, type MetroTileLayoutChange,
+} from './tile-board.js';
 export { MetroButton, type MetroButtonType } from './button.js';
 export { MetroToggleButton } from './toggle-button.js';
 export { MetroRepeatButton, type MetroRepeatActivateEvent } from './repeat-button.js';

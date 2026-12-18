@@ -97,6 +97,8 @@ it('tilts for trusted pointer and keyboard holds while native controls activate 
   button.addEventListener('click', () => activations++);
   const control = page.getByRole('button', { name: 'Open record' });
   const user = userEvent.setup();
+  // The old button blurs after pointerdown on the new target.
+  host.querySelector<HTMLButtonElement>('[data-metro-no-tilt]')!.focus();
   await user.pointer({ target: control, coords: { x: 25, y: 12 }, keys: '[MouseLeft>]' });
   try {
     expect(effect.pressed).toBe(true);

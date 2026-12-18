@@ -186,7 +186,9 @@ try {
   }
   await checkElementImports(baseUrl, browser, elementImports, allTags);
   const probes = [
-    ['catalog', () => document.querySelector('#tag-list')?.groups?.flatMap(group => group.items).length === 119 &&
+    ['start', () => document.querySelector('metro-tile-board')?.layout?.length === 13 &&
+      !!document.querySelector('#mail')?.content?.front, 'rendered the editable Start screen and its live Mail tile'],
+    ['catalog', () => document.querySelector('#tag-list')?.groups?.flatMap(group => group.items).length === 120 &&
       document.querySelector('#code')?.textContent.includes('<metro-pivot'), 'loaded the catalog and markup for Pivot'],
     ['appearance', () => !!document.querySelector('#preview')?.naturalWidth, 'loaded the image used by the brightness control'],
     ['phone-hub', () => !!document.querySelector('metro-hub')?.firstVisible, 'resolved the visible section for the command bar'],

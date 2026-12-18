@@ -655,7 +655,7 @@ test('every exported element has a working catalog entry with source and a regis
   const list = doc.querySelector<MetroLongListSelector>('#tag-list')!;
   const helpers = ['.', './input-scope', './form-viewport', './shell-host', './browser', './package.json'];
   const tags = Object.keys(manifest.exports).filter(key => !helpers.includes(key)).map(key => 'metro-' + key.slice(2)).sort();
-  expect(tags).toHaveLength(119);
+  expect(tags).toHaveLength(120);
   const groups = list.groups!;
   expect(groups.flatMap(group => group.items.map(item => item.value))).toEqual(tags);
   for (const group of groups) {

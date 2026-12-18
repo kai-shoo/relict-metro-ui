@@ -2,7 +2,7 @@
 
 Open a [component guide](https://kai-shoo.github.io/relict-metro-ui/components/) to find **Basic example** and **API**.
 
-Select a tag in the [catalog of 119 components](../examples/catalog/) to see its import and an example with markup.
+Select a tag in the [catalog of 120 components](../examples/catalog/) to see its import and an example with markup.
 
 Import `relict-metro-ui/<name>` to register one component. Replace `<name>` with the tag name without the `metro-` prefix. The root module and the standalone browser module register all components.
 
@@ -116,7 +116,7 @@ With the default `presentation="native"`, the browser controls the format, local
 <metro-time-picker name="time" label="Meeting time" value="13:45" step="900"></metro-time-picker>
 ```
 
-In 0.3.0, `presentation="phone"` opens a separate picker page in portrait and landscape. The page orders the scrollable columns by locale and focuses the first column. The Application Bar contains Done and Cancel.
+In 0.4.0, `presentation="phone"` opens a separate picker page in portrait and landscape. The page orders the scrollable columns by locale and focuses the first column. The Application Bar contains Done and Cancel.
 
 - Done applies a valid draft and returns focus to the field. If the value changes, the control emits one `input` event and one `change` event.
 - Cancel, browser Back, Escape, and `closePicker()` return to the field without changing its value.
@@ -155,7 +155,7 @@ To localize labels, set `apply-label`, `cancel-label`, `clear-label`, `previous-
 
 ## List selection and recurring days
 
-Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. In 0.3.0, longer lists and pickers with `full-screen` or `multiple` open a separate page.
+Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. In 0.4.0, longer lists and pickers with `full-screen` or `multiple` open a separate page.
 
 The picker brings the first selected option into view and focuses it. Opening the picker leaves browser history unchanged.
 
@@ -830,9 +830,50 @@ If the focused command disappears or gets the `disabled` HTML attribute, focus m
 
 ## Tiles and notifications
 
+**Tile board**
+
+Use `metro-tile-board` to arrange tiles on a web page. The board keeps the original elements and their links. It does not change the operating system Start screen. [Try the Start screen](../examples/start/index.html)
+
+```html
+<metro-tile-board id="start" editable folders>
+  <metro-tile id="mail" href="/mail" label="Mail">
+    <metro-icon name="mail"></metro-icon>
+  </metro-tile>
+  <metro-tile id="calendar" label="Calendar" sizes="small medium">18</metro-tile>
+</metro-tile-board>
+```
+
+Give each direct child a unique, stable `id`. Use `metro-tile`, `metro-live-tile`, or `metro-hub-tile`. Set `columns` to 4 (default) or 6. Small tiles use one cell, medium tiles use two columns and two rows, and wide tiles use four columns and two rows. Changing the column count repacks the grid.
+
+Add `editable` to enable editing. Hold a tile or press F2. The top button unpins it. The lower arrow cycles through medium, small, and wide. The optional `sizes` attribute on a child limits this sequence. A tile with one size has no resize button.
+
+| Action | Pointer | Keyboard |
+| --- | --- | --- |
+| Move | Drag the tile. The surrounding tiles show the result before you release it. | Use the arrow keys. |
+| Resize | Select the lower arrow. | Press R. |
+| Unpin | Select the upper pin. | Press Delete. |
+| Group | Enable `folders`. Hold one tile over another until the plus sign appears. Release it. | Press Shift and an arrow key toward a neighbor. |
+| Move out of a folder | Open the folder. Edit the tile. Select the upper left arrow. | Press U while editing the child. |
+| Finish | Select an empty space. | Press Escape to cancel a drag. Press Escape again to finish. |
+
+Use `edit(id?)` and `done()` to control editing. Read `selectedId` and `openFolder` for the current IDs. Both return `null` when inactive. The `metro-edit-change` event reports `detail.id`.
+
+Call `moveTile(id, x, y)`, `resizeTile(id, size?)`, `unpin(id)`, or `pin(id)` for a direct action. An unpinned element remains a child. Pinning adds it near the bottom. Partial rows can have gaps. Use `group(id, into, title?)` to create or fill a folder. Use `toggleFolder(id)`, `renameFolder(id, title)`, and `moveOut(id)` to manage it. Folders open in the grid and cannot contain other folders.
+
+Read `layout` for a copy of the pinned positions. Each record has `id`, `x`, `y`, and `size`. Coordinates count small cells from zero at the start of the row and the top of the grid. A folder adds `title` and `tiles` with local coordinates. The `metro-layout-change` event reports `detail.action`, `detail.id`, and `detail.layout` after a change. A column change uses an empty ID. Drag previews and restores do not emit this event.
+
+Save the column count with the snapshot. Set the column count before you restore the positions. Assign `board.layout = saved.layout` to restore them. The board skips missing children and rejects overlapping positions. Omitted children stay unpinned. Set `board.layout = null` to pack all children at their current sizes.
+
+Set `wallpaper` to an image URL for a common background. Use `opaque` on a child to keep its own color. The `metro-tile-activate` event gives you `detail.id` for an ordinary activation. To animate navigation, call `event.preventDefault()`, await `board.playExit(id)`, then open the destination. Call `board.playEntrance(id)` on return. Modified link clicks keep their browser behavior.
+
 **Live tiles**
 
-Set `mode="flip"`, `"cycle"`, or `"iconic"` on `metro-live-tile` or `metro-hub-tile`. Call `publish(content)` with an increasing `version`. Use `front`, `back`, `frames`, `count`, `status`, and `sizes` to define the tile content. Omit a field to keep its value. Set it to `null` to clear it.
+Call `publish(content)` on `metro-live-tile` or `metro-hub-tile` with an increasing `version`. Use `front`, `back`, `frames`, `count`, `status`, and `sizes` to define the tile content. Omit a field to keep its value. Set it to `null` to clear it.
+
+- Use `mode="flip"` for two faces. Set `label` on each face to change its caption. The count turns with the front. A small tile keeps its front visible.
+- Use `mode="cycle"` to show the frames in order. Add `pan` to move each image slowly.
+- Use `mode="mosaic"` for a grid of images. Each update changes one cell.
+- Use `mode="iconic"` for a static icon and count.
 
 Updating only the count or status preserves the current frame and timing. A new sequence starts at its first frame. Only visible tiles animate. Focus, `paused`, and reduced motion stop animation. Both components use `href`, `target`, and `rel` for a native link.
 

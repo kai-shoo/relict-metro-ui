@@ -21,5 +21,5 @@ export const applications = {
   "../mail/index.html": ["metro-pivot"],
   "../clipboard/index.html": ["metro-rich-edit-box"],
   "../speech/index.html": ["metro-speech-text-box"],
-  "../start/index.html": ["metro-tile"],
+  "../start/index.html": ["metro-tile", "metro-tile-board"],
 };

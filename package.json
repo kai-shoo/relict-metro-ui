@@ -1,6 +1,6 @@
 {
   "name": "relict-metro-ui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Windows Phone 8-inspired Metro web components",
   "type": "module",
   "license": "MIT",
@@ -456,6 +456,10 @@
       "types": "./dist/tile.d.ts",
       "import": "./dist/tile.js"
     },
+    "./tile-board": {
+      "types": "./dist/tile-board.d.ts",
+      "import": "./dist/tile-board.js"
+    },
     "./tilt-effect": {
       "types": "./dist/tilt-effect.d.ts",
       "import": "./dist/tilt-effect.js"
@@ -625,6 +629,7 @@
     "./dist/text-block.js",
     "./dist/text-box.js",
     "./dist/tile.js",
+    "./dist/tile-board.js",
     "./dist/tilt-effect.js",
     "./dist/time-picker.js",
     "./dist/title-bar.js",

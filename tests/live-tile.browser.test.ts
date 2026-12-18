@@ -153,6 +153,51 @@ it('cycles only in view and returns to its first frame under reduced motion', as
   }
 });
 
+it('turns the caption and count with the front, then keeps only the front at small size', async () => {
+  const host = fixture('<metro-live-tile href="#mail" label="Mail" interval="1000"></metro-live-tile>');
+  const tile = host.querySelector('metro-live-tile')!;
+  tile.publish({ version: 1, front: { iconName: 'mail', label: 'Inbox' }, back: { label: 'Notes', text: 'Meet at noon' }, count: 6 });
+  await tile.updateComplete;
+  await tile.shadowRoot!.querySelector('metro-tile')!.updateComplete;
+  const front = tile.shadowRoot!.querySelector('.flip-front')!;
+  const back = tile.shadowRoot!.querySelector('.flip-back')!;
+  expect(front.querySelector('[part="count"]')?.textContent).toBe('6');
+  expect(back.querySelector('[part="count"]')).toBeNull();
+  expect(front.querySelector('[part="label"]')?.textContent).toBe('Inbox');
+  expect(back.querySelector('[part="label"]')?.textContent).toBe('Notes');
+  await expect.poll(() => getComputedStyle(back).visibility).toBe('hidden');
+  await expect.poll(() => getComputedStyle(front).visibility, { timeout: 3500 }).toBe('hidden');
+  expect(getComputedStyle(back).visibility).toBe('visible');
+  await expect.element(page.getByRole('link', { name: 'Mail' })).toBeVisible();
+  tile.size = 'small';
+  await tile.updateComplete;
+  expect(tile.frameIndex).toBe(0);
+  expect(tile.shadowRoot!.querySelector('.flip')).toBeNull();
+  expect(tile.shadowRoot!.querySelector('[part="count"]')?.textContent).toBe('6');
+});
+
+it('changes one mosaic cell at a time and stops image motion when paused', async () => {
+  const host = fixture('<metro-live-tile label="Places" mode="mosaic" interval="1000"></metro-live-tile>');
+  const tile = host.querySelector('metro-live-tile')!;
+  const frames = ['A', 'B', 'C', 'D', 'E'].map(title => ({ title,
+    image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/%3E' }));
+  tile.publish({ version: 1, frames });
+  await tile.updateComplete;
+  const cells = () => [...tile.shadowRoot!.querySelectorAll('[part="mosaic"] img')];
+  const before = cells();
+  expect(before).toHaveLength(4);
+  await expect.poll(() => tile.frameIndex, { timeout: 2800 }).toBe(1);
+  expect(cells().filter((cell, i) => cell !== before[i])).toHaveLength(1);
+  tile.mode = 'cycle';
+  tile.pan = true;
+  await tile.updateComplete;
+  const image = tile.shadowRoot!.querySelector('img')!;
+  expect(getComputedStyle(image).animationName).toBe('metro-tile-pan');
+  tile.paused = true;
+  await tile.updateComplete;
+  expect(getComputedStyle(image).animationName).toBe('none');
+});
+
 it('only calls opted-in shell capabilities and reports unsupported when absent', async () => {
   const request = { id: 'park', label: 'Route to the park', destination: { href: '/routes', parameters: { id: 'park' } } };
   const update = { role: 'badge' as const, version: 1, count: 0 };

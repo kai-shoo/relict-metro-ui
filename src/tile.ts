@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { defineElement } from './define.js';
+import './tilt-effect.js';
 import { metroTheme } from './theme.js';
 
 export type MetroTileSize = 'small' | 'medium' | 'wide';
@@ -21,6 +22,7 @@ export class MetroTile extends LitElement {
       inline-size: var(--metro-tile-width, var(--_tile-width, 10.5rem));
       min-inline-size: 0;
       max-inline-size: 100%;
+      block-size: var(--_metro-board-height, auto);
       font-family: var(--_metro-font);
     }
 
@@ -37,9 +39,9 @@ export class MetroTile extends LitElement {
       min-block-size: 0;
       aspect-ratio: var(--metro-tile-aspect, var(--_tile-aspect, 1));
       overflow: hidden;
-      padding: var(--_metro-space);
+      padding: var(--metro-tile-padding, var(--_metro-space));
       color: var(--metro-tile-fg, var(--_metro-on-accent));
-      background: var(--metro-tile-bg, var(--_metro-accent));
+      background: var(--_metro-board-fill, var(--metro-tile-bg, var(--_metro-accent)));
       text-decoration: none;
     }
 
@@ -59,9 +61,14 @@ export class MetroTile extends LitElement {
       line-height: 1.25;
     }
 
-    a.surface { transition: transform var(--_metro-motion) ease, filter var(--_metro-motion) ease; }
+    :host([size="small"][data-has-content]) .label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      clip-path: inset(50%);
+    }
+    a.surface { transition: filter var(--_metro-motion) ease; -webkit-user-drag: none; }
     a.surface:focus-visible { outline: 2px solid var(--_metro-focus); outline-offset: 2px; }
-    a.surface:active { transform: scale(.98); }
 
     @media (hover: hover) {
       a.surface:hover { filter: brightness(1.06); }
@@ -69,7 +76,6 @@ export class MetroTile extends LitElement {
 
     @media (prefers-reduced-motion: reduce) {
       a.surface { transition: none; }
-      a.surface:active { transform: none; }
     }
 
     @media (forced-colors: active) {
@@ -94,17 +100,22 @@ export class MetroTile extends LitElement {
 
   protected override render() {
     const content = html`
-      <span class="content" part="content"><slot></slot></span>
+      <span class="content" part="content"><slot @slotchange=${this.#checkContent}></slot></span>
       ${this.label ? html`<span class="label" part="label">${this.label}</span>` : null}
     `;
 
     return this.href == null
       ? html`<div class="surface" part="surface">${content}</div>`
       : html`
-        <a class="surface" part="surface" href=${this.href}
+        <metro-tilt-effect><a class="surface" part="surface" href=${this.href}
           target=${ifDefined(this.target || undefined)} rel=${ifDefined(this.rel || undefined)}
-          aria-label=${ifDefined(this.label || undefined)}>${content}</a>
+          aria-label=${ifDefined(this.label || undefined)}>${content}</a></metro-tilt-effect>
       `;
+  }
+
+  #checkContent(event: Event) {
+    const nodes = (event.target as HTMLSlotElement).assignedNodes({ flatten: true });
+    this.toggleAttribute('data-has-content', nodes.some(n => n.nodeType === 1 || n.textContent?.trim()));
   }
 }
 

@@ -107,7 +107,9 @@ export class MetroTiltEffect extends MotionHost {
       document.addEventListener('keyup', this.#keyEnd, options);
     }
     target.addEventListener('blur', () => this.cancel(), options);
-    document.defaultView?.addEventListener('blur', () => this.cancel(), options);
+    // A previous control can lose focus between pointerdown and mousedown.
+    // Only a blur of the window itself should end the new press.
+    document.defaultView?.addEventListener('blur', () => this.cancel(), { signal: events.signal });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.cancel(); }, options);
   }
 
