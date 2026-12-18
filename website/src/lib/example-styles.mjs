@@ -2,6 +2,13 @@
 // Include just the relevant rules when a reader copies a complete example.
 const space = 'var(--metro-space, .75rem)';
 const rules = new Map([
+  ['metro-tile-board', `#demo:has(> metro-tile-board) { width: min(100%, 45rem); container-type: inline-size; }
+#demo > metro-tile-board { --metro-tile-gap: 8px; }
+#demo > metro-tile-board metro-tile { --metro-icon-size: clamp(1.25rem, 6vw, 2rem); }
+#demo .tile-actions { display: flex; align-items: center; justify-content: center; gap: .75rem; margin-inline: 24px; }
+#demo .tile-scale { flex: 1; min-inline-size: 0; font-size: .9rem; }
+#demo .tile-scale output { margin-inline-start: .75rem; }
+@container (width < 27rem) { #demo .tile-scale { display: none; } }`],
   // Reserve space for the largest tile so the size selector stays in place.
   ['metro-selector-bar', `#demo:has(> metro-selector-bar + :is(metro-tile, metro-live-tile)) {
   grid-template-rows: auto minmax(10.5rem, auto);

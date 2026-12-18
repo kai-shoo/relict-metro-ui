@@ -397,6 +397,69 @@ lock.addEventListener('change', () => {
     script: `const tile = document.querySelector('metro-tile');
 ${resizeTile}`,
   },
+  'tile-board': {
+    title: 'Arrange a Start screen',
+    html: `<div class="tile-actions">
+  <div class="tile-scale">
+    <output for="base-size"></output>
+    <metro-slider id="base-size" aria-label="Base tile size" min="44" max="112" step="4" value="72"></metro-slider>
+  </div>
+  <button type="button" aria-controls="start" id="edit">Edit</button>
+  <button type="button" id="reset">Reset</button>
+</div>
+<metro-tile-board id="start" columns="auto" tile-size="72" editable folders>
+  <metro-live-tile id="inbox" label="Mail" mode="iconic"></metro-live-tile>
+  <metro-tile id="music" label="Music" size="small" style="--metro-tile-bg:#ac2053">
+    <metro-icon name="play"></metro-icon>
+  </metro-tile>
+  <metro-tile id="notes" label="Notes" size="small" style="--metro-tile-bg:#5e39a2">
+    <metro-icon name="edit"></metro-icon>
+  </metro-tile>
+  <metro-tile id="camera" label="Camera" size="small" style="--metro-tile-bg:#007b6b">
+    <metro-icon name="camera"></metro-icon>
+  </metro-tile>
+  <metro-tile id="settings" label="Settings" size="small" sizes="small medium">
+    <metro-icon name="settings"></metro-icon>
+  </metro-tile>
+  <metro-tile id="calendar" label="Calendar" size="wide" sizes="medium wide" style="--metro-tile-bg:#006782">
+    Design review · 14:00
+  </metro-tile>
+</metro-tile-board>`,
+    script: `const board = document.querySelector('#start');
+const edit = document.querySelector('#edit');
+const size = document.querySelector('#base-size');
+const output = document.querySelector('.tile-scale output');
+document.querySelector('#inbox').publish({
+  version: 1, front: { iconName: 'mail' }, count: 4
+});
+await board.updateComplete;
+const initial = Array.from(board.children, tile => [tile, tile.size]);
+function describe() {
+  output.value = 'Base tile size ' + size.value + ' px · ' + board.resolvedColumns + ' columns';
+}
+describe();
+size.addEventListener('input', () => {
+  board.tileSize = size.value;
+  describe();
+});
+edit.onclick = () => board.selectedId ? board.done() : board.edit();
+board.addEventListener('metro-edit-change', () => {
+  edit.textContent = board.selectedId ? 'Done' : 'Edit';
+});
+board.addEventListener('metro-tile-activate', event => board.edit(event.detail.id));
+board.addEventListener('metro-layout-change', () => {
+  describe();
+  edit.disabled = !board.layout.length;
+});
+document.querySelector('#reset').onclick = () => {
+  size.value = 72;
+  board.tileSize = size.value;
+  for (const [tile, originalSize] of initial) tile.size = originalSize;
+  board.layout = null;
+  edit.disabled = false;
+  describe();
+};`,
+  },
   'live-tile': {
     title: 'Show more of a message on a wider tile',
     html: `${tileSizes}

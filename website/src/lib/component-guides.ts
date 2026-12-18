@@ -153,6 +153,7 @@ const sections: Record<string, Record<string, Guide>> = {
     reminder: ['Present a reminder with Open, Snooze, and Dismiss actions. Choose one to see the requested action.', 'Set `reminder-id`, `heading`, and `message`. Handle `metro-reminder-action` using `detail.id` and `detail.action`. The application owns scheduling and persistence.'],
   },
   'tiles-and-notifications': {
+    'tile-board': ['Hold a tile or press F2 to move, resize, or unpin it. To make a folder, drag one tile over another and wait for the plus sign.', 'Give each direct child a unique `id`. Add `editable` to let users change the layout. Use the arrow keys to move a tile, R to resize it, Delete to unpin it, and Escape to finish. Save `event.detail.layout` on `metro-layout-change`.'],
     'live-tile': ['Show an icon, a count, or a message as the tile changes size. Use `sizes` to override fields for each size. Changing `size` selects the matching content without a new update.', 'Set `href` and `label`. Call `publish()` with a higher `version` each time. Omit a field to keep its value. Set it to `null` to clear it.'],
     'hub-tile': ['Show a journal summary on a tile that alternates between front and back content.', 'Set `href` and `label`. Call `publish()` with a newer version and front and back records. Set `paused` to stop rotation.'],
     'status-bar': ['Display a compact status summary using values provided by your application.', 'Set `time`, `signal`, and `battery`. Set `network-label` and `battery-label` to describe the indicators. Omit values you do not have.'],
@@ -170,7 +171,7 @@ const sections: Record<string, Record<string, Guide>> = {
   'public-api': {
     pivot: ['Switch between peer sections by selecting a tab or swiping. Keep each section mounted when it is inactive.', 'Use direct `metro-pivot-item` children with unique values. Set `value` to select a panel. Listen for `metro-change` and read `detail.value` after user navigation.'],
     'pivot-item': ['Define a named panel in a pivot. Select a neighboring tab to switch the visible content.', 'Give each child a unique `value` and a `label` for the tab. Put the panel contents in the default slot. Set the active key on the parent pivot.'],
-    tile: ['Link to an app with a small, medium, or wide tile. Change `size` to resize the tile. Your app controls the position of each tile in a grid.', 'Set `href` for a native link and `label` for its accessible name. Place visible content in the default slot.'],
+    tile: ['Link to an app with a small, medium, or wide tile. Use `metro-tile-board` to arrange several tiles together.', 'Set `href` for a native link and `label` for its accessible name. Place visible content in the default slot.'],
   },
 };
 

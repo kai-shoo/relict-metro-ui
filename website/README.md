@@ -1,6 +1,6 @@
 # Documentation website
 
-This static Astro site uses `ClientRouter` for navigation and browser history. The examples use **`relict-metro-ui@0.3.0` from npm**.
+This static Astro site uses `ClientRouter` for navigation and browser history. The examples use **`relict-metro-ui@0.4.1` from npm**.
 
 Published at **https://kai-shoo.github.io/relict-metro-ui/**.
 
@@ -34,6 +34,7 @@ The default base path is `/relict-metro-ui`. To host at the root of a domain, bu
 - Press Ctrl+K or Cmd+K to search. Try `button`, `metro-button`, or `toggle-switch`. The matching guide appears first.
 - Open the [icon catalog](https://kai-shoo.github.io/relict-metro-ui/icons/) and type part of a name, such as `volume`. Select an SVG to preview it. Select **Copy**. Import `relict-metro-ui/icon` in your app.
 - Open [Example apps](https://kai-shoo.github.io/relict-metro-ui/examples/) to try complete workflows. Select **Component catalog** to try a control in a standalone page. Share a specific control with a URL such as [`/examples/catalog/?tag=metro-repeat-button`](https://kai-shoo.github.io/relict-metro-ui/examples/catalog/?tag=metro-repeat-button).
+- Open [Start](https://kai-shoo.github.io/relict-metro-ui/examples/start/). Hold a tile or press F2 to edit it. Drag the tile over another tile until the plus sign appears. Release it to create a folder. Select **Reset** to restore the initial layout.
 
 ## Structure
 

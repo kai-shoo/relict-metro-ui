@@ -22,6 +22,15 @@ const photo = withBase('/examples/photos/assets/coast.svg');
   {name === 'rating' && <metro-rating value="4"></metro-rating>}
 
   {name === 'tile' && <metro-tile size="small"><metro-icon name="phone"></metro-icon></metro-tile>}
+  {name === 'tile-board' && (
+    <metro-tile-board>
+      <metro-tile><metro-icon name="mail"></metro-icon></metro-tile>
+      <metro-tile size="small" style="--metro-tile-bg:#007d68"></metro-tile>
+      <metro-tile size="small"></metro-tile>
+      <metro-tile size="small"></metro-tile>
+      <metro-tile size="small" style="--metro-tile-bg:#a52152"></metro-tile>
+    </metro-tile-board>
+  )}
   {name === 'live-tile' && <metro-tile label="Inbox"><span class="large"><metro-icon name="mail"></metro-icon> 3</span></metro-tile>}
   {name === 'pivot' && (
     <metro-pivot value="all">
@@ -150,6 +159,7 @@ const photo = withBase('/examples/photos/assets/coast.svg');
 </div>
 
 <script>
+  import 'relict-metro-ui/tile-board';
   import 'relict-metro-ui/combo-box';
   import 'relict-metro-ui/radio-group';
   import 'relict-metro-ui/rating';
@@ -187,6 +197,8 @@ const photo = withBase('/examples/photos/assets/coast.svg');
   metro-radio-group::part(option) { min-height: 0; padding-block: .2rem; }
   metro-rating { --metro-rating-item-size: 2rem; --metro-rating-icon-size: 1.5rem; }
   metro-tile { --metro-tile-width: 5rem; }
+  metro-tile-board { width: min(9.5rem, 100%); --metro-tile-gap: 4px; }
+  metro-tile-board metro-tile { --metro-tile-width: 100%; }
   metro-tile[size="wide"] { --metro-tile-width: 9.5rem; }
   metro-pivot { --metro-bg: transparent; }
   metro-pivot::part(tab) { font-size: 2.2rem; }

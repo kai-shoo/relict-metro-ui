@@ -7,8 +7,9 @@ const tileLinks = {
 const liveTileAttributes = {
   ...tileLinks,
   label: ['string', 'Set a stable caption and link name. The default is the first title or `Tile`.'],
-  mode: ['flip | cycle | iconic', 'Use `flip` (default) for two faces, `cycle` for a sequence, or `iconic` for a static front.'],
-  interval: ['number', 'Time between frames in milliseconds. The default is 5000. The range is 1000 to 60000.'],
+  mode: ['flip | cycle | iconic | mosaic', 'Use `flip` (default) for two faces, `cycle` for a sequence, `iconic` for a static front, or `mosaic` to replace one image at a time. Small flip tiles keep the front visible.'],
+  interval: ['number', 'Time between updates in milliseconds, from 1000 to 60000. The default is 5000. Tiles stagger their first updates.'],
+  pan: ['boolean', 'Pan each image while it is visible in `cycle` mode.'],
   paused: ['boolean', 'When present, stop automatic frame changes.'],
 } as const;
 
@@ -16,13 +17,13 @@ const liveTile = {
   properties: {
     content: ['MetroLiveTileContent | null', 'Set `version` and add `front`, `back`, `frames`, `count`, `status`, or size overrides in `sizes`. Set to `null` to clear the content.'],
     version: ['number', 'Last accepted version. Starts at `-1` and stays set when you clear the content. Read only.'],
-    frameIndex: ['number', 'Current frame number, starting at 0. Read only.'],
+    frameIndex: ['number', 'Current frame or mosaic step, starting at 0. Read only.'],
   },
   methods: {
     'publish(update)': 'Merge the supplied fields. Use `null` to clear a field. Returns true only for a newer, nonnegative safe integer `version`.',
     'focus(options?)': 'Focus the tile link if it has a destination.',
   },
-  parts: ['surface', 'content', 'label', 'visual', 'frame', 'image', 'icon', 'title', 'text', 'count', 'status'],
+  parts: ['surface', 'content', 'label', 'visual', 'frame', 'image', 'icon', 'title', 'text', 'count', 'mosaic', 'status'],
 } as const;
 
 const pivotAttributes = {
@@ -74,10 +75,54 @@ export default {
     attributes: {
       ...tileLinks,
       size: ['small | medium | wide', 'Choose the tile size. The default is `medium`.'],
-      label: ['string', 'Show a caption below the content. It also names the link.'],
+      label: ['string', 'Name the link. Small tiles hide the caption when you supply content.'],
     },
     slots: { default: 'Place text, an icon, or an image in the center of the tile.' },
     parts: ['surface', 'content', 'label'],
+  },
+  'tile-board': {
+    html: `<metro-tile-board columns="auto" tile-size="80" editable>
+  <metro-tile id="mail" label="Mail" href="/mail">
+    <metro-icon name="mail"></metro-icon>
+  </metro-tile>
+  <metro-tile id="today" label="Today">18°</metro-tile>
+</metro-tile-board>`,
+    attributes: {
+      columns: ['number | "auto"', 'Set an even count from 4 up. The default is 4. Odd counts round down. Use `auto` to fit pairs of columns to the container.'],
+      'tile-size': ['number', 'Set the small tile size in CSS pixels. A fixed grid shrinks to fit. In `auto` mode, the board fits as many pairs as possible and shares the remaining width. Use `--metro-tile-size` for CSS lengths. The automatic default is `5rem`.', 'tileSize'],
+      editable: ['boolean', 'Enable press and hold, dragging, keyboard editing, and corner buttons. Off by default.'],
+      folders: ['boolean', 'Allow folders. Hold one tile over another until the plus sign appears. Release to group them. Use Shift and an arrow key to group neighbors.'],
+      wallpaper: ['URL', 'Show one background through the tiles. Add `opaque` to a child to keep its own color.'],
+    },
+    properties: {
+      resolvedColumns: ['number', 'Read the current column count after layout. It changes with the container in `auto` mode. Read only.'],
+      layout: ['MetroTileLayout | null', 'Read a snapshot of pinned tiles. Each entry has `id`, `x`, `y`, and `size`. Folders also have `title` and `tiles`. Assign a saved snapshot to restore it, or `null` to repack all children.'],
+      selectedId: ['string | null', 'ID of the tile in edit mode. Read only.'],
+      openFolder: ['string | null', 'ID of the expanded folder. Read only.'],
+    },
+    methods: {
+      'edit(id?)': 'Select a tile for editing. Defaults to the first pinned tile. Requires `editable`.',
+      'done()': 'Cancel a drag and leave edit mode.',
+      'moveTile(id, x, y)': 'Move the tile to a zero-based column and row. Coordinates count small cells from the start of the row and the top of the grid.',
+      'resizeTile(id, size?)': 'Set a supported size or cycle through medium, small, and wide. Use `sizes="small medium"` on a child to skip wide.',
+      'unpin(id)': 'Remove a tile or folder from the layout. The board keeps the child elements.',
+      'pin(id)': 'Pin a child at the bottom of the board.',
+      'group(id, into, title?)': 'Move a tile onto another tile or into a folder. Requires `folders`. Folders cannot contain folders.',
+      'renameFolder(id, title)': 'Set a nonempty title.',
+      'toggleFolder(id)': 'Expand a folder in the grid or close it.',
+      'moveOut(id)': 'Move a child out of a folder and pin it at the bottom. Press U while editing for the same action.',
+      'playExit(id)': 'Animate visible tiles out. The selected tile leaves last. Await the promise before navigating.',
+      'playEntrance(id?)': 'Reverse the animation and focus the returning tile if you supply its ID.',
+    },
+    events: {
+      'metro-layout-change': 'Read `detail.action`, `detail.id`, and `detail.layout` after a change. Ignore the `columns` action to save only user edits. Drag previews and restores do not emit this event.',
+      'metro-edit-change': 'Read `detail.id` for the selected tile, or `null` when editing ends.',
+      'metro-tile-activate': 'Read `detail.id` on an ordinary activation. Call `preventDefault()` to handle navigation yourself. Modified link clicks keep their native behavior.',
+    },
+    slots: {
+      default: 'Use direct `metro-tile`, `metro-live-tile`, or `metro-hub-tile` children. Supply stable IDs to restore the layout on another visit.',
+    },
+    parts: ['grid', 'cell', 'grab', 'resize', 'unpin', 'folder', 'folder-heading', 'extract'],
   },
   'live-tile': {
     html: `<metro-live-tile label="Forecast" mode="cycle"></metro-live-tile>`,

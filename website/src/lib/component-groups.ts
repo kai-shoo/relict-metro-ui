@@ -11,7 +11,7 @@ export const componentGroups = [
   {
     label: 'Navigation', title: 'Tiles and navigation',
     names: [
-      'tile', 'live-tile', 'pivot', 'panorama', 'hub', 'hub-section', 'hub-tile', 'pivot-item',
+      'tile', 'tile-board', 'live-tile', 'pivot', 'panorama', 'hub', 'hub-section', 'hub-tile', 'pivot-item',
       'lockable-pivot', 'selector-bar', 'navigation-view', 'breadcrumb-bar', 'tab-view', 'tab-view-item', 'frame', 'page',
     ],
   },

@@ -49,6 +49,16 @@ async function verifyExamples(browser, mode, origin) {
 
     await open('start');
     assert.match(await page.locator('#today').getAttribute('datetime'), /^\d{4}-\d{2}-\d{2}$/);
+    const waitForColumns = count => page.waitForFunction(n => document.querySelector('#board').resolvedColumns === n, count);
+    await waitForColumns(8);
+    await page.locator('#more').check();
+    await waitForColumns(12);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await waitForColumns(6);
+    await page.locator('#reset').click();
+    await waitForColumns(4);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await waitForColumns(8);
     await page.getByRole('link', { name: 'Flagged mail' }).click();
     await page.waitForFunction(() => document.querySelector('#mail-pivot')?.value === 'flagged');
 
@@ -138,7 +148,7 @@ try {
   await waitForDocs(page, base + '/components/');
   assert.equal(await page.evaluate(() => window.__docsSession), 'preserved', 'Tile caused a full reload');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  assert.equal(await page.locator('[data-component]').count(), 119);
+  assert.equal(await page.locator('[data-component]').count(), 120);
   const filter = page.getByRole('searchbox', { name: 'Find a component' });
   const groups = page.getByRole('navigation', { name: 'Component groups' });
   await filter.fill('button');
@@ -151,7 +161,7 @@ try {
   await filter.clear();
   assert(await empty.isHidden());
   assert(await groups.isVisible());
-  assert.equal(await page.locator('[data-component]:visible').count(), 119);
+  assert.equal(await page.locator('[data-component]:visible').count(), 120);
 
   await page.locator(`.sidebar a[href="${basePath}/getting-started/"]`).click();
   await page.waitForURL('**/getting-started/');
@@ -287,7 +297,7 @@ try {
   await page.locator(`.sidebar a[href="${basePath}/components/"]`).click();
   await waitForDocs(page, base + '/components/');
   await filter.fill('tile');
-  assert.equal(await page.locator('[data-component]:visible').count(), 4);
+  assert.equal(await page.locator('[data-component]:visible').count(), 5);
   await verifyComponentMenu(page, base, true);
   await verifyReflow(page, base);
   await verifyLiveExample(page, base);

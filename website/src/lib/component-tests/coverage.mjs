@@ -51,6 +51,26 @@ export async function verifyComponentCoverage(browser, base) {
       undefined: [...root.querySelectorAll('*')].filter(el => el.localName.startsWith('metro-') && !el.matches(':defined')).map(el => el.localName),
     }));
     assert(rendered.height > 0 && !rendered.undefined.length, `Empty or unregistered demo: ${tag}`);
+    if (tag === 'metro-tile-board') {
+      const board = live.locator('#start');
+      assert.equal(await board.evaluate(b => b.layout.length), 6);
+      assert.equal(await board.evaluate(b => b.columns), 'auto');
+      assert.equal(await board.evaluate(b => b.resolvedColumns), 4);
+      await live.getByRole('button', { name: 'Edit', exact: true }).click();
+      await board.getByRole('button', { name: 'Resize Mail to small' }).click();
+      assert.equal(await board.evaluate(b => b.layout[0].size), 'small');
+      await board.getByRole('button', { name: 'Unpin Mail' }).click();
+      assert.equal(await board.evaluate(b => b.layout.length), 5);
+      await live.getByRole('button', { name: 'Reset' }).click();
+      assert.equal(await board.evaluate(b => b.layout[0].size), 'medium');
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const slider = live.getByRole('slider', { name: 'Base tile size' });
+      await slider.press('Home');
+      await live.getByText('Base tile size 44 px · 10 columns', { exact: true }).waitFor();
+      await slider.press('End');
+      await live.getByText('Base tile size 112 px · 4 columns', { exact: true }).waitFor();
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
     if (tag === 'metro-tile' || tag === 'metro-live-tile') {
       const tile = live.locator(`#demo > ${tag}`);
       const medium = live.getByRole('radio', { name: 'Medium' });

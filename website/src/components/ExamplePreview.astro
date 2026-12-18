@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/paths';
+
 interface Props {
   app: 'mail' | 'start' | 'controls' | 'workspace' | 'media' | 'collections' | 'catalog';
 }
@@ -21,11 +23,14 @@ const { app } = Astro.props;
     </metro-pivot>
   )}
   {app === 'start' && (
-    <div class="tiles">
-      <metro-tile size="wide" label="Mail"><metro-icon name="mail"></metro-icon></metro-tile>
-      <metro-tile label="Flagged mail"><metro-icon name="flag"></metro-icon></metro-tile>
-      <metro-tile label="April"><span class="day">18</span></metro-tile>
-    </div>
+    <metro-tile-board class="tiles">
+      <metro-tile label="Mail"><metro-icon name="mail"></metro-icon></metro-tile>
+      <metro-tile size="small" style="--metro-tile-bg:#007d68"><metro-icon name="flag"></metro-icon></metro-tile>
+      <metro-tile size="small" style="--metro-tile-bg:#505766"><metro-icon name="settings"></metro-icon></metro-tile>
+      <metro-tile size="small" style="--metro-tile-bg:#ac2053"><metro-icon name="play"></metro-icon></metro-tile>
+      <metro-tile size="small" style="--metro-tile-bg:#5e39a2"><metro-icon name="edit"></metro-icon></metro-tile>
+      <metro-tile size="wide" label="Photos" style={`--coast: url("${withBase('/examples/photos/assets/coast.svg')}")`}></metro-tile>
+    </metro-tile-board>
   )}
   {app === 'controls' && (
     <div class="settings">
@@ -69,6 +74,7 @@ const { app } = Astro.props;
 </div>
 
 <script>
+  import 'relict-metro-ui/tile-board';
   import 'relict-metro-ui/progress-bar';
   import 'relict-metro-ui/repeat-button';
 </script>
@@ -95,16 +101,14 @@ const { app } = Astro.props;
   small { color: var(--muted); }
   .message small:last-child { grid-column: 1 / -1; }
   .tiles {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .3rem;
+    --metro-tile-gap: .3rem;
     width: 10rem;
     --metro-tile-width: 100%;
     --metro-icon-size: 2rem;
     --metro-space: .35rem;
   }
-  metro-tile[size="wide"] { grid-column: 1 / -1; --metro-icon-size: 2.5rem; }
-  metro-tile:last-child { --metro-tile-bg: var(--fg); --metro-tile-fg: var(--bg); }
+  metro-tile[size="small"] { --metro-icon-size: 1.15rem; }
+  metro-tile[size="wide"] { --metro-tile-bg: linear-gradient(transparent, #0009), var(--coast) center / cover; }
   metro-tile::part(label) { font-size: .66rem; }
   .settings, .library { display: grid; zoom: .72; width: min(85%, 21rem); --metro-space: .75rem; }
   metro-toggle-switch::part(control), metro-checkbox::part(control) { padding: .5rem 0; min-height: 3rem; }
