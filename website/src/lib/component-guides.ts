@@ -153,7 +153,7 @@ const sections: Record<string, Record<string, Guide>> = {
     reminder: ['Present a reminder with Open, Snooze, and Dismiss actions. Choose one to see the requested action.', 'Set `reminder-id`, `heading`, and `message`. Handle `metro-reminder-action` using `detail.id` and `detail.action`. The application owns scheduling and persistence.'],
   },
   'tiles-and-notifications': {
-    'live-tile': ['Show an unread count on the link to an inbox. Publish new content when the count changes.', 'Set `href` and `label`. Call `publish()` with an increasing version and fields such as front, count, and status. Omit fields to retain them; pass null to clear them.'],
+    'live-tile': ['Show an icon, a count, or a message as the tile changes size. Use `sizes` to override fields for each size. Changing `size` selects the matching content without a new update.', 'Set `href` and `label`. Call `publish()` with a higher `version` each time. Omit a field to keep its value. Set it to `null` to clear it.'],
     'hub-tile': ['Show a journal summary on a tile that alternates between front and back content.', 'Set `href` and `label`. Call `publish()` with a newer version and front and back records. Set `paused` to stop rotation.'],
     'status-bar': ['Display a compact status summary using values provided by your application.', 'Set `time`, `signal`, and `battery`. Set `network-label` and `battery-label` to describe the indicators. Omit values you do not have.'],
     'title-bar': ['Identify the current workspace above its content. Add contextual controls beside its title.', 'Set `heading`. Put custom content in the `start` and `actions` slots. Assign `windowAdapter` only for window operations your host supports.'],
@@ -170,7 +170,7 @@ const sections: Record<string, Record<string, Guide>> = {
   'public-api': {
     pivot: ['Switch between peer sections by selecting a tab or swiping. Keep each section mounted when it is inactive.', 'Use direct `metro-pivot-item` children with unique values. Set `value` to select a panel. Listen for `metro-change` and read `detail.value` after user navigation.'],
     'pivot-item': ['Define a named panel in a pivot. Select a neighboring tab to switch the visible content.', 'Give each child a unique `value` and a `label` for the tab. Put the panel contents in the default slot. Set the active key on the parent pivot.'],
-    tile: ['Make a prominent link to an application. Use a short label that describes its destination.', 'Set `href` for a native link and `label` for its accessible name. Place visible content in the default slot. Set `size` for the tile format.'],
+    tile: ['Link to an app with a small, medium, or wide tile. Change `size` to resize the tile. Your app controls the position of each tile in a grid.', 'Set `href` for a native link and `label` for its accessible name. Place visible content in the default slot.'],
   },
 };
 

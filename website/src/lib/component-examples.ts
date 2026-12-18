@@ -118,6 +118,17 @@ const textLayout: ComponentExample = {
 </metro-stack-panel>`,
 };
 
+const tileSizes = `<metro-selector-bar aria-label="Tile size" value="medium">
+  <metro-radio value="small">Small</metro-radio>
+  <metro-radio value="medium">Medium</metro-radio>
+  <metro-radio value="wide">Wide</metro-radio>
+</metro-selector-bar>`;
+
+const resizeTile = `const sizes = document.querySelector('metro-selector-bar');
+sizes.addEventListener('change', () => {
+  tile.size = sizes.value;
+});`;
+
 export const examples: Record<string, ComponentExample> = {
   button: settings, checkbox: settings, 'text-box': settings,
   frame, page: frame, 'navigation-transition': frame,
@@ -378,9 +389,33 @@ lock.addEventListener('change', () => {
     html: `<metro-speech-text-box label="Observation" placeholder="Describe the route"></metro-speech-text-box>`,
   },
   tile: {
-    title: 'Launch the photo collection',
-    html: `<metro-tile href="../photos/" label="Photos" size="medium">
+    title: 'Resize a photo tile',
+    html: `${tileSizes}
+<metro-tile href="../photos/" target="_top" label="Photos">
   <metro-icon name="folder"></metro-icon>
 </metro-tile>`,
+    script: `const tile = document.querySelector('metro-tile');
+${resizeTile}`,
+  },
+  'live-tile': {
+    title: 'Show more of a message on a wider tile',
+    html: `${tileSizes}
+<metro-live-tile href="../mail/" target="_top" label="Mail" mode="iconic"></metro-live-tile>`,
+    script: `const tile = document.querySelector('metro-live-tile');
+tile.publish({
+  version: 1,
+  front: { iconName: 'mail' },
+  count: 4,
+  status: '4 new messages',
+  sizes: {
+    small: { count: null },
+    wide: {
+      front: { title: 'Train tickets', text: 'Your train leaves at 10:15.' },
+      status: '4 new messages. Train tickets. Your train leaves at 10:15.'
+    }
+  }
+});
+
+${resizeTile}`,
   },
 };

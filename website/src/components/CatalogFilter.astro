@@ -1,0 +1,124 @@
+---
+interface Props {
+  kind: 'component' | 'icon';
+  count: number;
+}
+const { kind, count } = Astro.props;
+const component = kind === 'component';
+---
+<div class="catalog-filter" data-catalog={kind} data-pagefind-ignore>
+  <metro-text-box
+    type="search" id={`${kind}-filter`} autocomplete="off"
+    label={component ? 'Find a component' : 'Find an icon'}
+    placeholder={component ? 'Try button, picker or tile' : 'Try volume or favorite'}
+  />
+  <metro-button id={`${kind}-clear`} hidden>Clear search</metro-button>
+  <p id={`${kind}-count`} role="status">{count} {kind}s</p>
+</div>
+
+<script>
+  import { componentKey } from '../lib/component-name';
+
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.querySelector<HTMLElement>('[data-catalog]');
+    if (!bar) return;
+    const kind = bar.dataset.catalog!;
+    const field = bar.querySelector('metro-text-box')!;
+    const clear = bar.querySelector('metro-button')!;
+    const count = bar.querySelector('[role=status]')!;
+    const empty = document.getElementById(`${kind}-empty`)!;
+    const component = kind === 'component';
+    const key = component ? componentKey : (value: string) => value.trim().toLowerCase().replace(/\s+/g, '-');
+    const items = Array.from(document.querySelectorAll<HTMLElement>(component ? '[data-component]' : '[data-icon-name]'),
+      item => ({
+        item,
+        name: key(item.dataset.component?.slice(6) ?? item.dataset.iconName!),
+        target: component ? item : item.querySelector('metro-button')!,
+      }));
+
+    function filter() {
+      const query = key(field.value);
+      let matches = 0;
+      for (const { item, name } of items) {
+        item.hidden = component && query.startsWith('metro')
+          ? !name.startsWith(query.slice(5))
+          : !name.includes(query);
+        if (!item.hidden) matches++;
+      }
+      count.textContent = `${matches} ${kind}${matches === 1 ? '' : 's'}`;
+      empty.hidden = matches !== 0;
+      clear.hidden = !field.value;
+    }
+
+    function update() {
+      filter();
+      // Keep Back and shared links useful without adding a history entry for each key.
+      const url = new URL(location.href);
+      if (field.value.trim()) url.searchParams.set('q', field.value.trim());
+      else url.searchParams.delete('q');
+      url.hash = '';
+      history.replaceState(history.state, '', url);
+    }
+
+    function reset() {
+      field.value = '';
+      update();
+      field.focus();
+    }
+
+    const savedY = history.state?.scrollY ?? window.scrollY;
+    // The text box can accept input while the rest of the page loads.
+    if (field.value) update();
+    else {
+      field.value = new URL(location.href).searchParams.get('q') ?? '';
+      filter();
+    }
+    // Astro restores scroll before the filter hides rows. Wait for the browser to
+    // lay out the filtered grid and upgrade the component previews.
+    if (field.value && savedY > 0 && !location.hash) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (bar.isConnected) window.scrollTo({ top: savedY, behavior: 'instant' });
+      }));
+    }
+    field.addEventListener('input', update);
+    clear.addEventListener('click', reset);
+    field.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape' && field.value) {
+        event.preventDefault();
+        reset();
+      } else if (event.key === 'Enter' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        items.find(({ item }) => !item.hidden)?.target.focus();
+      }
+    });
+  });
+</script>
+
+<style>
+  .catalog-filter { display: flex; align-items: end; gap: .75rem; margin-bottom: 1rem; }
+  [data-catalog="icon"] { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  metro-text-box { --metro-space: 0; width: 100%; flex: 1; min-width: 0; max-width: 32rem; }
+  metro-text-box::part(label) { font-size: .94rem; font-weight: 500; color: var(--fg); }
+  metro-text-box::part(control) { border: 1px solid var(--muted); background: var(--surface); color: var(--fg); }
+  metro-text-box:focus-within::part(control) { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+  metro-text-box::part(input) { font-size: 1.06rem; padding-inline: .5rem; }
+  metro-button::part(button) {
+    border: 0;
+    color: var(--accent-text);
+    font-size: .95rem;
+    font-weight: 400;
+    padding: 0;
+    min-height: 2.5rem;
+  }
+  metro-button:hover::part(button) { text-decoration: underline; text-underline-offset: .25rem; }
+  p { color: var(--muted); margin: .5rem 0 .5rem auto; font-size: .9rem; }
+  @container docs (width < 41rem) {
+    .catalog-filter { flex-wrap: wrap; gap: .25rem; margin-bottom: .25rem; }
+    metro-text-box { flex: none; max-width: none; }
+    [data-catalog="icon"] { padding-bottom: .25rem; }
+    p { margin-left: 0; order: 1; }
+    metro-button { order: 2; margin-left: auto; }
+  }
+  @media (scripting: none) { .catalog-filter { display: none; } }
+</style>

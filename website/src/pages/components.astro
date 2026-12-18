@@ -1,5 +1,6 @@
 ---
 import Docs from '../layouts/Docs.astro';
+import CatalogFilter from '../components/CatalogFilter.astro';
 import ComponentThumbnail from '../components/ComponentThumbnail.astro';
 import { componentGroups } from '../lib/component-groups';
 import { componentPath, tags } from '../lib/content';
@@ -7,11 +8,8 @@ import { withBase } from '../lib/paths';
 ---
 <Docs title="Components" wide>
   <h1>Components</h1>
-  <p class="lead">Choose a component to try it and copy its code.</p>
-  <div class="catalog-heading">
-    <metro-text-box id="component-filter" type="search" label="Find a component" placeholder="Try button, picker or tile" autocomplete="off"></metro-text-box>
-    <p id="component-count" role="status">{tags.length} components</p>
-  </div>
+  <p class="lead" data-pagefind-meta="description">Choose a component to try it and copy its code.</p>
+  <CatalogFilter kind="component" count={tags.length} />
   <div class="directory">
     <nav aria-label="Component groups" data-pagefind-ignore>
       {componentGroups.map(({ label }) => <a href={`#${label.toLowerCase()}`}>{label}</a>)}
@@ -40,13 +38,6 @@ import { withBase } from '../lib/paths';
 <style>
   h1 { margin-bottom: .75rem; }
   .lead { max-width: 46rem; margin-bottom: 1.5rem; }
-  .catalog-heading { margin: 0 0 1rem; justify-content: space-between; align-items: end; gap: .75rem; }
-  #component-filter { flex: 1; min-width: 0; max-width: 32rem; --metro-space: 0; }
-  #component-filter::part(label) { font-size: .94rem; font-weight: 500; color: var(--fg); }
-  #component-filter::part(input) { font-size: 1.06rem; padding-inline: .5rem; }
-  #component-filter::part(control) { border: 1px solid var(--muted); background: var(--surface); color: var(--fg); }
-  #component-filter:focus-within::part(control) { outline: 2px solid var(--accent-text); outline-offset: -2px; }
-  #component-count { color: var(--muted); margin: .5rem 0; font-size: .9rem; }
   nav { display: flex; flex-wrap: wrap; column-gap: clamp(1rem, 2vw, 2rem); border-bottom: 1px solid var(--line); }
   nav a { color: var(--accent-text); padding-block: .65rem; font-size: .96rem; }
   nav a:hover { text-decoration: underline; text-underline-offset: .25rem; }
@@ -76,11 +67,6 @@ import { withBase } from '../lib/paths';
     nav a { font-size: .9rem; padding-block: .5rem; }
     li { --sample-height: 6rem; }
     li a { font-size: .94rem; }
-  }
-  @media (max-width: 650px) {
-    .catalog-heading { flex-direction: column; align-items: stretch; gap: .25rem; margin-bottom: .25rem; }
-    #component-filter { flex: none; width: 100%; max-width: none; }
-    #component-count { margin: 0; }
   }
   @media (scripting: none) {
     li a { padding-block: .625rem; color: var(--accent-text); }

@@ -1,5 +1,6 @@
 import { componentPath, documents, navigation, tags } from '../lib/content';
 import { componentGuide } from '../lib/component-guides';
+import { componentApi } from '../lib/component-api';
 import { withBase } from '../lib/paths';
 
 const directories: Record<string, { title?: string; text: string }> = {
@@ -23,7 +24,13 @@ export function GET() {
     ...directoryPages,
     ...tags.map((tag) => {
       const [usage, api] = componentGuide(tag);
-      return { url: withBase(componentPath(tag)), title: tag, text: `${usage} ${api}` };
+      // In production Pagefind reads these anchors directly from the rendered guide.
+      const anchors = import.meta.env.DEV ? componentApi(tag).groups.flatMap(group =>
+        group.rows.flatMap(({ id, name, alias, property }) => [
+          { id, text: name },
+          ...(alias && property ? [{ id: alias, text: property }] : []),
+        ])) : undefined;
+      return { url: withBase(componentPath(tag)), title: tag, text: `${usage} ${api}`, anchors };
     }),
     ...documents.map((entry) => ({
       url: entry.href,

@@ -142,9 +142,12 @@ const resources = [
       </main>
     </div>
     <dialog id="search-dialog" aria-labelledby="search-title" data-pagefind-ignore data-page-titles={JSON.stringify(pageTitles)}>
-      <div class="search-heading"><h2 id="search-title">Search documentation</h2><metro-button data-action="close-search" label="Close search">Close</metro-button></div>
-      <metro-text-box id="docs-search" type="search" label="Search query" placeholder="A component, property, or topic…" autocomplete="off"></metro-text-box>
-      <p id="search-status" role="status">Try “pivot”, “themes” or “events”.</p>
+      <div class="search-heading">
+        <h2 id="search-title">Search <span>documentation</span></h2>
+        <metro-button data-action="close-search" label="Close search">Close</metro-button>
+      </div>
+      <metro-text-box id="docs-search" type="search" aria-label="Search query" placeholder="Name, API or topic" autocomplete="off"></metro-text-box>
+      <p id="search-status" role="status">Try “pivot”, “TextBox.select()” or “themes”.</p>
       <ul id="search-results"></ul>
     </dialog>
     <script>

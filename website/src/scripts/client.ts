@@ -11,21 +11,8 @@ import 'relict-metro-ui/pivot';
 import { navigate } from 'astro:transitions/client';
 import type { MetroTextBox } from 'relict-metro-ui/text-box';
 import { withBase } from '../lib/paths';
+import { find } from './search';
 
-type SearchResult = { url: string; title: string; text: string };
-type Pagefind = {
-  options(options: { baseUrl: string }): Promise<void>;
-  search(query: string): Promise<{
-    results: { data(): Promise<{
-      url: string;
-      meta: { title: string; description?: string };
-      excerpt: string;
-      sub_results: { title: string }[];
-    }> }[];
-  }>;
-};
-let pagefind: Promise<Pagefind> | undefined;
-let devIndex: Promise<SearchResult[]> | undefined;
 let searchGeneration = 0;
 let pageController: AbortController | undefined;
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -52,65 +39,6 @@ function openSearch(source?: HTMLElement) {
   if (search?.value) scheduleSearch(search.value);
 }
 
-function normalizeName(name: string) {
-  return name.trim().toLowerCase().replace(/[\s-]+/g, '-');
-}
-
-async function find(query: string): Promise<SearchResult[]> {
-  const name = normalizeName(query);
-  function exactMatch(item: SearchResult) {
-    const title = normalizeName(item.title);
-    return title === name || title === `metro-${name}`;
-  }
-  function prioritize(results: SearchResult[]) {
-    const index = results.findIndex(exactMatch);
-    if (index > 0) results.unshift(...results.splice(index, 1));
-    return results;
-  }
-  function shorten(text: string) {
-    const match = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
-    if (match > 72) text = '…' + text.slice(match - 48).replace(/^\S*\s+/, '');
-    return text.length <= 110 ? text : text.slice(0, 110).replace(/\s+\S*$/, '') + '…';
-  }
-  if (import.meta.env.DEV) {
-    devIndex ??= fetch(withBase('/search.json')).then((response) => response.json());
-    const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const matches = (await devIndex!).filter((item) =>
-      exactMatch(item) || words.every((word) => `${item.title} ${item.text}`.toLocaleLowerCase().includes(word)));
-    return prioritize(matches)
-      .slice(0, 12)
-      .map((item) => ({ ...item, text: shorten(item.text.split(/(?<=\.) /, 1)[0]) }));
-  }
-  const path = withBase('/pagefind/pagefind.js');
-  pagefind ??= import(/* @vite-ignore */ path).then(async (module: Pagefind) => {
-    await module.options({ baseUrl: withBase('/') });
-    return module;
-  }).catch((error) => {
-    pagefind = undefined;
-    throw error;
-  });
-  // Use the canonical spelling for known tags and page titles. Keep other queries literal.
-  const slug = name.replace(/^metro-/, '');
-  const isComponent = [...document.querySelectorAll('.component-links a')]
-    .some((link) => link.textContent?.trim() === slug);
-  const titles: string[] = JSON.parse(document.querySelector('#search-dialog')?.getAttribute('data-page-titles') ?? '[]');
-  const terms = isComponent ? `metro-${slug}` : titles.find((title) => normalizeName(title) === name) ?? query;
-  const response = await (await pagefind!).search(terms);
-  // Pagefind exposes titles only after loading a result. Keep the same request limit.
-  const results = await Promise.all(response.results.slice(0, 12).map(async (result) => {
-    const data = await result.data();
-    const { url, meta: { title, description } } = data;
-    if (description) return { url, title, text: description };
-    // Keep source searchable. Show the matching section when the hit is in code.
-    const excerpt = new DOMParser().parseFromString(data.excerpt, 'text/html').body.textContent ?? '';
-    const section = data.sub_results[0]?.title;
-    const source = /<\/?[a-z]|=>|document\.|import ['"{]/i.test(excerpt);
-    const text = source ? (section && section !== title ? section : 'Code sample') : excerpt;
-    return { url, title, text: shorten(text) };
-  }));
-  return prioritize(results);
-}
-
 function scheduleSearch(value: string) {
   clearTimeout(searchTimer);
   const current = ++searchGeneration;
@@ -120,7 +48,7 @@ function scheduleSearch(value: string) {
   if (!status || !list) return;
   list.replaceChildren();
   if (!query) {
-    status.textContent = 'Try “pivot”, “themes” or “events”.';
+    status.textContent = 'Try “pivot”, “TextBox.select()” or “themes”.';
     return;
   }
   status.textContent = 'Searching…';
@@ -141,6 +69,11 @@ async function runSearch(query: string, current: number, status: Element, list: 
       title.textContent = result.title;
       const excerpt = document.createElement('p');
       excerpt.textContent = result.text;
+      if (result.member) {
+        const code = document.createElement('code');
+        code.textContent = result.member;
+        excerpt.append(' · ', code);
+      }
       link.append(title, excerpt);
       item.append(link);
       list.append(item);
@@ -150,8 +83,25 @@ async function runSearch(query: string, current: number, status: Element, list: 
   }
 }
 
+function selectCode(button: MetroButton, code: string) {
+  const field = button.closest('metro-dialog')?.querySelector<MetroTextBox>('metro-text-box');
+  if (field && field.value === code) {
+    field.focus({ preventScroll: true });
+    field.select();
+    return field.selectionStart === 0 && field.selectionEnd === code.length;
+  }
+  const source = button.closest('.code-block, .hero-install')?.querySelector('code');
+  const selection = window.getSelection();
+  if (!source || source.textContent !== code || !selection) return false;
+  const disclosure = source.closest('details');
+  if (disclosure) disclosure.open = true;
+  selection.selectAllChildren(source);
+  return !selection.isCollapsed;
+}
+
 async function copyCode(button: MetroButton, code: string) {
   const status = button.closest('.code-block, .hero-install')?.querySelector('.copy-status');
+  const focus = document.activeElement;
   if (status) status.textContent = '';
   let copied = false;
   try {
@@ -160,12 +110,16 @@ async function copyCode(button: MetroButton, code: string) {
   } catch {
     // The browser may block clipboard access.
   }
-  if (button.dataset.copy !== code) return;
-  const feedback = copied ? 'Copied' : 'Select code';
+  if (!button.isConnected || button.dataset.copy !== code) return;
+  // A permission prompt can outlive the page or the user's focus on this example.
+  const selected = !copied && focus === document.activeElement && selectCode(button, code);
+  const feedback = copied ? 'Copied' : selected ? 'Selected' : 'Select code';
   button.textContent = feedback;
   // The label property updates the shadow button. The attribute keeps the original action.
   button.label = `${feedback}. ${button.getAttribute('label')}`;
-  if (status) status.textContent = copied ? 'Code copied' : 'Clipboard unavailable. Select and copy the code manually.';
+  if (status) status.textContent = copied ? 'Code copied' : selected
+    ? 'Code selected. Use the Copy command on your device.'
+    : 'Clipboard unavailable. Select and copy the code manually.';
 }
 
 // One delegated listener survives page swaps. composedPath also finds links
@@ -183,6 +137,14 @@ document.addEventListener('click', async (event) => {
   }
 
   const anchor = path.find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
+  if (anchor?.closest('#search-results') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    // A hit in the current document changes only the fragment. No page swap will dismiss the modal.
+    searchSource = undefined;
+    anchor.closest('dialog')?.close();
+    if (anchor.pathname === location.pathname && anchor.hash) {
+      document.getElementById(anchor.hash.slice(1))?.focus({ preventScroll: true });
+    }
+  }
   if (anchor?.getRootNode() instanceof ShadowRoot && !event.defaultPrevented && event.button === 0
     && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
     && (!anchor.target || anchor.target === '_self') && !anchor.hasAttribute('download')
@@ -301,7 +263,12 @@ function setupOutline(outline: HTMLDetailsElement, drawer: HTMLDetailsElement | 
   function trackSection() {
     const threshold = topbar.getBoundingClientRect().bottom + 32;
     const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-    const current = atEnd ? sections.at(-1) : sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= threshold);
+    // Near the end of the page, several anchors can share the same scroll position.
+    const target = atEnd && document.querySelector('main :target');
+    const selected = target && target.getBoundingClientRect().top >= topbar.getBoundingClientRect().bottom
+      ? sections.findLast(({ heading }) => heading === target || heading.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)
+      : undefined;
+    const current = atEnd ? selected ?? sections.at(-1) : sections.findLast(({ heading }) => heading.getBoundingClientRect().top <= threshold);
     if (current?.link === active) return;
     active?.removeAttribute('aria-current');
     active = current?.link;
@@ -322,6 +289,7 @@ function setupOutline(outline: HTMLDetailsElement, drawer: HTMLDetailsElement | 
     if (drawer.open) outline.open = false;
   }, { signal });
   window.addEventListener('scroll', trackSection, { signal, passive: true });
+  window.addEventListener('hashchange', trackSection, { signal });
   const observer = new ResizeObserver(trackSection);
   observer.observe(document.querySelector('main')!);
   signal.addEventListener('abort', () => observer.disconnect(), { once: true });
@@ -397,20 +365,6 @@ document.addEventListener('astro:page-load', () => {
     if (next) next.querySelector('a')?.focus();
     else if (event.key === 'ArrowUp') search?.focus();
   }, { signal });
-  const filter = document.querySelector<MetroTextBox>('metro-text-box#component-filter');
-  const filterComponents = () => {
-    if (!filter) return;
-    const query = normalizeName(filter.value);
-    let count = 0;
-    for (const item of document.querySelectorAll<HTMLElement>('[data-component]')) {
-      item.hidden = !item.dataset.component!.includes(query);
-      if (!item.hidden) count++;
-    }
-    document.querySelector('#component-count')!.textContent = `${count} ${count === 1 ? 'component' : 'components'}`;
-    document.querySelector<HTMLElement>('#component-empty')!.hidden = count !== 0;
-  };
-  filter?.addEventListener('input', filterComponents, { signal });
-  filterComponents();
   let clicks = 0;
   document.querySelector('#hello-button')?.addEventListener('click', () => {
     document.querySelector('#hello-output')!.textContent = `Hello! Clicks: ${++clicks}`;

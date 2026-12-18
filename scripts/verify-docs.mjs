@@ -162,6 +162,18 @@ try {
   await waitForDocs(page, base + '/components/');
   await filter.fill('pivot');
   assert.equal(await page.locator('[data-component]:visible').count(), 3);
+  await filter.fill('MetroToggleSwitch');
+  await filter.press('ArrowDown');
+  assert.equal(await page.locator('[data-component]:focus').getAttribute('data-component'), 'metro-toggle-switch');
+  await page.keyboard.press('Enter');
+  await waitForDocs(page, base + '/components/toggle-switch/');
+  await page.goBack();
+  await waitForDocs(page, base + '/components/?q=MetroToggleSwitch');
+  assert.equal(await filter.inputValue(), 'MetroToggleSwitch');
+  assert.equal(await page.locator('[data-component]:visible').count(), 1);
+  await filter.press('Escape');
+  assert.equal(page.url(), base + '/components/');
+  assert(await groups.isVisible());
   await page.goBack();
   await waitForDocs(page, base + '/');
   await page.locator('#hello-button').getByRole('button').click();
@@ -170,8 +182,10 @@ try {
   await page.keyboard.press('Control+k');
   const query = page.getByRole('searchbox', { name: 'Search query' });
   const results = page.locator('#search-results');
-  for (const term of ['button', 'toggle-switch', 'metro-button']) {
-    const slug = term.replace(/^metro-/, '');
+  for (const [term, slug] of [
+    ['button', 'button'], ['toggle-switch', 'toggle-switch'], ['metro-button', 'button'],
+    ['ToggleSwitch', 'toggle-switch'], ['<metro-date-picker>', 'date-picker'],
+  ]) {
     await query.fill(term);
     const first = results.getByRole('link').first();
     await first.waitFor();
@@ -179,11 +193,38 @@ try {
     assert(await first.getByText(`metro-${slug}`, { exact: true }).isVisible());
     assert.doesNotMatch(await results.innerText(), /<\/?[a-z]|Copy\s*Example code/i);
   }
+  await query.fill('Button.form');
+  for (const [id, label] of [['attribute-form', 'Attribute'], ['property-form', 'JS property']]) {
+    const link = results.locator(`a[href="${basePath}/components/button/#${id}"]`);
+    assert.equal(await link.locator('p').textContent(), `${label} · form`);
+  }
   await query.fill('FormData');
   await page.locator('#search-results a').first().waitFor();
   assert.match(await page.locator('#search-results').textContent(), /FormData/i, 'Full-text search must search article text');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('#search-dialog').open);
+  // Follow a member into a new guide, then jump within it without a page swap.
+  for (const [term, target] of [
+    ['TextBox.setSelectionRange', 'text-box/#method-setSelectionRange'],
+    ['TextBox.select()', 'text-box/#method-select'],
+    ['Button.formNoValidate', 'button/#property-formNoValidate'],
+    ['showBounds', 'slider/#property-showBounds'],
+    ['metro-slider::part(thumb)', 'slider/#part-thumb'],
+    ['metro-group-jump', 'long-list-selector/#event-metro-group-jump'],
+  ]) {
+    await page.keyboard.press('Control+k');
+    await query.fill(term);
+    await results.locator('a code').first().waitFor();
+    await query.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await waitForDocs(page, `${base}/components/${target}`);
+    await page.waitForFunction(() => {
+      const link = document.querySelector('main a:target:focus');
+      if (!link || document.querySelector('#search-dialog').open) return false;
+      const rect = link.getBoundingClientRect();
+      return rect.top >= document.querySelector('header').getBoundingClientRect().bottom && rect.bottom <= innerHeight;
+    });
+  }
   await page.getByRole('button', { name: 'Search documentation' }).click();
   await page.locator('#docs-search input').fill('installation');
   await page.locator(`#search-results a[href="${basePath}/getting-started/"]`).waitFor();
@@ -255,6 +296,8 @@ try {
   const staticPage = await noScript.newPage();
   await staticPage.goto(base + '/reference/api/');
   assert(await staticPage.getByRole('heading', { name: 'Component API reference', exact: true }).isVisible(), 'Docs must render without JavaScript');
+  await staticPage.goto(base + '/components/text-box/#method-setSelectionRange');
+  assert(await staticPage.locator('#method-setSelectionRange:target').isVisible(), 'API links must work without JavaScript');
   assert.deepEqual(errors, [], 'Unexpected browser errors');
   assert.deepEqual(failedAssets, [], 'Missing assets under the GitHub Pages base path');
   console.log(`Documentation checks passed: ${routes.length} routes, ${internalLinks.size} internal paths, SPA history, Shadow DOM links, theme, search, clipboard, components and mobile layout.`);

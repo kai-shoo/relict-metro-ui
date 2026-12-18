@@ -1,13 +1,10 @@
 ---
+import CatalogFilter from './CatalogFilter.astro';
 import { metroIconNames } from 'relict-metro-ui/icon';
 const names = [...metroIconNames].sort();
 ---
 <section aria-label="Icon catalog">
-  <div class="filters">
-    <metro-text-box id="icon-filter" type="search" label="Find an icon" placeholder="Try volume or favorite" autocomplete="off"></metro-text-box>
-    <metro-button id="icon-clear" hidden>Clear search</metro-button>
-    <p id="icon-count" role="status">{names.length} icons</p>
-  </div>
+  <CatalogFilter kind="icon" count={names.length} />
   <noscript>Enable JavaScript to preview, filter, and copy icons.</noscript>
   <ul class="icon-grid">
     {names.map(name => (
@@ -36,45 +33,12 @@ const names = [...metroIconNames].sort();
   import 'relict-metro-ui/dialog';
 
   document.addEventListener('astro:page-load', () => {
-    const field = document.querySelector<HTMLElementTagNameMap['metro-text-box']>('#icon-filter');
-    if (!field) return;
     const items = [...document.querySelectorAll<HTMLLIElement>('.icon-grid [data-icon-name]')];
-    const count = document.querySelector('#icon-count')!;
-    const clear = document.querySelector<HTMLElement>('#icon-clear')!;
-    const empty = document.querySelector<HTMLElement>('#icon-empty')!;
-    const dialog = document.querySelector<HTMLElementTagNameMap['metro-dialog']>('#icon-detail')!;
+    const dialog = document.querySelector<HTMLElementTagNameMap['metro-dialog']>('#icon-detail');
+    if (!dialog) return;
     const copy = dialog.querySelector('metro-button')!;
     const code = dialog.querySelector('metro-text-box')!;
 
-    const filter = () => {
-      const query = field.value.trim().toLowerCase().replace(/\s+/g, '-');
-      let matches = 0;
-      for (const item of items) {
-        item.hidden = !item.dataset.iconName!.includes(query);
-        if (!item.hidden) matches++;
-      }
-      count.textContent = `${matches} ${matches === 1 ? 'icon' : 'icons'}`;
-      empty.hidden = matches !== 0;
-      clear.hidden = !field.value;
-    };
-
-    const reset = () => {
-      field.value = '';
-      filter();
-      field.focus();
-    };
-    field.addEventListener('input', filter);
-    clear.addEventListener('click', reset);
-    field.addEventListener('keydown', (event) => {
-      if (event.isComposing) return;
-      if (event.key === 'Escape' && field.value) {
-        event.preventDefault();
-        reset();
-      } else if (event.key === 'Enter' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        items.find(item => !item.hidden)?.querySelector('metro-button')?.focus();
-      }
-    });
     code.addEventListener('focusin', () => code.select());
     for (const item of items) {
       const button = item.querySelector('metro-button')!;
@@ -90,34 +54,10 @@ const names = [...metroIconNames].sort();
         dialog.show(button);
       });
     }
-    filter();
   });
 </script>
 
 <style>
-  .filters {
-    display: flex;
-    align-items: end;
-    gap: .75rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--line);
-  }
-  metro-text-box { --metro-space: 0; width: 100%; }
-  metro-text-box::part(label) { font-size: .94rem; font-weight: 500; color: var(--fg); }
-  metro-text-box::part(control) { border: 1px solid var(--muted); background: var(--surface); color: var(--fg); }
-  metro-text-box:focus-within::part(control) { outline: 2px solid var(--accent-text); outline-offset: -2px; }
-  #icon-filter { flex: 1; min-width: 0; max-width: 32rem; }
-  #icon-filter::part(input) { font-size: 1.06rem; padding-inline: .5rem; }
-  #icon-clear::part(button) {
-    border: 0;
-    color: var(--accent-text);
-    font-size: .95rem;
-    font-weight: 400;
-    padding: 0;
-    min-height: 2.5rem;
-  }
-  #icon-clear:hover::part(button) { text-decoration: underline; text-underline-offset: .25rem; }
-  #icon-count { color: var(--muted); margin: .5rem 0 .5rem auto; font-size: .9rem; }
   .icon-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
@@ -150,6 +90,10 @@ const names = [...metroIconNames].sort();
   #icon-detail:not(:defined) { display: none; }
   #icon-detail::part(heading) { font-weight: 350; letter-spacing: -.025em; }
   .preview { display: grid; place-items: center; padding: 1.5rem; margin: 1rem 0; background: var(--soft); color: var(--accent-text); --metro-icon-size: 4rem; }
+  #icon-detail metro-text-box { --metro-space: 0; width: 100%; }
+  #icon-detail metro-text-box::part(label) { font-size: .94rem; font-weight: 500; color: var(--fg); }
+  #icon-detail metro-text-box::part(control) { border: 1px solid var(--muted); background: var(--surface); color: var(--fg); }
+  #icon-detail metro-text-box:focus-within::part(control) { outline: 2px solid var(--accent-text); outline-offset: -2px; }
   #icon-detail metro-text-box::part(input) {
     color: var(--fg);
     padding: .6rem;
@@ -179,13 +123,8 @@ const names = [...metroIconNames].sort();
   .copy-status { grid-column: 1 / -1; color: var(--muted); font-size: .94rem; }
   .copy-status:not(:empty) { margin-top: .75rem; }
   @media (max-width: 650px) {
-    .filters { flex-wrap: wrap; gap: .25rem; padding-bottom: .25rem; }
-    #icon-filter { flex: none; max-width: none; }
     .icon-grid { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .25rem; }
     .icon-grid code { font-size: .8125rem; }
     #icon-detail metro-text-box::part(input) { min-height: 5.75rem; }
-  }
-  @media (scripting: none) {
-    .filters { display: none; }
   }
 </style>

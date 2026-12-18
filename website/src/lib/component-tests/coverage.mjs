@@ -51,6 +51,25 @@ export async function verifyComponentCoverage(browser, base) {
       undefined: [...root.querySelectorAll('*')].filter(el => el.localName.startsWith('metro-') && !el.matches(':defined')).map(el => el.localName),
     }));
     assert(rendered.height > 0 && !rendered.undefined.length, `Empty or unregistered demo: ${tag}`);
+    if (tag === 'metro-tile' || tag === 'metro-live-tile') {
+      const tile = live.locator(`#demo > ${tag}`);
+      const medium = live.getByRole('radio', { name: 'Medium' });
+      assert(await medium.isChecked());
+      await medium.press('ArrowRight');
+      await live.locator(`#demo > ${tag}[size="wide"]`).waitFor();
+      if (tag === 'metro-live-tile') {
+        await tile.getByText('Train tickets', { exact: true }).waitFor();
+        assert.match(await tile.getByRole('status').textContent(), /4 new messages\. Train tickets\./);
+        assert(await tile.getByRole('link', { name: 'Mail', exact: true }).isVisible());
+      }
+      await live.getByRole('radio', { name: 'Small' }).check();
+      await live.locator(`#demo > ${tag}[size="small"]`).waitFor();
+      if (tag === 'metro-live-tile') {
+        assert(await tile.getByText('Train tickets', { exact: true }).isHidden());
+        assert.equal(await tile.getByRole('status').textContent(), '4 new messages');
+        assert.equal(await tile.evaluate(node => node.version), 1, 'A size change must reuse the published content');
+      }
+    }
   }
   console.log(`${tags.size}/${tags.size} registered components: index, routes, search, unique API, structured entries, open basic examples, reference anchors, copyable imports, upgraded live demos, mobile width.`);
 

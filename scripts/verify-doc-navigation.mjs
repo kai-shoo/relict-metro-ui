@@ -43,6 +43,12 @@ async function verifySmallHeader(page) {
         return left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight;
       }), `Offscreen at 200%: ${control}`);
     }
+    await search.click();
+    await page.getByRole('searchbox', { name: 'Search query' }).fill('value');
+    await page.locator('#search-results a').first().waitFor();
+    assert(await page.locator('#search-dialog').evaluate(dialog => dialog.scrollHeight <= dialog.clientHeight + 1),
+      'At 200% text size, scroll results without moving the search field off screen');
+    await page.getByRole('button', { name: 'Close search' }).click();
   } finally {
     await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
   }

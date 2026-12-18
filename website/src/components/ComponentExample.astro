@@ -24,13 +24,19 @@ const { tag, title, code, srcdoc } = Astro.props;
     const frame = document.querySelector<HTMLIFrameElement>('#example iframe[srcdoc]');
     if (!frame) return;
 
+    // The browser can follow a fragment before the example has its final height.
+    let target = document.querySelector<HTMLElement>('#basic-example:target, section[aria-labelledby="api"] :target');
     // Measure the content, independent of the frame height, so a closed control can shrink again.
     let pendingResize = 0;
     const resize = new ResizeObserver(([entry]) => {
       // Let the page finish its own resize observations before changing its layout.
       cancelAnimationFrame(pendingResize);
       pendingResize = requestAnimationFrame(() => {
+        const align = target?.matches(':target') && (target === document.activeElement ||
+          (target.getBoundingClientRect().top >= 0 && target.getBoundingClientRect().top < innerHeight));
         frame.style.setProperty('--preview-height', `${Math.ceil(entry.borderBoxSize[0].blockSize)}px`);
+        if (align) target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        target = null;
       });
     });
     // Sync an existing preview without resetting its form fields or active tab.

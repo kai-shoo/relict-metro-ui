@@ -36,6 +36,11 @@ const titles = {
   parts: 'CSS parts',
 } satisfies Record<keyof Groups, string>;
 
+const prefixes = {
+  attributes: 'attribute', properties: 'property', methods: 'method',
+  events: 'event', slots: 'slot', parts: 'part',
+} satisfies Record<keyof Groups, string>;
+
 // componentGroups checks the directory against the installed release tags.
 const sources: readonly Readonly<Record<string, Api>>[] = [
   controls, navigation, forms, commands, feedback, data, layout, media, motion,
@@ -61,7 +66,11 @@ export function componentApi(tag: string) {
     if (!Object.keys(entries).length) throw new Error(`Empty ${slug} for ${tag}`);
     const rows = Object.entries<Attribute | Property | string>(entries).map(([name, value]) => {
       const [type, description, property] = typeof value === 'string' ? ['', value] : value;
-      return { name, type, description, property };
+      // Method signatures can change without breaking shared links.
+      const label = slug === 'parts' ? description : name;
+      const id = `${prefixes[slug]}-${label.split('(')[0]}`;
+      const alias = property && property !== name ? `property-${property}` : undefined;
+      return { id, name: label, type, description, property, alias };
     });
     return [{ slug, text: titles[slug], depth: 3, rows }];
   });

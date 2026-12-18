@@ -20,18 +20,18 @@ const { groups, guidance } = Astro.props;
       <h3 id={slug}>{text}</h3>
       {slug === 'parts' ? (
         <ul role="list">
-          {rows.map(({ description }) => <li><code>{description}</code></li>)}
+          {rows.map(({ id, name }) => <li><a id={id} href={`#${id}`} data-pagefind-weight="5"><code>{name}</code></a></li>)}
         </ul>
       ) : (
         <dl>
-          {rows.map(({ name, type, property, description }) => (
+          {rows.map(({ id, name, type, property, alias, description }) => (
             <div class="entry">
               <dt>
-                <code>{name}</code>
+                <a id={id} href={`#${id}`} data-pagefind-weight="5"><code>{name}</code></a>{' '}
                 {property === null && <span>Attribute only</span>}
-                {property && property !== name && <span>JS property <code>{property}</code></span>}
+                {alias && <span>JS property <a id={alias} href={`#${alias}`} data-pagefind-weight="5"><code>{property}</code></a>{' '}</span>}
                 {type && <span>{type}</span>}
-              </dt>
+              </dt>{' '}
               <dd>{description.split('`').map((part, i) => i % 2 ? <code>{part}</code> : part)}</dd>
             </div>
           ))}
@@ -52,7 +52,19 @@ const { groups, guidance } = Astro.props;
     padding: .875rem 0;
     border-top: 1px solid var(--line);
   }
-  dt > code, li code { font-size: .9375rem; color: var(--accent-text); }
+  dt > a, li a { color: var(--accent-text); }
+  dt > a code, li code { font-size: .9375rem; }
+  a { scroll-margin-block-start: 1rem; text-underline-offset: .2em; }
+  dt span a { scroll-margin-block-start: 2.75rem; }
+  a:hover, a:focus-visible { text-decoration: underline; }
+  a:target:focus-visible { outline: none; }
+  .entry:has(:target), li:has(:target) {
+    margin-inline: -.75rem;
+    padding-inline: .75rem;
+    background: color-mix(in srgb, var(--accent-text) 9%, var(--bg));
+    box-shadow: inset 3px 0 var(--accent-text);
+  }
+  li:has(:target) { padding-block: .25rem; margin-block: -.25rem; }
   dt span { display: block; color: var(--muted); font-size: .875rem; line-height: 1.5; margin-top: .125rem; }
   dt span code { font-size: 1em; color: var(--fg); }
   dd code { background: var(--soft); padding: .0625em .2em; }

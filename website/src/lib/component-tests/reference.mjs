@@ -16,6 +16,11 @@ export async function verifyGuide(page, tag) {
 
   const api = page.locator('main [aria-labelledby="api"]');
   assert.equal(await api.locator('h2#api').textContent(), 'API');
+  const members = await api.locator('dt code, li code').evaluateAll(items => items.map(item => {
+    const link = item.closest('a');
+    return link?.id && link.hash === '#' + link.id && document.getElementById(link.id) === link;
+  }));
+  assert(members.length && members.every(Boolean), `Broken or duplicate API member link: ${tag}`);
   const sections = await api.locator('h3').evaluateAll(headings => headings.map(heading => {
     const list = heading.nextElementSibling;
     const entries = Array.from(list.querySelectorAll('dt, dd, li'));

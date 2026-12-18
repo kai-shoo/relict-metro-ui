@@ -103,6 +103,19 @@ export async function verifyLiveExample(page, base) {
   const source = demo.getByRole('figure', { name: 'Example code' });
   const code = source.locator('pre');
   assert(await code.isHidden());
+  // A blocked clipboard must leave even a collapsed example ready for manual copying.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+  });
+  try {
+    await source.getByRole('button', { name: 'Copy code' }).press('Enter');
+    await code.waitFor();
+    assert.equal(await page.evaluate(() => getSelection().toString()), await code.textContent());
+  } finally {
+    await page.evaluate(() => { delete navigator.clipboard; });
+  }
+  await source.getByText('Example code', { exact: true }).press('Enter');
+  assert(await code.isHidden());
   await source.getByText('Example code', { exact: true }).press('Enter');
   await code.waitFor();
   await source.getByRole('button', { name: 'Copy code' }).press('Enter');
@@ -113,7 +126,7 @@ export async function verifyLiveExample(page, base) {
 
 export async function verifyIconCatalog(page, base) {
   await page.getByRole('navigation', { name: 'Documentation', exact: true }).getByRole('link', { name: 'Icons', exact: true }).click();
-  await page.waitForURL(`${base}/icons/`);
+  await waitForDocs(page, `${base}/icons/`);
   const catalog = page.getByRole('region', { name: 'Icon catalog' });
   const filter = catalog.getByRole('searchbox', { name: 'Find an icon' });
   const cards = catalog.locator('li:visible');
@@ -128,6 +141,9 @@ export async function verifyIconCatalog(page, base) {
   assert.deepEqual(missing, [], 'Icon cards without their named SVG');
 
   await filter.fill(' VOLUME Mute ');
+  await page.waitForURL(url => url.searchParams.get('q') === 'VOLUME Mute');
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById('icon-filter')?.value === 'VOLUME Mute');
   assert.equal(await count.textContent(), '1 icon');
   assert.deepEqual(await cards.locator('code').allTextContents(), ['volume-mute']);
   await cards.getByRole('button', { name: 'Use volume-mute icon' }).click();
@@ -147,6 +163,7 @@ export async function verifyIconCatalog(page, base) {
   assert.equal(await count.textContent(), '0 icons');
   assert.equal(await cards.count(), 0);
   await catalog.getByRole('button', { name: 'Clear search' }).click();
+  assert.equal(page.url(), `${base}/icons/`);
   assert.equal(await filter.inputValue(), '');
   assert.equal(await cards.count(), metroIconNames.length);
   console.log(`Icon catalog: ${metroIconNames.length} named SVGs, filter, preview, clipboard and empty-state recovery passed.`);
