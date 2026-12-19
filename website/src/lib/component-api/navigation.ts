@@ -81,7 +81,7 @@ export default {
     parts: ['surface', 'content', 'label'],
   },
   'tile-board': {
-    html: `<metro-tile-board columns="auto" tile-size="80" editable>
+    html: `<metro-tile-board columns="auto" tile-size="80" resize-handle="hover" editable>
   <metro-tile id="mail" label="Mail" href="/mail">
     <metro-icon name="mail"></metro-icon>
   </metro-tile>
@@ -90,7 +90,8 @@ export default {
     attributes: {
       columns: ['number | "auto"', 'Set an even count from 4 up. The default is 4. Odd counts round down. Use `auto` to fit pairs of columns to the container.'],
       'tile-size': ['number', 'Set the small tile size in CSS pixels. A fixed grid shrinks to fit. In `auto` mode, the board fits as many pairs as possible and shares the remaining width. Use `--metro-tile-size` for CSS lengths. The automatic default is `5rem`.', 'tileSize'],
-      editable: ['boolean', 'Enable press and hold, dragging, keyboard editing, and corner buttons. Off by default.'],
+      'resize-handle': ['"edit" | "hover"', 'The default is `edit`. Set `hover` to show the resize arrow on hover or keyboard focus. Select the arrow to change the size without entering edit mode. This also works without `editable`.', 'resizeHandle'],
+      editable: ['boolean', 'Enable press and hold, dragging, keyboard editing, and unpinning. Off by default.'],
       folders: ['boolean', 'Allow folders. Hold one tile over another until the plus sign appears. Release to group them. Use Shift and an arrow key to group neighbors.'],
       wallpaper: ['URL', 'Show one background through the tiles. Add `opaque` to a child to keep its own color.'],
     },

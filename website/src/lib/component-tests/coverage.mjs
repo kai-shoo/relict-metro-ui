@@ -56,6 +56,12 @@ export async function verifyComponentCoverage(browser, base) {
       assert.equal(await board.evaluate(b => b.layout.length), 6);
       assert.equal(await board.evaluate(b => b.columns), 'auto');
       assert.equal(await board.evaluate(b => b.resolvedColumns), 4);
+      assert.equal(await board.evaluate(b => b.resizeHandle), 'hover');
+      await live.locator('#inbox').hover();
+      await board.getByRole('button', { name: 'Resize Mail to small' }).click();
+      assert.equal(await board.evaluate(b => b.layout[0].size), 'small');
+      assert.equal(await board.evaluate(b => b.selectedId), null);
+      await live.getByRole('button', { name: 'Reset' }).click();
       await live.getByRole('button', { name: 'Edit', exact: true }).click();
       await board.getByRole('button', { name: 'Resize Mail to small' }).click();
       assert.equal(await board.evaluate(b => b.layout[0].size), 'small');

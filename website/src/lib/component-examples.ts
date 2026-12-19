@@ -407,7 +407,7 @@ ${resizeTile}`,
   <button type="button" aria-controls="start" id="edit">Edit</button>
   <button type="button" id="reset">Reset</button>
 </div>
-<metro-tile-board id="start" columns="auto" tile-size="72" editable folders>
+<metro-tile-board id="start" columns="auto" tile-size="72" resize-handle="hover" editable folders>
   <metro-live-tile id="inbox" label="Mail" mode="iconic"></metro-live-tile>
   <metro-tile id="music" label="Music" size="small" style="--metro-tile-bg:#ac2053">
     <metro-icon name="play"></metro-icon>
