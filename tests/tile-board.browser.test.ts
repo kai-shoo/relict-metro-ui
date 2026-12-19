@@ -69,6 +69,85 @@ it('keeps links until a hold, centers the two controls and cycles only supported
   expect(board.selectedId).toBeNull();
 });
 
+it('offers just the corner arrow on hover and protects the link underneath after a resize', async () => {
+  const board = await fixture();
+  const user = userEvent.setup();
+  const events: unknown[] = [];
+  for (const type of ['metro-tile-activate', 'metro-edit-change', 'metro-layout-change']) {
+    board.addEventListener(type, event => {
+      event.preventDefault();
+      events.push((event as CustomEvent).detail);
+    });
+  }
+  expect(board.resizeHandle).toBe('edit');
+  await user.hover(link('Mail'));
+  expect(board.shadowRoot!.querySelector('.handle')).toBeNull();
+
+  board.editable = false;
+  board.setAttribute('resize-handle', 'hover');
+  await board.updateComplete;
+  expect(board.resizeHandle).toBe('hover');
+  const arrow = button('Resize Mail to small').element();
+  const visible = () => [...board.shadowRoot!.querySelectorAll('.handle')]
+    .filter(node => getComputedStyle(node).pointerEvents !== 'none');
+  expect(visible()).toEqual([arrow]);
+  const tile = board.querySelector('#mail')!.getBoundingClientRect();
+  const rect = arrow.getBoundingClientRect();
+  expect(rect.left + rect.width / 2).toBeCloseTo(tile.right, 0);
+  expect(rect.top + rect.height / 2).toBeCloseTo(tile.bottom, 0);
+  // This part of the arrow covers the next link across the 8px gap.
+  const coords = { x: tile.right + 12, y: tile.bottom - 6 };
+  await user.pointer({ coords });
+  await user.pointer({ keys: '[MouseLeft][MouseLeft]' });
+  expect(board.selectedId).toBeNull();
+  expect(board.layout[0].size).toBe('small');
+  expect(events).toEqual([{ action: 'resize', id: 'mail', layout: board.layout }]);
+  await user.hover(link('Photos'));
+  expect(visible()).toEqual([button('Resize Photos to small').element()]);
+  await link('Photos').click();
+  expect(events[1]).toEqual({ id: 'photos' });
+  await user.pointer({ coords: { x: 1, y: 1 } });
+  expect(visible()).toEqual([]);
+});
+
+it('keeps quick resize separate from activation and full editing, and skips fixed sizes', async () => {
+  const board = await fixture(`
+    <metro-tile id="clock" label="Clock" sizes="medium small">9:41</metro-tile>
+    <metro-tile id="lock" label="Locked" sizes="medium">L</metro-tile>`);
+  const user = userEvent.setup();
+  board.resizeHandle = 'hover';
+  await board.updateComplete;
+  expect(board.getAttribute('resize-handle')).toBe('hover');
+  expect(board.shadowRoot!.querySelectorAll('.handle')).toHaveLength(1);
+  const primary = button('Clock').element() as HTMLElement;
+  let activations = 0;
+  board.addEventListener('metro-tile-activate', () => activations++);
+  primary.focus();
+  await user.keyboard('{Enter} ');
+  expect(activations).toBe(2);
+  await user.keyboard('{Tab}');
+  const arrow = button('Resize Clock to small').element();
+  expect(board.shadowRoot!.activeElement).toBe(arrow);
+  expect(getComputedStyle(arrow).opacity).toBe('1');
+  await user.keyboard(' ');
+  expect(board.layout[0].size).toBe('small');
+  expect(board.shadowRoot!.activeElement).toBe(button('Resize Clock to medium').element());
+  await user.keyboard('{Enter}');
+  expect(board.layout[0].size).toBe('medium');
+  expect(activations).toBe(2);
+  expect(board.selectedId).toBeNull();
+  await user.keyboard('{F2}');
+  expect(board.selectedId).toBe('clock');
+  expect(board.shadowRoot!.querySelectorAll('.resize')).toHaveLength(1);
+  await expect.element(button('Unpin Clock')).toBeVisible();
+  await user.keyboard('{Escape}');
+  await expect.poll(() => board.shadowRoot!.activeElement).toBe(primary);
+  board.removeAttribute('resize-handle');
+  await board.updateComplete;
+  expect(board.resizeHandle).toBe('edit');
+  expect(board.shadowRoot!.querySelector('.handle')).toBeNull();
+});
+
 it('previews a swap before release, hides the handles and rolls back a cancelled gesture', async () => {
   const board = await fixture();
   const original = board.layout;

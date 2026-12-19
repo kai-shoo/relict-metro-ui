@@ -78,6 +78,7 @@ export class MetroTileBoard extends LitElement {
     },
     tileSize: { attribute: 'tile-size', type: Number, reflect: true },
     editable: { type: Boolean, reflect: true },
+    resizeHandle: { attribute: 'resize-handle', reflect: true, useDefault: true },
     folders: { type: Boolean, reflect: true },
     wallpaper: { type: String },
     layout: { attribute: false, noAccessor: true },
@@ -86,6 +87,8 @@ export class MetroTileBoard extends LitElement {
   declare columns: number | 'auto';
   declare tileSize: number | null;
   declare editable: boolean;
+  /** Show the resize arrow only during editing, or also on hover and keyboard focus. */
+  declare resizeHandle: 'edit' | 'hover';
   declare folders: boolean;
   declare wallpaper: string;
 
@@ -123,6 +126,7 @@ export class MetroTileBoard extends LitElement {
     this.columns = 4;
     this.tileSize = null;
     this.editable = false;
+    this.resizeHandle = 'edit';
     this.folders = false;
     this.wallpaper = '';
   }
@@ -477,7 +481,7 @@ export class MetroTileBoard extends LitElement {
       const cell = this.#cells().find(c => c.dataset.id === id);
       if (!cell) return;
       const tile = this.#tiles.get(id);
-      const target = cell.querySelector<HTMLElement>('.grab') ?? cell.querySelector<HTMLElement>('.folder')
+      const target = cell.querySelector<HTMLElement>('.grab') ?? cell.querySelector<HTMLElement>('.folder, .art[role="button"]')
         ?? tile?.shadowRoot?.querySelector('a') ?? (tile?.href != null ? tile : cell);
       target.focus({ preventScroll: true });
     });
@@ -604,8 +608,8 @@ export class MetroTileBoard extends LitElement {
     } else if (this.editable && (event.key === 'F2' || (event.shiftKey && event.key === 'F10'))) {
       this.edit(id);
     } else if (!this.#selected) {
-      if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
-        (event.currentTarget as HTMLElement).click();
+      if ((event.key === 'Enter' || event.key === ' ') && (event.target as Element).matches('.art[role="button"]')) {
+        (event.target as HTMLElement).click();
       } else return;
     } else if (event.key === 'Delete') {
       const index = this.#items.findIndex(t => t.id === (folder?.id || id));
@@ -661,7 +665,8 @@ export class MetroTileBoard extends LitElement {
     // even when the focused button itself survives the move.
     const active = this.shadowRoot?.activeElement;
     super.update(changed);
-    if (this.#selected && active instanceof HTMLElement && active.isConnected && !this.shadowRoot?.activeElement) {
+    if (active instanceof HTMLElement && (this.#selected || active.matches('.resize')) && active.isConnected
+      && !this.shadowRoot?.activeElement) {
       active.focus({ preventScroll: true });
     }
   }
@@ -707,12 +712,40 @@ export class MetroTileBoard extends LitElement {
     this.#pan();
   }
 
+  #resizeHandle(tile: Position) {
+    const next = this.#next(tile);
+    if (next === tile.size) return nothing;
+    const rotation = tile.size === 'wide' && next === 'medium' ? -45 : next === 'small' ? 0
+      : tile.size === 'medium' ? 135 : 180;
+    return html`
+      <button type="button" class="handle resize" part="resize" aria-label=${`Resize ${this.#name(tile.id)} to ${next}`}
+        @click=${(event: MouseEvent) => {
+          if (this.resizeTile(tile.id) && !this.#selected && event.detail) this.#guardResize(event);
+        }}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path transform=${`rotate(${rotation} 12 12)`} d="M19.5 19.5 5 5 M5 17 V5 H17"/>
+        </svg>
+      </button>
+    `;
+  }
+
+  // Reflow can put a different link under the second press of a double click.
+  #guardResize({ clientX, clientY, timeStamp }: MouseEvent) {
+    const options = { capture: true, once: true, signal: this.#events?.signal };
+    const guard = (event: MouseEvent) => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (event.type === 'click' && !event.detail) return;
+      if (event.timeStamp - timeStamp > 500 || Math.hypot(event.clientX - clientX, event.clientY - clientY) > 5) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    this.addEventListener('pointerdown', guard, options);
+    this.addEventListener('click', guard, options);
+  }
+
   #handles(tile: Position, nested: boolean) {
     const id = tile.id;
     const name = this.#name(id);
-    const next = this.#next(tile);
-    const rotation = tile.size === 'wide' && next === 'medium' ? -45 : next === 'small' ? 0
-      : tile.size === 'medium' ? 135 : 180;
     return html`
       <button type="button" class="handle unpin" part="unpin" aria-label=${`Unpin ${name}`}
         @click=${() => this.unpin(id)}>
@@ -721,14 +754,7 @@ export class MetroTileBoard extends LitElement {
           <path d="M2 3.8 3.8 2 22 20.2 20.2 22Z"/>
         </svg>
       </button>
-      ${next !== tile.size ? html`
-        <button type="button" class="handle resize" part="resize" aria-label=${`Resize ${name} to ${next}`}
-          @click=${() => this.resizeTile(id)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path transform=${`rotate(${rotation} 12 12)`} d="M19.5 19.5 5 5 M5 17 V5 H17"/>
-          </svg>
-        </button>
-      ` : nothing}
+      ${this.#resizeHandle(tile)}
       ${nested ? html`
         <button type="button" class="handle extract" part="extract" aria-label=${`Move ${name} out of folder`}
           @click=${() => this.moveOut(id)}>
@@ -772,18 +798,19 @@ export class MetroTileBoard extends LitElement {
         ?data-current=${current} ?data-held=${held} ?data-leaving=${leaving} ?inert=${leaving}
         ?data-start=${x === 0} ?data-end=${x + width(tile) === this.#columns}
         ?data-target=${this.#drag?.target === id} ?data-grouping=${held && !!this.#drag?.target}
-        tabindex=${ifDefined(fallback ? '0' : undefined)} role=${ifDefined(fallback ? 'button' : undefined)}
-        aria-label=${ifDefined(fallback ? this.#name(id) : undefined)}
         @keydown=${(e: KeyboardEvent) => this.#key(e, id)}
         @pointerdown=${(e: PointerEvent) => this.#press(e, id)}
         @click=${(e: MouseEvent) => this.#click(e, id)}>
         <div class="visual">
-          <div class="art" ?inert=${!!this.#selected} ?data-wall=${!!this.wallpaper && !node?.hasAttribute('opaque')}>
+          <div class="art" ?inert=${!!this.#selected} ?data-wall=${!!this.wallpaper && !node?.hasAttribute('opaque')}
+            tabindex=${ifDefined(fallback ? '0' : undefined)} role=${ifDefined(fallback ? 'button' : undefined)}
+            aria-label=${ifDefined(fallback ? this.#name(id) : undefined)}>
             ${isFolder(tile) ? this.#folder(tile) : html`<slot data-id=${id}></slot>`}
           </div>
           ${this.#selected ? html`<button type="button" class="grab" part="grab" aria-label=${`Move ${this.#name(id)}`}
             aria-pressed=${String(current)} aria-describedby="instructions"></button>` : nothing}
           ${current && !held ? this.#handles(tile, nested) : nothing}
+          ${!this.#selected && !leaving && this.resizeHandle === 'hover' ? this.#resizeHandle(tile) : nothing}
         </div>
       </div>
     `;

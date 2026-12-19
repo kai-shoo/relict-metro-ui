@@ -2,7 +2,7 @@
 
 Use the [Component API reference](api.md) to find the tags in the current build. [Components and contracts](components.md) and [User flows and behavior](flows.md) also describe complete screens, app behavior, and integration with the system shell.
 
-| Area | Available in the web library (0.4.1) | What to check on a device or with a host |
+| Area | Available in the web library (0.4.2) | What to check on a device or with a host |
 | --- | --- | --- |
 | Pages and navigation | Frame, Page, Pivot, LockablePivot, SelectorBar, NavigationView with top or side navigation, BreadcrumbBar, Panorama, Phone Hub, Desktop Hub, TabView, and ListDetails. Dropping a tab outside the row asks the host to open a window. Dropping it into another window’s tab row transfers the session. | On a physical desktop, drag a tab outside the page. Check how the system handles the drop. |
 | Commands and overlays | AppBarButton, AppBarToggleButton, AppBarSeparator, CommandBar, CommandBarFlyout, Dialog, Flyout, MenuFlyout, ContextMenu, Popup, TeachingTip, SplitButton, DropDownButton, Tooltip, MetroBackScope, MetroKeyboardScope, and MetroFormViewport. | Test the system Back gesture and the on-screen keyboard on a physical mobile device. |
@@ -31,7 +31,7 @@ The full Vitest Browser Mode suite runs in Chromium. It includes touch emulation
 
 ## End-to-end examples
 
-- [Start](../examples/start/) fits pairs of tile columns to the container. Change the window width or select **More tiles**. Move a tile, make a folder, and reload the page. Return to the original width to check the saved positions.
+- [Start](../examples/start/) fits pairs of tile columns to the container. Change the window width or select **More tiles**. Hover over a tile and click the lower arrow. Check that the tile changes size without opening its link. Move a tile, make a folder, and reload the page. Return to the original width to check the saved positions.
 - [Projects](../examples/navigation/) keeps the top navigation in sync with Frame. The menu expands in a narrow container. The app handles Back.
 - [Collections](../examples/collections/) transfers selected records from several lists to one group. Keyboard, mouse, and CrossSlide input use the same transaction. The tests emulate touch through CDP.
 - [Shell activation](flows.md#27-shell-activation-and-a-shared-player) in the [radio archive](../examples/music/) opens the requested recording once after sign-in. The user can cancel sign-in. A replaceable local adapter demonstrates the authentication contract. Search results and recent recordings share one player.
@@ -43,8 +43,9 @@ The full Vitest Browser Mode suite runs in Chromium. It includes touch emulation
 <a id="flows-and-verified-limits-in-020"></a>
 <a id="flows-and-verified-limits-in-030"></a>
 <a id="flows-and-verified-limits-in-040"></a>
+<a id="flows-and-verified-limits-in-041"></a>
 
-## Flows and verified limits in 0.4.1
+## Flows and verified limits in 0.4.2
 
 | Flow | What to check in the browser |
 | --- | --- |

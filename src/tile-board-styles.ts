@@ -8,7 +8,7 @@ export const tileBoardStyles = css`
     color: var(--_metro-fg);
   }
   :host([hidden]) { display: none; }
-  :host([editable]) { padding: var(--metro-board-padding, 24px); overflow: clip; }
+  :host([editable]), :host([resize-handle="hover"]) { padding: var(--metro-board-padding, 24px); overflow: clip; }
   .stage { container-type: inline-size; position: relative; }
   .ruler, .grid { --spacing: max(0px, var(--metro-tile-gap, clamp(4px, 2cqw, 12px))); }
   /* Observe the two CSS lengths as well as the container. A theme can change either. */
@@ -140,6 +140,13 @@ export const tileBoardStyles = css`
   .handle:focus-visible { outline-offset: 0; border-radius: 50%; }
   .unpin { top: 0; transform: translate(50%, -50%); }
   .resize { bottom: 0; transform: translate(50%, 50%); }
+  /* Keep the same corner and hit target as the edit handle. */
+  .grid:not([data-editing]) .resize { opacity: 0; pointer-events: none; }
+  .grid:not([data-editing]) .resize:focus-visible { opacity: 1; pointer-events: auto; }
+  @media (hover: hover) and (pointer: fine) {
+    .grid:not([data-editing]) .cell:hover .resize { opacity: 1; pointer-events: auto; }
+    .grid:not([data-editing]) .cell:hover:has(.resize) { z-index: 3; }
+  }
   .extract { left: 0; top: 0; transform: translate(-50%, -50%); }
   .resize path, .extract path { stroke: currentColor; stroke-width: 3; fill: none; }
   .cell[data-leaving] { pointer-events: none; z-index: 1; }

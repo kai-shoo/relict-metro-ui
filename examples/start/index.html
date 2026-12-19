@@ -16,7 +16,7 @@
           <button id="edit" aria-controls="board">Edit</button>
           <button id="apps" aria-controls="library">All apps <span class="arrow" aria-hidden="true">→</span></button>
         </header>
-        <metro-tile-board id="board" aria-label="Pinned tiles" columns="auto" editable folders>
+        <metro-tile-board id="board" aria-label="Pinned tiles" columns="auto" resize-handle="hover" editable folders>
           <metro-live-tile id="mail" href="../mail/" label="Mail" interval="5200"></metro-live-tile>
           <metro-tile id="flagged" href="../mail/?folder=flagged" label="Flagged mail" size="small" sizes="small medium">
             <metro-icon name="flag"></metro-icon>
@@ -52,7 +52,7 @@
           <label><input id="wall" type="checkbox"> Background</label>
           <button id="reset">Reset</button>
         </footer>
-        <p class="hint">Hold a tile or press F2 to edit. Drag it to move. Hold it over another tile to make a folder.</p>
+        <p class="hint">Hover over a tile to show the resize arrow. Hold a tile or press F2 to edit. Drag it onto another tile to make a folder.</p>
       </section>
       <section id="library" hidden aria-labelledby="library-title">
         <header>
