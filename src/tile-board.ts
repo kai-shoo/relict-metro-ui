@@ -729,18 +729,20 @@ export class MetroTileBoard extends LitElement {
     `;
   }
 
-  // Reflow can put a different link under the second press of a double click.
+  // Reflow can put a link under the second press of a double click. A press
+  // outside the board (for example, Reset) ends that sequence too.
   #guardResize({ clientX, clientY, timeStamp }: MouseEvent) {
     const options = { capture: true, once: true, signal: this.#events?.signal };
     const guard = (event: MouseEvent) => {
+      if (this.#selected || !event.composedPath().includes(this)) return;
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (event.type === 'click' && !event.detail) return;
       if (event.timeStamp - timeStamp > 500 || Math.hypot(event.clientX - clientX, event.clientY - clientY) > 5) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };
-    this.addEventListener('pointerdown', guard, options);
-    this.addEventListener('click', guard, options);
+    this.ownerDocument.addEventListener('pointerdown', guard, options);
+    this.ownerDocument.addEventListener('click', guard, options);
   }
 
   #handles(tile: Position, nested: boolean) {

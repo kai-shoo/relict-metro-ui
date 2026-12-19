@@ -116,7 +116,7 @@ With the default `presentation="native"`, the browser controls the format, local
 <metro-time-picker name="time" label="Meeting time" value="13:45" step="900"></metro-time-picker>
 ```
 
-In 0.4.2, `presentation="phone"` opens a separate picker page in portrait and landscape. The page orders the scrollable columns by locale and focuses the first column. The Application Bar contains Done and Cancel.
+In 0.4.3, `presentation="phone"` opens a separate picker page in portrait and landscape. The page orders the scrollable columns by locale and focuses the first column. The Application Bar contains Done and Cancel.
 
 - Done applies a valid draft and returns focus to the field. If the value changes, the control emits one `input` event and one `change` event.
 - Cancel, browser Back, Escape, and `closePicker()` return to the field without changing its value.
@@ -155,7 +155,7 @@ To localize labels, set `apply-label`, `cancel-label`, `clear-label`, `previous-
 
 ## List selection and recurring days
 
-Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. In 0.4.2, longer lists and pickers with `full-screen` or `multiple` open a separate page.
+Add `metro-option` elements as direct children of `metro-list-picker`. A single-selection list with up to five options expands in the form. In 0.4.3, longer lists and pickers with `full-screen` or `multiple` open a separate page.
 
 The picker brings the first selected option into view and focuses it. Opening the picker leaves browser history unchanged.
 

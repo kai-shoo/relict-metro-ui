@@ -110,6 +110,31 @@ it('offers just the corner arrow on hover and protects the link underneath after
   expect(visible()).toEqual([]);
 });
 
+it('allows a new click at the same corner after a separate reset command', async () => {
+  const board = await fixture();
+  board.resizeHandle = 'hover';
+  const initial = board.layout;
+  const reset = document.createElement('button');
+  reset.textContent = 'Reset';
+  reset.onclick = () => { board.layout = initial; };
+  board.after(reset);
+  const resize = async () => {
+    await link('Mail').hover();
+    await button('Resize Mail to small').click();
+    expect(board.layout[0].size).toBe('small');
+  };
+  try {
+    await commands.setMetroMedia({ reducedMotion: 'reduce' });
+    await resize();
+    await button('Reset').click();
+    expect(board.layout[0].size).toBe('medium');
+    await resize();
+  } finally {
+    reset.remove();
+    await commands.setMetroMedia({ reducedMotion: null });
+  }
+});
+
 it('keeps quick resize separate from activation and full editing, and skips fixed sizes', async () => {
   const board = await fixture(`
     <metro-tile id="clock" label="Clock" sizes="medium small">9:41</metro-tile>

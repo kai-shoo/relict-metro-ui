@@ -63,11 +63,11 @@ Setting `pivot.value` opens **Archive** without sending an event. Select **Inbox
 - The root import `relict-metro-ui` registers all elements. `relict-metro-ui/browser` points to the standalone browser module.
 - TypeScript provides element and event types for the standard DOM API. In a framework, get a reference to the DOM element. Set its properties and attach listeners with `addEventListener`.
 
-To test a local build before publication, run `npm pack` in the library directory. Install the resulting archive with `npm install ./relict-metro-ui-0.4.2.tgz`.
+To test a local build before publication, run `npm pack` in the library directory. Install the resulting archive with `npm install ./relict-metro-ui-0.4.3.tgz`.
 
 ## Public API
 
-Relict Metro UI uses Lit and TypeScript. Version 0.4.2 covers navigation, collections, tiles, forms, commands, adaptive panes, media, and Toolkit effects. Components from later Windows versions use Phone 8 geometry and theme resources.
+Relict Metro UI uses Lit and TypeScript. Version 0.4.3 covers navigation, collections, tiles, forms, commands, adaptive panes, media, and Toolkit effects. Components from later Windows versions use Phone 8 geometry and theme resources.
 
 [Component API reference](docs/api.md) · [Implementation coverage and host capabilities](docs/implementation.md) · [Design documentation](#design-documentation)
 
@@ -296,11 +296,11 @@ METRO_BROWSER=firefox npm run test:browser
 
 `npm run test:package` builds a temporary npm archive and installs it in a separate project. The tests cover plain HTML, React 19 with TypeScript, and Vue 3. They also build all 120 individual imports and load each one in a separate Custom Elements registry. The test project needs access to the npm registry to install dependencies.
 
-`npm pack` creates `relict-metro-ui-0.4.2.tgz`. The archive contains the browser module, ESM modules with TypeScript declarations, the API reference, the design documentation, and the example source files. The library uses a system font stack.
+`npm pack` creates `relict-metro-ui-0.4.3.tgz`. The archive contains the browser module, ESM modules with TypeScript declarations, the API reference, the design documentation, and the example source files. The library uses a system font stack.
 
 ### Release candidate
 
-Push a version tag that matches `package.json`, such as `v0.4.2`. The `v` prefix is optional. For a prerelease tag such as `v0.5.0-rc.1`, use the same prerelease version in `package.json`.
+Push a version tag that matches `package.json`, such as `v0.4.3`. The `v` prefix is optional. For a prerelease tag such as `v0.5.0-rc.1`, use the same prerelease version in `package.json`.
 
 Open the **Release** run for the tag in GitHub Actions. Wait for the browser and package installation checks to pass. Download **release-candidate** from the run's **Artifacts** section. It contains the single `.tgz` archive that the workflow installed and tested.
 
